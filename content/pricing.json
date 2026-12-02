@@ -8,22 +8,6 @@
       "label": "开始免费测算",
       "href": "/",
       "primary": true
-    },
-    {
-      "label": "开通专业版 · 首月 US$9",
-      "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "pro",
-      "provider": "stripe"
-    },
-    {
-      "label": "按年开通专业版",
-      "href": "/pricing/",
-      "primary": false,
-      "action": "checkout",
-      "product": "pro_yearly",
-      "provider": "stripe"
     }
   ],
   "sections": [
