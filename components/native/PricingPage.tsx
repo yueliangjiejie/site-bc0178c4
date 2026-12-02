@@ -93,11 +93,6 @@ export function PricingPage({ content, config }: { content: PageContent; config:
                   <span className="bd-plan-figure">US$0</span>
                 </p>
                 <p className="bd-plan-note">{s["pricing.freeNote"]}</p>
-                <ul className="bd-plan-list">
-                  {FREE_TIER.includes.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
                 <p className="bd-plan-cta">
                   <a className="bd-btn bd-btn-quiet" href="/">
                     {s["pricing.startFree"]}
@@ -121,11 +116,6 @@ export function PricingPage({ content, config }: { content: PageContent; config:
                     {s["pricing.perMonth"]}
                   </span>
                 </p>
-                <ul className="bd-plan-list">
-                  {pro.includes.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
                 <p className="bd-plan-cta">
                   {selling ? (
                     <a
@@ -159,11 +149,6 @@ export function PricingPage({ content, config }: { content: PageContent; config:
                     {s["pricing.billedYearly"]} {usd(proYearly.yearlyTotal ?? 0)}
                   </span>
                 </p>
-                <ul className="bd-plan-list">
-                  {proYearly.includes.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
                 <p className="bd-plan-cta">
                   {selling ? (
                     <a
@@ -181,6 +166,28 @@ export function PricingPage({ content, config }: { content: PageContent; config:
                   )}
                 </p>
               </article>
+            </div>
+
+            <div className="bd-plans-includes">
+              <div className="bd-includes-col">
+                <p className="bd-includes-title">{FREE_TIER.name}</p>
+                <ul className="bd-plan-list">
+                  {FREE_TIER.includes.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+              <div className="bd-includes-col">
+                <p className="bd-includes-title">
+                  {pro.name}
+                  {s["pricing.includesSame"]}
+                </p>
+                <ul className="bd-plan-list">
+                  {pro.includes.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
             </div>
 
             <p className="bd-plans-note">

@@ -1,3 +1,4 @@
+import { Freshness } from "./Freshness";
 import type { ReactNode } from "react";
 
 // Approved copy renders from content.<page>.sections in the array's order: the
@@ -206,20 +207,24 @@ function SectionBlock({
 
   const text = (
     <div className="bd-section-text">
-      {title ? (
-        <Heading className="bd-h2" id={id ? `${id}-title` : undefined}>
-          {title}
-        </Heading>
-      ) : null}
-      <Paragraphs text={body} className="bd-prose" />
-      {steps.length ? <Steps steps={steps} /> : null}
-      {table ? <DataTable table={table} lastCheckedAt={lastCheckedAt} caption={title} /> : null}
-      {items.length ? <ItemCards items={items} /> : null}
+      <div className="bd-section-head">
+        {title ? (
+          <Heading className="bd-h2" id={id ? `${id}-title` : undefined}>
+            {title}
+          </Heading>
+        ) : null}
+      </div>
+      <div className="bd-section-body">
+        <Paragraphs text={body} className="bd-prose" />
+        {steps.length ? <Steps steps={steps} /> : null}
+        {table ? <DataTable table={table} lastCheckedAt={lastCheckedAt} caption={title} /> : null}
+        {items.length ? <ItemCards items={items} /> : null}
+      </div>
     </div>
   );
 
   return (
-    <div className={art ? "bd-split" : "bd-section"}>
+    <div className={art ? "bd-split" : "bd-section"} id={id || undefined}>
       {art ? (
         <>
           {text}
@@ -249,6 +254,7 @@ export function Sections({
   if (!list.length) return null;
   return (
     <div className="bd-sections">
+      <Freshness />
       {list.map((section, i) => (
         <SectionBlock key={str(section.id) || i} section={section} art={art?.[i]} />
       ))}

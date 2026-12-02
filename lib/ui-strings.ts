@@ -14,6 +14,7 @@ const zh: UiStrings = {
   "chrome.menuClose": "收起菜单",
   "chrome.cta": "开始测算",
   "chrome.signIn": "登录",
+  "chrome.updated": "本页最近更新：",
   "chrome.home": "独立站网页开发 首页",
   "chrome.footerNav": "页脚导航",
   "chrome.footerNote": "独立站网页开发 · 建站成本测算",
@@ -119,6 +120,7 @@ const zh: UiStrings = {
   // pricing
   "pricing.toggle.monthly": "按月",
   "pricing.toggle.annual": "按年",
+  "pricing.includesSame": "（按月、按年权益相同）",
   "pricing.perMonth": "/月",
   "pricing.perYear": "/年",
   "pricing.billedYearly": "按年一次付",

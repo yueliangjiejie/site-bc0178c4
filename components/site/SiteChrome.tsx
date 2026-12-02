@@ -1,23 +1,14 @@
 "use client";
 
 // The site's own header and footer. Every word comes from lib/ui-strings.ts so
-// the chrome and the tools say the same thing in the same voice.
+// the chrome and the pages say the same thing in the same voice.
+//
+// While the site sells nothing (publicSalesAllowed === false) the header
+// carries no sign-in and no checkout: free use needs no account.
 
 import { usePathname } from "next/navigation";
+import type { SiteConfig } from "../../lib/site-config";
 import { uiStringsFor } from "../../lib/ui-strings";
-
-type NavItem = { label?: string; title?: string; href?: string; path?: string; url?: string };
-type FooterGroup = { title?: string; label?: string; links?: NavItem[]; items?: NavItem[] };
-type ChromeConfig = {
-  brandName?: string;
-  brandLogo?: string | null;
-  nav?: NavItem[];
-  footerGroups?: FooterGroup[];
-  footerNote?: string | null;
-};
-
-const hrefOf = (item: NavItem): string => item.href ?? item.path ?? item.url ?? "/";
-const labelOf = (item: NavItem): string => item.label ?? item.title ?? "";
 
 function normalize(path: string): string {
   if (!path) return "/";
@@ -26,145 +17,169 @@ function normalize(path: string): string {
   return clean.endsWith("/") ? clean : `${clean}/`;
 }
 
-function navItems(config?: ChromeConfig | null): NavItem[] {
-  return Array.isArray(config?.nav) ? (config?.nav as NavItem[]) : [];
+/** "2026-11-30" → "2026 年 11 月 30 日"; anything else passes through. */
+function formatDate(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  if (!m) return iso;
+  return `${m[1]} 年 ${Number(m[2])} 月 ${Number(m[3])} 日`;
 }
 
-function groupLinks(group: FooterGroup): NavItem[] {
-  if (Array.isArray(group.links)) return group.links;
-  if (Array.isArray(group.items)) return group.items;
-  return [];
-}
-
-export function SiteHeader({ config }: { config?: ChromeConfig | null }) {
-  const u = uiStringsFor();
-  const pathname = normalize(usePathname() ?? "/");
-  const nav = navItems(config);
-  const brand = config?.brandName ?? "独立站网页开发";
-  const logo = config?.brandLogo ?? "/brand/logo.svg";
+export function SiteHeader({
+  config,
+  currentPath,
+}: {
+  config: SiteConfig;
+  currentPath?: string;
+}) {
+  const u = uiStringsFor(config.language ?? "zh-CN");
+  const livePath = usePathname();
+  const pathname = normalize(currentPath ?? livePath ?? "/");
+  const nav = config.nav;
+  const brand = config.brandName;
 
   return (
-    <>
+    <header className="bd-header">
       <a className="bd-skip" href="#main">
         {u["chrome.skip"]}
       </a>
-      <header className="bd-header">
-        <div className="container bd-header-inner">
-          <a className="bd-brand" href="/" aria-label={u["chrome.home"]}>
-            <img className="bd-brand-mark" src={logo} alt="" width={30} height={30} />
-            <span className="bd-brand-name">{brand}</span>
+      <div className="bd-header-inner">
+        <a className="bd-brand" href="/" aria-label={u["chrome.home"]}>
+          {config.brandLogo ? (
+            <img
+              className="brand-logo"
+              src={config.brandLogo}
+              alt=""
+              width={28}
+              height={28}
+            />
+          ) : null}
+          <span className="bd-brand-name">{brand}</span>
+        </a>
+
+        <nav className="bd-nav" aria-label={u["chrome.mainNav"]}>
+          {config.nav.map((item) => {
+            const current = normalize(item.href) === pathname;
+            return (
+              <a
+                className="bd-nav-link"
+                key={item.href}
+                href={item.href}
+                aria-current={current ? "page" : undefined}
+              >
+                {item.label}
+              </a>
+            );
+          })}
+        </nav>
+
+        <div className="bd-header-actions">
+          <a className="bd-cta" href="/#cost-tool">
+            {u["chrome.cta"]}
           </a>
 
-          <nav className="bd-nav" aria-label={u["chrome.mainNav"]}>
-            {nav.map((item, i) => {
-              const href = hrefOf(item);
-              const current = normalize(href) === pathname;
-              return (
-                <a
-                  className="bd-nav-link"
-                  key={`${href}-${i}`}
-                  href={href}
-                  aria-current={current ? "page" : undefined}
-                >
-                  {labelOf(item)}
-                </a>
-              );
-            })}
-          </nav>
-
-          <div className="bd-header-actions">
-            <a className="bd-signin" href="/api/auth/google/start" data-shipsite-google-login>
-              {u["chrome.signIn"]}
-            </a>
-            <a className="bd-btn bd-btn-primary bd-btn-sm" href="/#cost-tool">
-              {u["chrome.cta"]}
-            </a>
-          </div>
-
           <details className="bd-menu">
-            <summary className="bd-menu-toggle">
-              <span className="bd-menu-bars" aria-hidden="true" />
-              <span className="bd-menu-text">{u["chrome.menuOpen"]}</span>
-            </summary>
+            <summary className="bd-menu-btn">{u["chrome.menuOpen"]}</summary>
             <div className="bd-menu-panel">
               <nav aria-label={u["chrome.mainNav"]}>
-                {nav.map((item, i) => {
-                  const href = hrefOf(item);
-                  const current = normalize(href) === pathname;
+                {nav.map((item) => {
+                  const current = normalize(item.href) === pathname;
                   return (
                     <a
                       className="bd-menu-link"
-                      key={`m-${href}-${i}`}
-                      href={href}
+                      key={item.href}
+                      href={item.href}
                       aria-current={current ? "page" : undefined}
                     >
-                      {labelOf(item)}
+                      {item.label}
                     </a>
                   );
                 })}
               </nav>
-              <a className="bd-menu-signin" href="/api/auth/google/start">
-                {u["chrome.signIn"]}
-              </a>
-              <a className="bd-btn bd-btn-primary bd-menu-cta" href="/#cost-tool">
+              <a className="bd-menu-link bd-menu-cta" href="/#cost-tool">
                 {u["chrome.cta"]}
               </a>
             </div>
           </details>
         </div>
-      </header>
-    </>
+      </div>
+    </header>
   );
 }
 
-export function SiteFooter({ config }: { config?: ChromeConfig | null }) {
-  const u = uiStringsFor();
-  const pathname = normalize(usePathname() ?? "/");
-  const groups = Array.isArray(config?.footerGroups)
-    ? (config?.footerGroups as FooterGroup[])
-    : [];
-  const brand = config?.brandName ?? "独立站网页开发";
-  const logo = config?.brandLogo ?? "/brand/logo.svg";
+export function SiteFooter({
+  config,
+  currentPath,
+}: {
+  config: SiteConfig;
+  currentPath?: string;
+}) {
+  const u = uiStringsFor(config.language ?? "zh-CN");
+  const livePath = usePathname();
+  const pathname = normalize(currentPath ?? livePath ?? "/");
+  const route = config.routes.find(
+    (entry) => normalize(entry.path) === pathname,
+  ) as { path: string; lastModified?: string } | undefined;
+  const lastModified = route?.lastModified;
 
   return (
     <footer className="bd-footer">
-      <div className="container bd-footer-top">
-        <div className="bd-footer-brand">
-          <a className="bd-brand" href="/">
-            <img className="bd-brand-mark" src={logo} alt="" width={30} height={30} />
-            <span className="bd-brand-name">{brand}</span>
-          </a>
-          <p className="bd-footer-note">{config?.footerNote ?? u["chrome.footerNote"]}</p>
+      <div className="bd-container">
+        <div className="bd-footer-top">
+          <div className="bd-footer-brand">
+            <a className="bd-brand" href="/" aria-label={u["chrome.home"]}>
+              {config.brandLogo ? (
+                <img
+                  className="brand-logo"
+                  src={config.brandLogo}
+                  alt=""
+                  width={28}
+                  height={28}
+                />
+              ) : null}
+              <span className="bd-brand-name">{config.brandName}</span>
+            </a>
+            <p className="bd-footer-note">
+              {config.footerNote ?? u["chrome.footerNote"]}
+            </p>
+          </div>
+
+          <nav className="bd-footer-groups" aria-label={u["chrome.footerNav"]}>
+            {(config.footerGroups ?? []).map((group) => (
+              <div className="bd-footer-col" key={group.title}>
+                <h2 className="bd-footer-title">{group.title}</h2>
+                <ul className="bd-footer-list">
+                  {group.links.map((link) => (
+                    <li key={link.href}>
+                      <a
+                        href={link.href}
+                        aria-current={
+                          normalize(link.href) === pathname ? "page" : undefined
+                        }
+                      >
+                        {link.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
         </div>
 
-        <div className="bd-footer-groups">
-          {groups.map((group, gi) => (
-            <div className="bd-footer-group" key={`${group.title ?? group.label ?? "group"}-${gi}`}>
-              <h2 className="bd-footer-title">{group.title ?? group.label ?? ""}</h2>
-              <ul className="bd-footer-list">
-                {groupLinks(group).map((link, li) => (
-                  <li key={`${hrefOf(link)}-${li}`}>
-                    <a
-                      href={hrefOf(link)}
-                      aria-current={normalize(hrefOf(link)) === pathname ? "page" : undefined}
-                    >
-                      {labelOf(link)}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        <div className="bd-footer-small">
+          {lastModified ? (
+            <p className="bd-footer-small-note">
+              {u["chrome.updated"]}{" "}
+              <time dateTime={lastModified}>{formatDate(lastModified)}</time>
+            </p>
+          ) : null}
+          <p className="bd-footer-small-note">
+            {u["chrome.footerNote"]} ·{" "}
+            <a href="https://shipsite.ai" rel="nofollow">
+              {u["chrome.builtWith"]}
+            </a>
+          </p>
         </div>
-      </div>
-
-      <div className="container bd-footer-small">
-        <p className="bd-footer-small-note">{u["chrome.footerNote"]}</p>
-        <p>
-          <a href="https://shipsite.ai" rel="noreferrer noopener" target="_blank">
-            {u["chrome.builtWith"]}
-          </a>
-        </p>
       </div>
     </footer>
   );

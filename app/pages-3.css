@@ -374,3 +374,57 @@ body:has(#billing-annual:checked) .bd-plan[data-billing="annual"] {
 .bd-faq-lead { color: #d8ddca; }
 /* The quiet action on a paper card: a real border instead of a shadow. */
 .bd-plan .bd-btn-quiet { border: 1.5px solid #7f8873; box-shadow: none; }
+
+/* Sections: on a desktop each one reads as a statement's two columns — its
+   label in the stub column, its content beside it — both from the one content
+   edge the header and footer share. Narrower screens stack label over content. */
+.bd-section-head { margin: 0 0 14px; }
+.bd-freshness {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px 32px 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #4a5340;
+  font-variant-numeric: tabular-nums;
+}
+.bd-freshness time { font-weight: 600; }
+@media (min-width: 1024px) {
+  .bd-section {
+    display: grid;
+    grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+    gap: 0 48px;
+    align-items: start;
+  }
+  .bd-section > .bd-section-text {
+    display: contents;
+    max-width: none;
+    margin: 0;
+  }
+  .bd-section-head { margin: 0; }
+  .bd-section-head .bd-h2 { margin: 0; }
+  .bd-section-body { min-width: 0; max-width: 72ch; }
+}
+
+/* The entitlement sheet under the two tier cards: both plans' inclusions in
+   one paper panel, so the cards keep to price and billing and no fact is said
+   twice for the monthly and the yearly view. */
+.bd-plans-includes {
+  margin-top: 28px;
+  padding: 24px 26px;
+  display: grid;
+  gap: 22px 40px;
+  grid-template-columns: 1fr;
+  background: var(--bd-paper);
+  border-radius: 14px;
+}
+.bd-plans-includes .bd-plan-list { color: var(--bd-text); margin-top: 0; }
+.bd-includes-title {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--bd-text);
+}
+@media (min-width: 860px) {
+  .bd-plans-includes { grid-template-columns: 1fr 1fr; }
+}

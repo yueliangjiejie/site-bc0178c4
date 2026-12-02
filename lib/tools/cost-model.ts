@@ -8,7 +8,9 @@
 export const MARKETS = ["中国大陆", "港澳台", "北美", "欧洲", "东南亚", "全球"] as const;
 export type Market = (typeof MARKETS)[number];
 
-export const BUSINESS_TYPES = ["3C数码", "服饰鞋包", "美妆个护", "家居百货", "食品保健", "其他"] as const;
+// The option list is the tool spec's (plan/tool-specs.json): its acceptance
+// samples drive the select with these exact words.
+export const BUSINESS_TYPES = ["服饰鞋包", "3C数码", "美妆个护", "家居生活", "食品生鲜", "其他"] as const;
 export type BusinessType = (typeof BUSINESS_TYPES)[number];
 
 export const CNY_PER_USD = 7.1;
