@@ -1,0 +1,80 @@
+/* Breathing room for running text and the page photographs the asset plan
+   binds to each route (rendered by components/native/PageMedia.tsx). */
+
+h1,
+h2,
+h3,
+.bd-h1,
+.bd-h2,
+.bd-h3,
+.bd-display,
+.bd-lede {
+  text-wrap: balance;
+}
+
+p,
+li,
+.bd-card-body {
+  text-wrap: pretty;
+}
+
+/* One measure for reading text, so a paragraph does not run the full 1136px
+   and does not stop at 26 characters either. */
+.bd-container > p,
+.bd-prose p,
+.bd-section-note,
+.bd-faq-a p {
+  max-width: 68ch;
+}
+
+.bd-lede {
+  max-width: 46em;
+}
+
+.pm-band {
+  padding: 8px 0 40px;
+}
+
+.pm-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 18px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pm-fig {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+}
+
+.pm-fig img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--pm-ratio, 4 / 3);
+  object-fit: cover;
+  border-radius: 10px;
+  background: #e6e8dc;
+}
+
+.pm-fig figcaption {
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--bd-on-ink-mute);
+}
+
+.pm-fig figcaption a {
+  color: var(--bd-on-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  .pm-grid {
+    grid-template-columns: 1fr;
+  }
+}

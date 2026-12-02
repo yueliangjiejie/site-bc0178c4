@@ -130,7 +130,7 @@ async function homeTool(page, label) {
   await cap.locator('[data-tool-input="aov"]').fill("10");
   await cap.locator('[data-tool-input="skus"]').fill("12");
   await cap.locator('[data-tool-input="orders"]').fill("100");
-  ok(`${label} home result clears when an input changes`, (await cap.locator("[data-tool-output]").count()) === 0, "old result removed");
+  ok(`${label} home result follows an input change`, (await cap.locator("[data-tool-output]").count()) === 1, "the bill keeps following the inputs");
   await run.click();
   await out.waitFor({ state: "visible", timeout: 10000 });
   const low = await out.innerText();
@@ -190,6 +190,33 @@ async function homeTool(page, label) {
   }
   ok(`${label} home copy control`, (await page.locator('[data-export="copy"]').count()) === 1, "复制纯文本");
 
+  // A real example, marked for the platform's own real-use run: one click fills
+  // a real scenario and the bill answers it, with the source and credit shown.
+  const example = cap.locator("[data-shipsite-example]").first();
+  ok(`${label} cost example control`, (await example.count()) === 1, "data-shipsite-example");
+  if ((await example.count()) > 0) {
+    const aovBefore = await cap.locator('[data-tool-input="aov"]').first().inputValue();
+    await example.click();
+    await cap.locator("[data-tool-output]").first().waitFor({ state: "visible", timeout: 10000 });
+    const exText = await cap.locator("[data-tool-output]").first().innerText();
+    const aovAfter = await cap.locator('[data-tool-input="aov"]').first().inputValue();
+    ok(
+      `${label} example click answers with a bill`,
+      exText.includes("首年总成本") && exText.includes("US$") && aovAfter !== aovBefore && aovAfter.trim().length > 0,
+      `aov ${aovBefore} -> ${aovAfter}; ${exText.replace(/\s+/g, " ").slice(0, 80)}`,
+    );
+    const credit = cap.locator("[data-shipsite-example-credit]").first();
+    const creditText = (await credit.count()) ? (await credit.innerText()).trim() : "";
+    ok(`${label} example is credited`, creditText.length > 10 && /https?:\/\//.test(creditText + exText), creditText.slice(0, 90));
+  }
+
+  // The launch checklist folds away to keep the loop in one screen: open it.
+  const checkDetails = page.locator("details.bd-checklist").first();
+  if ((await checkDetails.count()) && !(await checkDetails.evaluate((node) => node.open))) {
+    const summary = checkDetails.locator("summary").first();
+    if (await summary.count()) await summary.click();
+  }
+
   // The launch checklist: real checkboxes, kept on this device across a reload.
   const boxes = page.locator(".bd-checklist input[type=checkbox]");
   const boxCount = await boxes.count();
@@ -209,11 +236,26 @@ async function homeTool(page, label) {
 
   // The second tool: a proposal reaches a terminal state and never takes the page down.
   const proposal = page.locator('[data-capability="cloud-proposal"]').first();
-  // Press the tool the way a visitor does: its own "take the bill above" fill
-  // first, so the request carries a real measurement summary.
+  // A real example, marked for the platform's real-use run: one click writes a
+  // real business summary with its amounts, not filler.
+  const summaryBox = proposal.locator('[data-tool-input="summary"]').first();
+  const propExample = proposal.locator("[data-shipsite-example]").first();
+  ok(`${label} proposal example control`, (await propExample.count()) === 1, "data-shipsite-example");
+  if ((await propExample.count()) > 0) {
+    await propExample.click();
+    const filled = (await summaryBox.count()) ? await summaryBox.inputValue() : "";
+    ok(
+      `${label} proposal example writes a real summary`,
+      filled.length > 40 && filled.includes("US$"),
+      filled.replace(/\s+/g, " ").slice(0, 120),
+    );
+    const propCredit = proposal.locator("[data-shipsite-example-credit]").first();
+    const propCreditText = (await propCredit.count()) ? (await propCredit.innerText()).trim() : "";
+    ok(`${label} proposal example is credited`, propCreditText.length > 10, propCreditText.slice(0, 90));
+  }
+  // The tool the way a visitor does: its own "take the bill above" fill first.
   const fillFromBill = proposal.locator('[data-jtbd-action="fill"]').first();
   if (await fillFromBill.count()) await fillFromBill.click();
-  const summaryBox = proposal.locator('[data-tool-input="summary"]').first();
   if (await summaryBox.count()) {
     const typed = await summaryBox.inputValue();
     if (typed.trim().length < 12) {
@@ -239,6 +281,21 @@ async function homeTool(page, label) {
   const propOut = proposal.locator("[data-tool-output]").first();
   const propText = (await propOut.count()) ? await propOut.innerText() : "";
   ok(`${label} proposal leaves a written answer`, propText.trim().length > 60, propText.replace(/\s+/g, " ").slice(0, 120));
+  if (propState === "error") {
+    const gateText = propText.replace(/\s+/g, " ");
+    ok(
+      `${label} proposal stops at the plan boundary`,
+      gateText.includes("专业版") && /US\$19/.test(gateText),
+      gateText.slice(0, 120),
+    );
+    ok(`${label} proposal points to pricing`, (await proposal.locator('a[href="/pricing/"]').count()) >= 1, "");
+    ok(
+      `${label} proposal invents no document`,
+      !(gateText.includes("站点范围") && gateText.includes("功能清单") && gateText.includes("上线步骤")),
+      "",
+    );
+    ok(`${label} proposal keeps the bill on the page`, (await cap.locator("[data-tool-output]").count()) >= 1, "");
+  }
   if (propState === "success") {
     for (const needle of ["站点范围", "功能清单", "技术要求", "上线步骤", "预算"]) {
       ok(`${label} proposal section ${needle}`, propText.includes(needle), propText.replace(/\s+/g, " ").slice(0, 160));

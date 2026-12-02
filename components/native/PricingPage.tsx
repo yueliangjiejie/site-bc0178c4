@@ -4,6 +4,7 @@ import { ContentBlocks, InlineText } from "../site/ContentBlocks";
 import { Faq } from "../site/Faq";
 import { uiStringsFor } from "../../lib/ui-strings";
 import { FREE_TIER, INTRO, PRO_TIERS } from "../../lib/pricing";
+import { PageMedia } from "./PageMedia";
 
 type FaqItem = { question: string; answer: string };
 type Cta = { label: string; href: string; primary?: boolean };
@@ -181,6 +182,7 @@ export function PricingPage({ content, config }: { content: PageContent; config:
             return id !== "plans" && id !== "faq";
           })}
         />
+        <PageMedia route="/pricing/" />
         <Faq
           items={faq}
           title={s["faq.title"]}

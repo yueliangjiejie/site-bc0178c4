@@ -7,6 +7,8 @@ import "./globals.css";
 import "./pages.css";
 import "./pages-2.css";
 import "./pages-3.css";
+import "./pages-5.css";
+import "./pages-6.css";
 
 export const metadata = {
   title: "Shipsite Generated Site",

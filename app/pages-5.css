@@ -1,0 +1,465 @@
+/* The home tool loop inside one 1440x900 screen, and a readable measure for
+   every page. Loaded last so these rules win over the block styles. */
+
+/* ---- reading rhythm ------------------------------------------------ */
+h1,
+h2,
+h3,
+.bd-display,
+.bd-h2,
+.bd-lede,
+.bd-card-title {
+  text-wrap: balance;
+}
+
+p,
+li,
+.bd-card-body,
+.bd-brief-body {
+  text-wrap: pretty;
+}
+
+.bd-card-body,
+.bd-card p,
+.bd-section-body,
+.bd-brief-body,
+.bd-faq-answer {
+  max-width: 34em; /* 17px CJK: about 60–72 characters a line */
+  line-height: 1.75;
+}
+
+.bd-lede {
+  max-width: 40em;
+  line-height: 1.6;
+}
+
+/* ---- the tool: one frame, one screen -------------------------------- */
+.ct-tool {
+  padding: 14px 18px 12px;
+  background: #eff1e7;
+  border: 1px solid rgba(31, 38, 24, 0.28);
+  border-radius: 12px;
+  box-shadow: 0 1px 0 rgba(31, 38, 24, 0.06);
+}
+
+.ct-tool .bd-tool-head {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 0 8px;
+}
+
+.ct-tool .bd-tool-title {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.ct-tool .bd-tool-note {
+  margin: 0;
+  font-size: 12.5px;
+  color: #4f5847;
+}
+
+.ct-form {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px 12px;
+  align-items: end;
+  margin: 0;
+}
+
+.ct-form .bd-field {
+  min-width: 0;
+  margin: 0;
+}
+
+.ct-form .bd-label {
+  font-size: 12px;
+  line-height: 1.3;
+  margin-bottom: 3px;
+}
+
+.ct-form .bd-input,
+.ct-form select.bd-input {
+  width: 100%;
+  height: 38px;
+  font-size: 14px;
+  border: 1px solid rgba(31, 38, 24, 0.45);
+  border-radius: 6px;
+  background: #fff;
+  padding: 0 8px;
+}
+
+.ct-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.ct-run {
+  flex: 1 1 55%;
+  min-width: 240px;
+  min-height: 48px;
+  font-size: 16px;
+  border-radius: 8px;
+}
+
+.ct-run:hover,
+.ct-run:focus-visible {
+  filter: brightness(1.08);
+  box-shadow: 0 2px 0 rgba(31, 38, 24, 0.25);
+}
+
+.ct-example {
+  min-height: 26px;
+  padding: 2px 0;
+  border: 0;
+  border-bottom: 1px solid currentColor;
+  background: none;
+  color: #6b4f13;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ct-example:hover,
+.ct-example:focus-visible {
+  color: #1f2618;
+}
+
+.ct-credit {
+  margin: 6px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #4f5847;
+  max-width: 92ch;
+}
+
+.ct-bill {
+  margin-top: 10px;
+  padding: 10px 12px 8px;
+  background: #fbfbf6;
+  border: 1px solid rgba(31, 38, 24, 0.22);
+  border-radius: 10px;
+}
+
+.ct-bill-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid rgba(31, 38, 24, 0.15);
+  padding-bottom: 6px;
+}
+
+.ct-bill-inputs {
+  margin: 0;
+  font-size: 12px;
+  color: #3d4636;
+}
+
+.ct-export {
+  display: flex;
+  gap: 8px;
+}
+
+.ct-export-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid rgba(31, 38, 24, 0.45);
+  border-radius: 6px;
+  background: #fff;
+  color: #1f2618;
+  font: inherit;
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ct-export-primary {
+  background: #1f2618;
+  border-color: #1f2618;
+  color: #f4f5ee;
+}
+
+.ct-export-btn:hover,
+.ct-export-btn:focus-visible {
+  filter: brightness(1.06);
+}
+
+.ct-lanes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 18px;
+  margin-top: 6px;
+}
+
+.ct-lane {
+  min-width: 0;
+}
+
+.ct-lane + .ct-lane {
+  border-left: 1px dashed rgba(31, 38, 24, 0.35);
+  padding-left: 18px;
+}
+
+.ct-lane-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ct-lane-title {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.ct-badge {
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #c08a2e;
+  color: #1f2618;
+  font-weight: 600;
+}
+
+.ct-lane-figure {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #4f5847;
+}
+
+.ct-lane-figure strong {
+  font-size: 25px;
+  line-height: 1.15;
+  color: #1f2618;
+  letter-spacing: -0.01em;
+}
+
+.ct-lane-three {
+  margin: 0;
+  font-size: 12.5px;
+  color: #3d4636;
+}
+
+.ct-lines {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+}
+
+.ct-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+  border-bottom: 1px dotted rgba(31, 38, 24, 0.18);
+}
+
+.ct-line-label {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.ct-line-label small,
+.ct-line-amount small {
+  margin-left: 4px;
+  font-size: 11px;
+  color: #6a7360;
+}
+
+.ct-line-amount {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.ct-line-src {
+  flex: 0 0 auto;
+  font-size: 11px;
+  color: #6b4f13;
+}
+
+.ct-stamp {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 8px 0 0;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(31, 38, 24, 0.35);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ct-stamp span {
+  font-weight: 400;
+  color: #3d4636;
+}
+
+.ct-footnote {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: #4f5847;
+}
+
+.ct-checklist {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(31, 38, 24, 0.15);
+  font-size: 13px;
+}
+
+.ct-checklist > summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+}
+
+.ct-checklist > summary::-webkit-details-marker {
+  display: none;
+}
+
+.ct-checklist > summary::before {
+  content: "▸";
+  font-size: 11px;
+  color: #6b4f13;
+}
+
+.ct-checklist[open] > summary::before {
+  content: "▾";
+}
+
+.ct-count {
+  font-weight: 400;
+  font-size: 12px;
+  color: #4f5847;
+}
+
+.ct-checks {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+
+.ct-check-label {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 2px 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+
+.ct-check-label input {
+  margin-top: 3px;
+}
+
+/* ---- first screen: headline to two lines, the tool right under it ---- */
+.bd-hero {
+  padding: 14px 0 10px;
+}
+
+.bd-hero .bd-hero-head {
+  margin-bottom: 10px;
+}
+
+.bd-hero .bd-display {
+  font-size: clamp(26px, 2.6vw, 38px);
+  line-height: 1.18;
+  max-width: 22em;
+}
+
+.bd-hero .bd-lede {
+  font-size: 15px;
+  max-width: 46em;
+  margin-top: 4px;
+}
+
+.bd-tool-aside {
+  margin-top: 14px;
+  font-size: 13px;
+  max-width: 34em;
+}
+
+/* ---- narrow screens: inputs and the run button on the first screen ---- */
+@media (max-width: 900px) {
+  .ct-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ct-run {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .ct-lanes {
+    grid-template-columns: 1fr;
+  }
+
+  .ct-lane + .ct-lane {
+    border-left: 0;
+    border-top: 1px dashed rgba(31, 38, 24, 0.35);
+    padding-left: 0;
+    margin-top: 8px;
+    padding-top: 8px;
+  }
+}
+
+@media (max-width: 520px) {
+  .ct-tool {
+    padding: 10px 12px;
+  }
+
+  .ct-tool .bd-tool-note {
+    display: none;
+  }
+
+  .ct-form {
+    gap: 6px 8px;
+  }
+
+  .ct-form .bd-input,
+  .ct-form select.bd-input {
+    height: 36px;
+    font-size: 16px;
+  }
+
+  .ct-run {
+    min-height: 44px;
+    width: 100%;
+  }
+
+  .ct-lane-figure strong {
+    font-size: 22px;
+  }
+
+  .ct-credit {
+    font-size: 11px;
+  }
+}
+
+/* A source URL and a long parameter line break instead of pushing the bill wider than its lane. */
+.ct-bill a,
+.ct-bill p,
+.ct-bill li,
+.ct-bill-inputs {
+  overflow-wrap: anywhere;
+}

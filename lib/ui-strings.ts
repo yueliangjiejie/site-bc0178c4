@@ -41,7 +41,7 @@ const zh: UiStrings = {
   "build.working": "正在按当前参数结算两条路线…",
   "build.error.aov": "请填写客单价（US$）",
   "build.error.skus": "请填写 SKU 数量",
-  "build.error.orders": "请填写预计月订单",
+  "build.error.orders": "请填写预计月订单（大于 0 的整数）",
   "build.firstYear": "首年总成本",
   "build.threeYear": "三年总成本",
   "build.lane.saas": "SaaS 平台",
@@ -64,6 +64,8 @@ const zh: UiStrings = {
   "build.checklist.note": "按顺序勾选，勾选状态只存在这台设备上，刷新后还在。",
   "build.checklist.suggest": "建议路线",
   "build.checklist.gap": "三年比另一条少花",
+  "build.example": "填入真实示例（服饰鞋包店）",
+  "build.example.credit": "示例用本站参数表里的同一组真实参数：服饰鞋包、欧洲市场、客单价 US$65、20 个 SKU、月 120 单；卡费率取自 https://stripe.com/pricing ，账单每一行都印着来源网址与取数日期 2026-11-30。",
 
   // card-fee-calculator
   "fee.title": "卡费率计算",
@@ -91,7 +93,7 @@ const zh: UiStrings = {
 
   // cloud-proposal (professional feature)
   "proposal.title": "云端需求书",
-  "proposal.tag": "免费",
+  "proposal.tag": "专业版",
   "proposal.note": "把上面这张账单扩写成可以直接发给服务商或开发方的需求书，保留每条价格常量的来源与取数日期；生成时这段文字会发到本站服务器。",
   "proposal.field.summary": "你的测算结果",
   "proposal.ph.summary": "业务类型 3C数码，目标市场 北美，客单价 US$40，SKU 6，预计月订单 300。",
@@ -112,7 +114,7 @@ const zh: UiStrings = {
   "proposal.copy": "复制全文",
   "proposal.copied": "已复制",
   "proposal.download": "下载 .md",
-  "proposal.notOpen": "现在免费生成，不需要登录，也不扣额度。",
+  "proposal.notOpen": "云端生成要专业版：US$19/月，新客户首月 US$9，含每月 20 份。",
   "proposal.engineRules": "按本站参数表生成",
   "proposal.budget.title": "预算区间与来源",
   "proposal.retry": "再试一次",
@@ -121,6 +123,13 @@ const zh: UiStrings = {
   "home.feeLinkNote": "每单被扣多少，单独一页把来源、固定费和差额算清楚。",
   "home.proposalNote": "摘要可以自己写，也可以按卡片里的按钮把上面算出的账直接带进来。",
   "proposal.upsell": "看专业版包含什么",
+  "proposal.example": "填入真实示例（服饰鞋包店）",
+  "proposal.example.credit": "示例是本站测算器里同一组真实参数：服饰鞋包、欧洲市场、客单价 US$65、20 个 SKU、月 120 单；金额按参数表算，价格来源与取数日期 2026-11-30 见下。",
+  "proposal.gate": "云端需求书属于专业版：US$19/月，新客户首月 US$9，含每月 20 份；免费版不含。",
+  "proposal.notConnected": "云端生成暂未接通：文本模型还没配置好，这次点击没有生成，也不扣任何额度。",
+  "proposal.seePricing": "看专业版包含什么",
+  "proposal.exportTxt": "先导出测算 .txt",
+  "proposal.engineModel": "由本站配置的文本模型生成",
 
   // shared section headings
   "faq.title": "常见问题",

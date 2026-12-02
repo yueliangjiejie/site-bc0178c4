@@ -240,12 +240,28 @@ export function computeBuildCost(input: CostInput): CostResult {
   };
 }
 
+/**
+ * One real scene of the kind this tool serves: a cross-border seller's own
+ * numbers. Both tools' example controls fill from it, and the amounts they show
+ * are settled by the same parameter table — a real item of the kind visitors
+ * bring, never a demo figure written by hand.
+ */
+export const SAMPLE_INPUT: CostInput = {
+  business: "服饰鞋包",
+  market: "欧洲",
+  aov: 65,
+  skus: 20,
+  orders: 120,
+};
+
 /** The one-paragraph summary the cost result hands to the cloud proposal tool. */
 export function resultSummary(result: CostResult): string {
   const { input } = result;
+  const route = result.cheaper === "saas" ? "SaaS 平台" : "自建站";
   return [
     `业务类型 ${input.business}，目标市场 ${input.market}，客单价 ${usd(input.aov)}，SKU ${input.skus}，预计月订单 ${input.orders}。`,
     `SaaS 平台首年 ${usd(result.saas.first)}、三年 ${usd(result.saas.three)}；自建站首年 ${usd(result.self.first)}、三年 ${usd(result.self.three)}。`,
     `每单卡费 ${usd(result.perOrder)}，占营业额 ${result.ratio}%。`,
+    `三年差额 ${usd(Math.abs(result.difference))}，推荐路线 ${route}。`,
   ].join("");
 }

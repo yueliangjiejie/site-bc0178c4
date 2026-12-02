@@ -8,6 +8,7 @@ import { uiStringsFor } from "../../lib/ui-strings";
 import { splitHero } from "../../lib/hero";
 import { Faq } from "../site/Faq";
 import { ToolClose } from "../site/ToolClose";
+import { PageMedia } from "./PageMedia";
 
 type FaqItem = { question: string; answer: string };
 
@@ -34,6 +35,7 @@ export function HomePage({ content, config }: { content: PageContent; config: Si
         </section>
 
         <ContentBlocks sections={content.sections} />
+        <PageMedia route="/" />
 
         {/* The bill settles the yearly total; the card fee is the part a seller
             checks order by order, so it gets its own calculator here and the

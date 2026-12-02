@@ -494,14 +494,75 @@ function composeBrief(summary) {
       ],
     },
   ];
+// The brief is written by the site's own text model. Without a key there is no
+// document at all: a rules-built template would be a fake deliverable.
+const PROPOSAL_SYSTEM = [
+  "你是给跨境电商卖家写建站需求书的中文编辑。",
+  "只使用用户摘要里的数字与事实，不要编造价格、来源或取数日期。",
+  "输出五节，每节一行标题（站点范围 / 功能清单 / 技术要求 / 预算区间与来源 / 上线步骤），标题下写正文。",
+  "预算区间与来源一节必须逐行写两条路线的首年与三年金额、来源网址与取数日期。",
+].join("\n");
+
+function splitBrief(text) {
+  const lines = String(text).split(/\r?\n/);
+  const sections = [];
+  let current = null;
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) continue;
+    const heading = line.replace(/^#+\s*/, "").replace(/[:：]$/, "");
+    if (/^(站点范围|功能清单|技术要求|预算区间与来源|上线步骤)$/.test(heading)) {
+      current = { title: heading, body: "" };
+      sections.push(current);
+      continue;
+    }
+    if (!current) {
+      current = { title: "站点范围", body: "" };
+      sections.push(current);
+    }
+    current.body = current.body ? current.body + "\n" + line : line;
+  }
+  return sections.filter((s) => s.body.trim().length > 0);
+}
+
 }
 async function proposal(request, env) {
   let body = {};
   try { body = await request.json(); } catch { body = {}; }
   const summary = String(body?.summary ?? body?.brief ?? "").trim();
   if (summary.length < 12) return json({ ok: false, error: "summary_too_short" }, 400);
+  const key = String(env.LLM_API_KEY || "").trim();
+  if (!key) return json({ ok: false, error: "api_key_missing" }, 503);
+
   const at = new Date().toISOString().slice(0, 10);
-  return json({ ok: true, engine: "rules", at, sections: composeBrief(summary) });
+  // The owner's text model, on the plan's own provider (Gemini), through its
+  // OpenAI-compatible chat endpoint: LLM_BASE_URL may point at another
+  // compatible host the owner runs, and LLM_MODEL picks the model.
+  const base = String(env.LLM_BASE_URL || "https://generativelanguage.googleapis.com/v1beta/openai").replace(/\/+$/, "");
+  const model = String(env.LLM_MODEL || "gemini-3.5-flash-lite");
+  let upstream;
+  try {
+    upstream = await fetch(base + "/chat/completions", {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: "Bearer " + key },
+      body: JSON.stringify({
+        model,
+        temperature: 0.2,
+        messages: [
+          { role: "system", content: PROPOSAL_SYSTEM },
+          { role: "user", content: summary },
+        ],
+      }),
+    });
+  } catch (err) {
+    return json({ ok: false, error: "model_unreachable" }, 502);
+  }
+  if (!upstream.ok) return json({ ok: false, error: "model_failed", status: upstream.status }, 502);
+  const data = await upstream.json().catch(() => null);
+  const text = String((data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "").trim();
+  const sections = splitBrief(text);
+  if (!sections.length) return json({ ok: false, error: "empty_completion" }, 502);
+  return json({ ok: true, engine: "model", model, at, sections });
 }
 
 async function proposalsRoute(request, env, rest) {

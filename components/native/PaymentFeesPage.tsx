@@ -6,6 +6,7 @@ import { uiStringsFor } from "../../lib/ui-strings";
 import { splitHero } from "../../lib/hero";
 import { Faq } from "../site/Faq";
 import { ToolClose } from "../site/ToolClose";
+import { PageMedia } from "./PageMedia";
 
 type FaqItem = { question: string; answer: string };
 
@@ -32,6 +33,7 @@ export function PaymentFeesPage({ content, config }: { content: PageContent; con
         </section>
 
         <ContentBlocks sections={content.sections} />
+        <PageMedia route="/payment-fees/" />
         <Faq items={faq} title={s["faq.title"]} />
         <ToolClose line={s["fee.closeLine"]} action={s["fee.closeAction"]} href="#card-fee-tool" />
       </main>

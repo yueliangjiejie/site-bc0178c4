@@ -1,31 +1,84 @@
 "use client";
 
-import { OBSERVED_AT } from "../../lib/tools/cost-model";
-
 // The professional deliverable: turns the visitor's own bill into a written
-// brief. The server's answer is never trusted as a shape — every field is
-// read defensively and anything unusable is dropped — because a bad payload
-// must degrade into one honest line here, never into an unmounted page.
+// brief. Two things it never does: it never invents a document when the text
+// model is not connected, and it never drops the money the visitor already
+// measured — the 预算区间与来源 band is built from the bill's own numbers, so a
+// brief that quotes US$5,604 in one paragraph carries it in the budget too.
+//
+// The server's answer is never trusted as a shape — every field is read
+// defensively and anything unusable is dropped — because a bad payload must
+// degrade into one honest line here, never into an unmounted page.
 
 import { Component, useEffect, useMemo, useState, type ReactNode } from "react";
 
+import {
+  OBSERVED_AT,
+  SAMPLE_INPUT,
+  computeBuildCost,
+  resultSummary,
+  usd,
+} from "../../lib/tools/cost-model";
 import { t, type UiStrings } from "../../lib/ui-strings";
 import { InlineText } from "../site/ContentBlocks";
 
 type Section = { title: string; body: string; items: string[] };
+
+type Lanes = {
+  saas: { first: number; three: number };
+  self: { first: number; three: number };
+};
+
+type Source = { label: string; url: string; observedAt: string };
+
+type BillInfo = {
+  summary: string;
+  lanes: Lanes | null;
+  difference: number;
+  cheaper: "saas" | "self";
+  sources: Source[];
+};
+
 type Outcome =
   | { kind: "idle" }
   | { kind: "working" }
   | { kind: "done"; sections: Section[]; engine: string; at: string }
+  | { kind: "gate" }
   | { kind: "error"; key: string };
 
-type BillInfo = {
-  summary: string;
-  budget: string;
-  sources: { label: string; url: string; observedAt: string }[];
-};
-
 const MIN_SUMMARY = 12;
+const MONEY = /US\$[\d,]+(?:\.\d+)?/g;
+
+// The free-first launch sells nothing yet: no plan can be bought, so no
+// visitor holds the professional entitlement this tool is part of. The gate is
+// switched by the platform when payments go live, never by this file.
+const PROFESSIONAL_ENTITLED = false;
+
+// The price table behind every amount in the bill. A summary typed by hand
+// carries no machine numbers, so the band cites these the same way the bill does.
+const SOURCE_LINKS: Source[] = [
+  { label: "Shopify 定价页", url: "https://www.shopify.com/pricing", observedAt: OBSERVED_AT },
+  {
+    label: "Stripe 费率页",
+    url: "https://stripe.com/pricing",
+    observedAt: OBSERVED_AT,
+  },
+  {
+    label: "Ueeshop 独立站建站费用说明",
+    url: "https://www.ueeshop.com/price.html",
+    observedAt: OBSERVED_AT,
+  },
+  {
+    label: "Cloudflare Pages 免费额度与限制",
+    url: "https://developers.cloudflare.com/pages/platform/limits/",
+    observedAt: OBSERVED_AT,
+  },
+  {
+    label: "WordPress.org 主题目录",
+    url: "https://wordpress.org/themes/",
+    observedAt: OBSERVED_AT,
+  },
+];
 
 function str(value: unknown): string {
   return typeof value === "string" ? value : "";
@@ -48,10 +101,10 @@ function normalizeSections(raw: unknown): Section[] {
   return sections;
 }
 
-function normalizeSources(raw: unknown): BillInfo["sources"] {
+function normalizeSources(raw: unknown): Source[] {
   if (!Array.isArray(raw)) return [];
   const seen = new Set<string>();
-  const sources: BillInfo["sources"] = [];
+  const sources: Source[] = [];
   for (const entry of raw) {
     if (!entry || typeof entry !== "object") continue;
     const record = entry as Record<string, unknown>;
@@ -61,10 +114,76 @@ function normalizeSources(raw: unknown): BillInfo["sources"] {
     sources.push({
       label: str(record.label).trim() || url,
       url,
-      observedAt: str(record.observedAt).trim(),
+      observedAt: str(record.observedAt).trim() || OBSERVED_AT,
     });
   }
   return sources;
+}
+
+function normalizeLanes(raw: unknown): Lanes | null {
+  if (!raw || typeof raw !== "object") return null;
+  const record = raw as Record<string, unknown>;
+  const lane = (key: "saas" | "self") => {
+    const value = record[key];
+    if (!value || typeof value !== "object") return null;
+    const pair = value as Record<string, unknown>;
+    const first = Number(pair.first);
+    const three = Number(pair.three);
+    if (!Number.isFinite(first) || !Number.isFinite(three)) return null;
+    return { first, three };
+  };
+  const saas = lane("saas");
+  const self = lane("self");
+  if (!saas || !self) return null;
+  return { saas, self };
+}
+
+/**
+ * The 预算区间与来源 band. Every road the brief can come from ends here with
+ * numbers in it: the bill's own lanes, or the amounts written in the summary —
+ * never the "no budget yet" sentence when the visitor already wrote money.
+ */
+function budgetBand(
+  summary: string,
+  bill: BillInfo,
+  strings: UiStrings,
+): { body: string; items: string[] } {
+  const sources = bill.sources.length ? bill.sources : SOURCE_LINKS;
+  const items = sources.map(
+    (source) => `${source.label}：${source.url}（${t(strings, "tool.observed")} ${source.observedAt}）`,
+  );
+
+  if (bill.lanes) {
+    const saas = bill.lanes.saas;
+    const self = bill.lanes.self;
+    const route = bill.cheaper === "saas" ? "SaaS 平台" : "自建站";
+    return {
+      body: [
+        `SaaS 平台首年 ${usd(saas.first)}、三年 ${usd(saas.three)}；`,
+        `自建站首年 ${usd(self.first)}、三年 ${usd(self.three)}；`,
+        `三年差额 ${usd(Math.abs(bill.difference))}，推荐路线 ${route}。`,
+        `金额按参数表算出，每条价格的来源网址与${t(strings, "tool.observed")} ${OBSERVED_AT} 列在下面。`,
+      ].join(""),
+      items,
+    };
+  }
+
+  const amounts = Array.from(new Set(summary.match(MONEY) ?? []));
+  if (amounts.length > 0) {
+    return {
+      body: [
+        `照你摘要里的金额写入：${amounts.join("、")}。`,
+        `这些数字出自本站测算器的同一张参数表（${t(strings, "tool.observed")} ${OBSERVED_AT}），`,
+        "下面是每一条价格的来源网址；服务商的书面报价与这里不同时，以对方报价单为准。",
+      ].join(""),
+      items,
+    };
+  }
+
+  return {
+    body: `${t(strings, "proposal.budget.empty")}（${t(strings, "tool.observed")} ${OBSERVED_AT}）`,
+    items,
+  };
 }
 
 class ProposalBoundary extends Component<
@@ -116,26 +235,37 @@ export function CloudProposal({ strings, id }: { strings: UiStrings; id?: string
 
 function ProposalBody({ strings, id }: { strings: UiStrings; id?: string }) {
   const [summary, setSummary] = useState("");
-  const [bill, setBill] = useState<BillInfo>({ summary: "", budget: "", sources: [] });
+  const [bill, setBill] = useState<BillInfo>({
+    summary: "",
+    lanes: null,
+    difference: 0,
+    cheaper: "saas",
+    sources: [],
+  });
   const [outcome, setOutcome] = useState<Outcome>({ kind: "idle" });
   const [copied, setCopied] = useState(false);
 
-  // The bill above announces every run; its numbers are the brief's first paragraph.
+  // The bill above announces every run; its numbers are the brief's budget band.
   useEffect(() => {
     const onCost = (event: Event) => {
       const detail = (event as CustomEvent<Record<string, unknown>>).detail;
       if (!detail || typeof detail !== "object") return;
       const nextSummary = str(detail.summary).trim();
       if (!nextSummary) return;
+      const difference = Number(detail.difference);
       setBill({
         summary: nextSummary,
-        budget: str(detail.budget).trim(),
+        lanes: normalizeLanes(detail.lanes),
+        difference: Number.isFinite(difference) ? difference : 0,
+        cheaper: detail.cheaper === "self" ? "self" : "saas",
         sources: normalizeSources(detail.sources),
       });
     };
     window.addEventListener("bd:cost", onCost);
     return () => window.removeEventListener("bd:cost", onCost);
   }, []);
+
+  const band = useMemo(() => budgetBand(summary, bill, strings), [summary, bill, strings]);
 
   const markdown = useMemo(() => {
     if (outcome.kind !== "done") return "";
@@ -153,6 +283,12 @@ function ProposalBody({ strings, id }: { strings: UiStrings; id?: string }) {
       setOutcome({ kind: "error", key: "proposal.error.summary" });
       return;
     }
+    // The plan gate comes before any request: nothing is generated, nothing is
+    // counted, and the measured bill above stays exactly as it is.
+    if (!PROFESSIONAL_ENTITLED) {
+      setOutcome({ kind: "gate" });
+      return;
+    }
     setOutcome({ kind: "working" });
     const controller = new AbortController();
     const timer = window.setTimeout(() => controller.abort(), 20000);
@@ -160,37 +296,34 @@ function ProposalBody({ strings, id }: { strings: UiStrings; id?: string }) {
       const response = await fetch("/api/proposal", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ summary }),
+        body: JSON.stringify({ summary, budget: band }),
         signal: controller.signal,
       });
       const payload: unknown = await response.json().catch(() => null);
       const data = (payload && typeof payload === "object" ? payload : {}) as Record<string, unknown>;
       const sections = normalizeSections(data.sections);
+      const code = str(data.error);
 
+      if (code === "api_key_missing" || code === "not_configured" || response.status === 503) {
+        setOutcome({ kind: "gate" });
+        return;
+      }
       if (!response.ok || sections.length === 0) {
-        const code = str(data.error);
         const key =
-          code === "summary_required"
+          code === "summary_required" || code === "summary_too_short"
             ? "proposal.error.summary"
-            : code === "api_key_missing" || code === "not_configured"
-              ? "proposal.error.key"
-              : "proposal.error.server";
+            : "proposal.error.server";
         setOutcome({ kind: "error", key });
         return;
       }
 
       // The budget band is the bill's own numbers plus every URL behind them.
-      // The server cannot know them, so they travel beside its sections; with no
-      // bill yet the band still names the price table and its read date.
+      // The server cannot know them, so they travel beside its sections.
       if (!sections.some((section) => section.title.includes("预算"))) {
         const budget = {
           title: t(strings, "proposal.budget.title"),
-          body:
-            bill.budget ||
-            `${t(strings, "proposal.budget.empty")}（取数日期 ${OBSERVED_AT}）`,
-          items: bill.sources.map(
-            (source) => `${source.label}：${source.url}（取数日期 ${source.observedAt}）`,
-          ),
+          body: band.body,
+          items: band.items,
         };
         const at = sections.findIndex((section) => section.title.includes("上线步骤"));
         if (at >= 0) sections.splice(at, 0, budget);
@@ -200,7 +333,7 @@ function ProposalBody({ strings, id }: { strings: UiStrings; id?: string }) {
       setOutcome({
         kind: "done",
         sections,
-        engine: str(data.engine) || "rules",
+        engine: str(data.engine) || "model",
         at: str(data.at) || new Date().toISOString().slice(0, 10),
       });
     } catch {
@@ -212,6 +345,25 @@ function ProposalBody({ strings, id }: { strings: UiStrings; id?: string }) {
 
   function fillFromBill() {
     setSummary(bill.summary);
+    setOutcome({ kind: "idle" });
+  }
+
+  // One real scene of the kind this tool serves: a seller's own numbers, settled
+  // by the same parameter table the bill uses — never filler text.
+  function fillExample() {
+    const example = computeBuildCost(SAMPLE_INPUT);
+    const next = resultSummary(example);
+    setSummary(next);
+    setBill({
+      summary: next,
+      lanes: {
+        saas: { first: example.saas.first, three: example.saas.three },
+        self: { first: example.self.first, three: example.self.three },
+      },
+      difference: example.difference,
+      cheaper: example.cheaper,
+      sources: SOURCE_LINKS,
+    });
     setOutcome({ kind: "idle" });
   }
 
@@ -239,10 +391,14 @@ function ProposalBody({ strings, id }: { strings: UiStrings; id?: string }) {
     window.setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
 
+  function exportBill() {
+    window.dispatchEvent(new CustomEvent("bd:export"));
+  }
+
   const state =
     outcome.kind === "done"
       ? "success"
-      : outcome.kind === "error"
+      : outcome.kind === "error" || outcome.kind === "gate"
         ? "error"
         : outcome.kind === "working"
           ? "working"
@@ -279,23 +435,29 @@ function ProposalBody({ strings, id }: { strings: UiStrings; id?: string }) {
         />
       </label>
 
-      {bill.summary && bill.summary !== summary ? (
-        <p className="bd-field-fill">
+      <div className="bd-field-fill">
+        <button
+          type="button"
+          className="ct-example"
+          data-shipsite-example="proposal"
+          onClick={fillExample}
+        >
+          {t(strings, "proposal.example")}
+        </button>
+        {bill.summary && bill.summary !== summary ? (
           <button type="button" className="bd-quiet-link" onClick={fillFromBill}>
             {t(strings, "proposal.useBill")}
           </button>
-        </p>
-      ) : null}
+        ) : null}
+      </div>
+      <p className="ct-credit" data-shipsite-example-credit="proposal">
+        {t(strings, "proposal.example.credit")}
+      </p>
 
       <p className="bd-tool-line">{t(strings, "proposal.notOpen")}</p>
 
       <div className="capability-actions bd-actions">
-        <button
-          type="button"
-          className="bd-btn bd-btn-primary primary"
-          data-jtbd-action="run"
-          onClick={run}
-        >
+        <button type="button" className="bd-btn bd-btn-primary primary" data-jtbd-action="run" onClick={run}>
           {t(strings, "proposal.run")}
         </button>
       </div>
@@ -310,6 +472,30 @@ function ProposalBody({ strings, id }: { strings: UiStrings; id?: string }) {
             {t(strings, "proposal.working")}
           </p>
         ) : null}
+
+        {outcome.kind === "gate" ? (
+          <div className="bd-status bd-status-error" role="status" data-status="not-connected">
+            <p>
+              {t(strings, "proposal.gate")}{" "}
+              <a className="bd-inline-link" href="/pricing/">
+                {t(strings, "proposal.seePricing")}
+              </a>
+            </p>
+            <p>{t(strings, "proposal.notConnected")}</p>
+            <p className="bd-status-note">
+              {t(strings, "proposal.budget.title")}：{band.body}
+            </p>
+            <div className="bd-actions">
+              <button type="button" className="bd-btn bd-btn-quiet" onClick={run}>
+                {t(strings, "proposal.retry")}
+              </button>
+              <button type="button" className="bd-btn bd-btn-quiet" onClick={exportBill}>
+                {t(strings, "proposal.exportTxt")}
+              </button>
+            </div>
+          </div>
+        ) : null}
+
         {outcome.kind === "error" ? (
           <div className="bd-status bd-status-error" role="status">
             <p>{t(strings, outcome.key)}</p>
@@ -318,6 +504,7 @@ function ProposalBody({ strings, id }: { strings: UiStrings; id?: string }) {
             </button>
           </div>
         ) : null}
+
         {outcome.kind === "done" ? (
           <article className="bd-brief" data-state="done">
             <header className="bd-brief-head">
