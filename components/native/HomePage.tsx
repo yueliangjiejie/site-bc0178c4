@@ -52,6 +52,7 @@ export function HomePage({ content, config }: { content: PageContent; config: Si
             visitor can hand to a developer or an agency. */}
         <section className="bd-embed bd-embed-alt" id="proposal-tool" aria-label={s["proposal.title"]}>
           <div className="bd-container">
+            <p className="bd-embed-note">{s["home.proposalNote"]}</p>
             <CloudProposal strings={s} />
           </div>
         </section>

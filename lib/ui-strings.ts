@@ -105,6 +105,7 @@ const zh: UiStrings = {
   "proposal.engineRules": "按本站参数表生成",
   "home.feeLink": "看完整费率口径与取数日期",
   "home.feeLinkNote": "每单被扣多少，单独一页把来源、固定费和差额算清楚。",
+  "home.proposalNote": "摘要可以自己写，也可以按卡片里的按钮把上面算出的账直接带进来。",
   "proposal.upsell": "看专业版包含什么",
 
   // shared section headings
