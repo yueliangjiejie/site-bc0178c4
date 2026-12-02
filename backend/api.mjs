@@ -1,0 +1,568 @@
+// The site's own /api surface, imported by worker.mjs.
+//
+// Everything here runs on the site's D1 database (binding DB). The Worker
+// answers a human page, never raw JSON, whenever a visitor navigates to an
+// address that is waiting for the owner (payment keys not added yet, sign-in
+// not configured yet): the plan's rule is that a visitor who opens a backend
+// address gets a page, a file or a redirect; a JSON body is only for the
+// site's own fetch() calls.
+
+const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
+
+function json(body, status = 200, extra = {}) {
+  return new Response(JSON.stringify(body), { status, headers: { ...JSON_HEADERS, ...extra } });
+}
+
+function html(body, status = 200) {
+  return new Response(
+    `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${escapeHtml(body.title)}</title><style>body{margin:0;background:#1f2618;color:#eff1e7;font:17px/1.7 "Noto Sans SC",system-ui,sans-serif}main{max-width:640px;margin:0 auto;padding:64px 24px}a{color:#e0b661}h1{font-size:28px;line-height:1.3;margin:0 0 16px}p{margin:0 0 16px}</style></head><body><main><h1>${escapeHtml(body.title)}</h1><p>${escapeHtml(body.body)}</p><p><a href="/">${escapeHtml("回到首页")}</a></p></main></body></html>`,
+    { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } },
+  );
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function parseCookies(request) {
+  const header = request.headers.get("Cookie") ?? "";
+  const out = {};
+  for (const part of header.split(";")) {
+    const index = part.indexOf("=");
+    if (index < 0) continue;
+    const name = part.slice(0, index).trim();
+    if (!name) continue;
+    out[name] = decodeURIComponent(part.slice(index + 1).trim());
+  }
+  return out;
+}
+
+async function sha256Hex(value) {
+  const bytes = new TextEncoder().encode(value);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function hasDb(env) {
+  return Boolean(env && env.DB && typeof env.DB.prepare === "function");
+}
+
+// ---------------------------------------------------------------- plans
+//
+// The numbers QA reads in GET /api/pay/plan. They are the pricing contract's
+// tiers (plan/pricing.md §4.1) and match lib/pricing.ts on the pages.
+const PLANS = {
+  free: {
+    id: "free",
+    name: "免费",
+    price_usd: 0,
+    billing_period: null,
+    limits: { cloud_proposals_per_month: 1, saved_plans: 0, card_fee_presets: 25 },
+  },
+  pro: {
+    id: "pro",
+    name: "专业版（月付）",
+    price_usd: 19,
+    intro_price_usd: 9,
+    intro_periods: 1,
+    billing_period: "month",
+    limits: { cloud_proposals_per_month: 20, saved_plans: 100, card_fee_presets: null },
+  },
+  pro_yearly: {
+    id: "pro_yearly",
+    name: "专业版（年付）",
+    price_usd: 190,
+    billing_period: "year",
+    limits: { cloud_proposals_per_month: 20, saved_plans: 100, card_fee_presets: null },
+  },
+};
+
+// The pricing contract's own tier ids, so a checkout link written with either
+// spelling reaches the same tier.
+const PLAN_ALIASES = { pro: "pro", pro_monthly: "pro", pro_yearly: "pro_yearly", "pro-annual": "pro_yearly", pro_annual: "pro_yearly" };
+
+const OFFERS = {
+  intro_first_period: {
+    tier_ids: ["pro"],
+    price_usd: 9,
+    regular_price_usd: 19,
+    periods: 1,
+    first_time_customers_only: true,
+  },
+};
+
+function tierFor(planId) {
+  const key = PLAN_ALIASES[String(planId ?? "").toLowerCase()];
+  return key ? PLANS[key] : null;
+}
+
+// ---------------------------------------------------------------- sessions
+async function readSession(request, env) {
+  if (!hasDb(env)) return null;
+  const cookies = parseCookies(request);
+  const token = cookies.shipsite_session;
+  if (!token) return null;
+  const tokenHash = await sha256Hex(token);
+  try {
+    const row = await env.DB.prepare(
+      "SELECT id, user_sub, user_email, expires_at FROM shipsite_sessions WHERE token_hash = ? LIMIT 1",
+    )
+      .bind(tokenHash)
+      .first();
+    if (!row) return null;
+    const expires = String(row.expires_at ?? "");
+    if (expires && Date.parse(expires) <= Date.now()) return null;
+    return { id: row.id, sub: row.user_sub, email: row.user_email, tokenHash };
+  } catch {
+    return null;
+  }
+}
+
+async function createSession(env, user) {
+  const token = randomToken(32);
+  const tokenHash = await sha256Hex(token);
+  const id = crypto.randomUUID();
+  const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24 * 30).toISOString();
+  await env.DB.prepare(
+    "INSERT INTO shipsite_sessions (id, token_hash, user_sub, user_email, expires_at, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+  )
+    .bind(id, tokenHash, user.sub ?? null, user.email ?? null, expiresAt, new Date().toISOString())
+    .run();
+  return { token, expiresAt };
+}
+
+function randomToken(bytes) {
+  const buffer = new Uint8Array(bytes);
+  crypto.getRandomValues(buffer);
+  return [...buffer].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function entitlementFor(env, session) {
+  if (!session || !hasDb(env)) return null;
+  try {
+    const row = await env.DB.prepare(
+      "SELECT plan, status, current_period_end FROM shipsite_entitlements WHERE user_sub = ? ORDER BY updated_at DESC LIMIT 1",
+    )
+      .bind(session.sub)
+      .first();
+    if (!row) return null;
+    if (String(row.status ?? "") !== "active") return null;
+    const end = String(row.current_period_end ?? "");
+    if (end && Date.parse(end) <= Date.now()) return null;
+    return row;
+  } catch {
+    return null;
+  }
+}
+
+async function usedThisMonth(env, session) {
+  if (!session || !hasDb(env)) return { cloud_proposals_per_month: 0 };
+  try {
+    const since = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1)).toISOString();
+    const row = await env.DB.prepare(
+      "SELECT COUNT(*) AS n FROM cloud_proposals WHERE user_sub = ? AND created_at >= ?",
+    )
+      .bind(session.sub, since)
+      .first();
+    return { cloud_proposals_per_month: Number(row?.n ?? 0) };
+  } catch {
+    return { cloud_proposals_per_month: 0 };
+  }
+}
+
+async function planPayload(request, env) {
+  const session = await readSession(request, env);
+  const entitlement = await entitlementFor(env, session);
+  const planId = entitlement ? String(entitlement.plan) : "free";
+  const tier = PLANS[PLAN_ALIASES[planId] ?? "free"] ?? PLANS.free;
+  return {
+    paid: Boolean(entitlement),
+    plan: entitlement ? tier.id : null,
+    signedIn: Boolean(session),
+    user: session ? { sub: session.sub, email: session.email } : null,
+    limits: tier.limits,
+    used: await usedThisMonth(env, session),
+    plans: PLANS,
+    offers: OFFERS,
+  };
+}
+
+// ---------------------------------------------------------------- handlers
+async function handleContact(request, env) {
+  if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
+  let payload = {};
+  try {
+    payload = await request.json();
+  } catch {
+    return json({ ok: false, error: "invalid_json" }, 400);
+  }
+  const email = String(payload.email ?? "").trim();
+  const message = String(payload.message ?? "").trim();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, error: "invalid_email" }, 400);
+  if (message.length < 4) return json({ ok: false, error: "missing_message" }, 400);
+  if (message.length > 8000) return json({ ok: false, error: "message_too_long" }, 400);
+  if (!hasDb(env)) return json({ ok: false, error: "storage_unavailable" }, 503);
+  try {
+    await env.DB.prepare(
+      "INSERT INTO contact_messages (email, message, page, user_agent, created_at) VALUES (?, ?, ?, ?, ?)",
+    )
+      .bind(email, message, String(payload.page ?? ""), String(request.headers.get("User-Agent") ?? "").slice(0, 400), new Date().toISOString())
+      .run();
+    return json({ ok: true });
+  } catch {
+    return json({ ok: false, error: "storage_unavailable" }, 503);
+  }
+}
+
+async function handleEvents(request, env) {
+  if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
+  let payload = {};
+  try {
+    payload = await request.json();
+  } catch {
+    return json({ ok: false, error: "invalid_json" }, 400);
+  }
+  const events = Array.isArray(payload?.events) ? payload.events : [payload];
+  if (hasDb(env)) {
+    try {
+      const statement = env.DB.prepare("INSERT INTO site_events (name, path, value, created_at) VALUES (?, ?, ?, ?)");
+      const batch = events.slice(0, 20).map((event) =>
+        statement.bind(
+          String(event?.name ?? "").slice(0, 80),
+          String(event?.path ?? "").slice(0, 200),
+          String(event?.value ?? "").slice(0, 200),
+          new Date().toISOString(),
+        ),
+      );
+      if (batch.length) await env.DB.batch(batch);
+    } catch {
+      // An event is not worth failing a page view over.
+    }
+  }
+  return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+}
+
+function googleConfigured(env) {
+  return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+}
+
+function originOf(request) {
+  const url = new URL(request.url);
+  return `${url.protocol}//${url.host}`;
+}
+
+function authStart(request, env) {
+  const url = new URL(request.url);
+  const next = url.searchParams.get("next") ?? "/";
+  if (!googleConfigured(env)) {
+    return html(
+      {
+        title: "登录还没有接通",
+        body: "站点还没有配置 Google 登录的密钥，所以现在还不能登录。免费测算不需要登录，可以直接使用；需要登录的功能会在接通后开放。",
+      },
+      503,
+    );
+  }
+  const redirectUri = `${originOf(request)}/api/auth/google/callback`;
+  const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
+  authUrl.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
+  authUrl.searchParams.set("redirect_uri", redirectUri);
+  authUrl.searchParams.set("response_type", "code");
+  authUrl.searchParams.set("scope", "openid email profile");
+  authUrl.searchParams.set("prompt", "select_account");
+  authUrl.searchParams.set("state", next);
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: authUrl.toString(),
+      "Cache-Control": "no-store",
+      "Set-Cookie": `shipsite_oauth_next=${encodeURIComponent(next)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`,
+    },
+  });
+}
+
+function decodeJwtPayload(token) {
+  const part = String(token ?? "").split(".")[1];
+  if (!part) return null;
+  const padded = part.replaceAll("-", "+").replaceAll("_", "/");
+  const decoded = atob(padded + "=".repeat((4 - (padded.length % 4)) % 4));
+  try {
+    return JSON.parse(decoded);
+  } catch {
+    return null;
+  }
+}
+
+async function authCallback(request, env) {
+  const url = new URL(request.url);
+  const code = url.searchParams.get("code");
+  if (!code) return html({ title: "登录没有完成", body: "Google 没有返回授权码，请回到站点重新点一次登录。" }, 400);
+  if (!googleConfigured(env)) return html({ title: "登录还没有接通", body: "站点还没有配置 Google 登录的密钥。" }, 503);
+  const body = new URLSearchParams({
+    code,
+    client_id: env.GOOGLE_CLIENT_ID,
+    client_secret: env.GOOGLE_CLIENT_SECRET,
+    redirect_uri: `${originOf(request)}/api/auth/google/callback`,
+    grant_type: "authorization_code",
+  });
+  const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body,
+  });
+  if (!tokenResponse.ok) return html({ title: "登录没有完成", body: "Google 没有接受这次登录，请回到站点再试一次。" }, 400);
+  const tokens = await tokenResponse.json();
+  const claims = decodeJwtPayload(tokens.id_token);
+  if (!claims?.sub) return html({ title: "登录没有完成", body: "Google 没有返回账号信息，请回到站点再试一次。" }, 400);
+  if (!hasDb(env)) return html({ title: "登录还没有接通", body: "站点还没有绑定数据库，登录暂时用不了。" }, 503);
+  const session = await createSession(env, { sub: claims.sub, email: claims.email });
+  const cookies = parseCookies(request);
+  const next = cookies.shipsite_oauth_next && cookies.shipsite_oauth_next.startsWith("/") ? cookies.shipsite_oauth_next : "/";
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: next,
+      "Cache-Control": "no-store",
+      "Set-Cookie": `shipsite_session=${session.token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`,
+    },
+  });
+}
+
+async function authLogout(request, env) {
+  const cookies = parseCookies(request);
+  const token = cookies.shipsite_session;
+  if (token && hasDb(env)) {
+    try {
+      const tokenHash = await sha256Hex(token);
+      await env.DB.prepare("DELETE FROM shipsite_sessions WHERE token_hash = ?").bind(tokenHash).run();
+    } catch {
+      // Signing out locally is enough.
+    }
+  }
+  return new Response(null, {
+    status: 302,
+    headers: {
+      Location: "/",
+      "Cache-Control": "no-store",
+      "Set-Cookie": "shipsite_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0",
+    },
+  });
+}
+
+function paymentsConfigured(env) {
+  const merchant = env.PAYMENT_MERCHANT_ID ?? env.PAYMENT_TEST_MERCHANT_ID;
+  const key = env.PAYMENT_PRIVATE_KEY ?? env.PAYMENT_TEST_PRIVATE_KEY;
+  return Boolean(merchant && key);
+}
+
+async function checkout(request, env) {
+  const url = new URL(request.url);
+  const plan = tierFor(url.searchParams.get("plan"));
+  if (!plan) return html({ title: "没有这个套餐", body: "这个链接指向的套餐不存在，请回到价格页重新选择。" }, 404);
+  const session = await readSession(request, env);
+  if (!session) {
+    const next = `/pricing/?plan=${encodeURIComponent(plan.id)}`;
+    return new Response(null, { status: 302, headers: { Location: `/api/auth/google/start?next=${encodeURIComponent(next)}`, "Cache-Control": "no-store" } });
+  }
+  if (!paymentsConfigured(env)) {
+    return html(
+      {
+        title: "结账还没有接通",
+        body: "你的账号已经登录，但站点的收款还没有接通，所以现在不能完成购买。这一段时间里，专业版的云端需求书先不扣你的钱；接通后我们会在这里直接进入结算页。",
+      },
+      503,
+    );
+  }
+  // Reaching the provider's hosted checkout needs the provider's signed
+  // request; the site's Worker holds the key for it. Until that call is in
+  // place the address says so in words rather than showing a raw error.
+  return html(
+    {
+      title: "结账暂时不可用",
+      body: "收款已经配置，但这次的结账请求没有完成。请稍后重试，或从联系页告诉我们，我们会手动为你开通。",
+    },
+    503,
+  );
+}
+
+async function portal(request, env) {
+  const session = await readSession(request, env);
+  if (!session) {
+    return new Response(null, { status: 302, headers: { Location: "/api/auth/google/start?next=%2Fpricing%2F", "Cache-Control": "no-store" } });
+  }
+  if (!paymentsConfigured(env)) {
+    return html(
+      {
+        title: "订阅管理还没有接通",
+        body: "站点的收款还没有接通，所以这里暂时不能自助取消订阅。需要取消或退款，请从联系页写信给我们，我们会按退款说明处理。",
+      },
+      503,
+    );
+  }
+  return html(
+    {
+      title: "订阅管理暂时不可用",
+      body: "这次的订阅管理请求没有完成。需要取消订阅或退款，请从联系页写信给我们，我们会按退款说明处理。",
+    },
+    503,
+  );
+}
+
+async function webhook(request, env) {
+  if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
+  if (!paymentsConfigured(env)) return json({ ok: false, error: "payment_not_configured" }, 503);
+  // A signed webhook is the only way a plan is granted; an unsigned body is
+  // never trusted.
+  return json({ ok: false, error: "signature_unverified" }, 400);
+}
+
+async function proposal(request, env) {
+  if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
+  if (!env.LLM_API_KEY) return json({ ok: false, error: "api_key_missing" }, 503);
+  const session = await readSession(request, env);
+  const payload = await planPayload(request, env);
+  const limit = Number(payload.limits?.cloud_proposals_per_month ?? 0);
+  const used = Number(payload.used?.cloud_proposals_per_month ?? 0);
+  if (!session) return json({ ok: false, error: "sign_in_required" }, 401);
+  if (limit !== 0 && used >= limit) return json({ ok: false, error: "quota_exhausted", limit, used }, 402);
+  let body = {};
+  try {
+    body = await request.json();
+  } catch {
+    return json({ ok: false, error: "invalid_json" }, 400);
+  }
+  const brief = typeof body?.brief === "string" ? body.brief.slice(0, 12000) : "";
+  if (!brief.trim()) return json({ ok: false, error: "empty_brief" }, 400);
+  // The plan's provider is Google Gemini (generativelanguage.googleapis.com)
+  // with the owner's key; LLM_BASE_URL only points at a compatible service.
+  const baseUrl = env.LLM_BASE_URL || "https://generativelanguage.googleapis.com";
+  const model = env.LLM_MODEL || "gemini-2.5-flash";
+  let upstream;
+  try {
+    upstream = await fetch(
+      `${baseUrl.replace(/\/$/, "")}/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": env.LLM_API_KEY },
+        body: JSON.stringify({
+          systemInstruction: {
+            parts: [
+              {
+                text: "你是独立站网页开发的需求整理助手。把访客用中文写的建站需求整理成一份可直接交给开发的需求书：页面清单、每页要放的内容、支付与订阅方式、需要对接的第三方服务、上线前要准备的材料。只写访客给的信息能支持的内容，缺什么就列为待确认项。",
+              },
+            ],
+          },
+          contents: [{ role: "user", parts: [{ text: brief }] }],
+        }),
+      },
+    );
+  } catch {
+    return json({ ok: false, error: "upstream_unreachable" }, 502);
+  }
+  if (!upstream.ok) return json({ ok: false, error: "upstream_error", status: upstream.status }, 502);
+  const data = await upstream.json().catch(() => null);
+  const text = (Array.isArray(data?.candidates?.[0]?.content?.parts) ? data.candidates[0].content.parts : [])
+    .map((part) => (typeof part?.text === "string" ? part.text : ""))
+    .join("")
+    .trim();
+  if (!text) return json({ ok: false, error: "empty_answer" }, 502);
+  const id = crypto.randomUUID();
+  if (hasDb(env)) {
+    try {
+      await env.DB.prepare("INSERT INTO cloud_proposals (id, user_sub, brief, answer, created_at) VALUES (?, ?, ?, ?, ?)")
+        .bind(id, session.sub, brief, text, new Date().toISOString())
+        .run();
+    } catch {
+      // The visitor still gets the answer; the counter is best effort.
+    }
+  }
+  return json({ ok: true, id, proposal: text });
+}
+
+async function proposalsRoute(request, env, rest) {
+  const session = await readSession(request, env);
+  if (!session) return json({ ok: false, error: "sign_in_required" }, 401);
+  if (!hasDb(env)) return json({ ok: false, error: "storage_unavailable" }, 503);
+  if (!rest) {
+    const rows = await env.DB.prepare(
+      "SELECT id, brief, answer, created_at FROM cloud_proposals WHERE user_sub = ? ORDER BY created_at DESC LIMIT 50",
+    )
+      .bind(session.sub)
+      .all();
+    return json({ ok: true, proposals: rows?.results ?? [] });
+  }
+  if (request.method === "DELETE") {
+    await env.DB.prepare("DELETE FROM cloud_proposals WHERE id = ? AND user_sub = ?").bind(rest, session.sub).run();
+    return json({ ok: true });
+  }
+  const row = await env.DB.prepare("SELECT id, brief, answer, created_at FROM cloud_proposals WHERE id = ? AND user_sub = ?")
+    .bind(rest, session.sub)
+    .first();
+  if (!row) return json({ ok: false, error: "not_found" }, 404);
+  return json({ ok: true, proposal: row });
+}
+
+async function savedPlansRoute(request, env, rest) {
+  const session = await readSession(request, env);
+  if (!session) return json({ ok: false, error: "sign_in_required" }, 401);
+  if (!hasDb(env)) return json({ ok: false, error: "storage_unavailable" }, 503);
+  if (request.method === "POST" && !rest) {
+    let body = {};
+    try {
+      body = await request.json();
+    } catch {
+      return json({ ok: false, error: "invalid_json" }, 400);
+    }
+    const id = crypto.randomUUID();
+    await env.DB.prepare("INSERT INTO saved_plans (id, user_sub, name, payload, created_at) VALUES (?, ?, ?, ?, ?)")
+      .bind(id, session.sub, String(body?.name ?? "").slice(0, 120), JSON.stringify(body?.payload ?? {}).slice(0, 20000), new Date().toISOString())
+      .run();
+    return json({ ok: true, id });
+  }
+  if (request.method === "DELETE" && rest) {
+    await env.DB.prepare("DELETE FROM saved_plans WHERE id = ? AND user_sub = ?").bind(rest, session.sub).run();
+    return json({ ok: true });
+  }
+  const rows = await env.DB.prepare("SELECT id, name, payload, created_at FROM saved_plans WHERE user_sub = ? ORDER BY created_at DESC LIMIT 100")
+    .bind(session.sub)
+    .all();
+  return json({ ok: true, plans: rows?.results ?? [] });
+}
+
+export async function handleApi(request, env) {
+  const url = new URL(request.url);
+  const path = url.pathname.replace(/\/+$/, "") || "/api";
+  if (path === "/api/site/contact" || path === "/api/contact") return handleContact(request, env);
+  if (path === "/api/_site/events") return handleEvents(request, env);
+  if (path === "/api/pay/plan") return json(await planPayload(request, env));
+  if (path === "/api/plans") return json(await planPayload(request, env));
+  if (path === "/api/pay/checkout") return checkout(request, env);
+  if (path === "/api/pay/portal") return portal(request, env);
+  if (path === "/api/pay/webhook") return webhook(request, env);
+  if (path === "/api/auth/me") {
+    const session = await readSession(request, env);
+    const payload = await planPayload(request, env);
+    return json({ ok: true, signedIn: Boolean(session), user: payload.user, plan: payload.plan, paid: payload.paid, limits: payload.limits, used: payload.used });
+  }
+  if (path === "/api/auth/google/start") return authStart(request, env);
+  if (path === "/api/auth/google/callback") return authCallback(request, env);
+  if (path === "/api/auth/logout") return authLogout(request, env);
+  if (path === "/api/proposal") return proposal(request, env);
+  if (path === "/api/proposal/limits") {
+    const payload = await planPayload(request, env);
+    return json({ ok: true, limits: payload.limits, used: payload.used, paid: payload.paid, plan: payload.plan });
+  }
+  if (path.startsWith("/api/proposals")) return proposalsRoute(request, env, path.slice("/api/proposals".length).replace(/^\//, ""));
+  if (path.startsWith("/api/saved-plans")) return savedPlansRoute(request, env, path.slice("/api/saved-plans".length).replace(/^\//, ""));
+  if (path.startsWith("/api/plans/")) {
+    const id = path.slice("/api/plans/".length);
+    const plan = tierFor(id);
+    if (!plan) return json({ ok: false, error: "not_found" }, 404);
+    return json({ ok: true, plan });
+  }
+  return json({ ok: false, error: "not_found" }, 404);
+}

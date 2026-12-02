@@ -1,0 +1,186 @@
+{
+  "title": "Cookie 说明 — 独立站网页开发",
+  "description": "独立站网页开发的 cookie 说明:本站使用哪些 cookie、各自的作用、保存多久、如何清理与关闭,以及哪些内容只留在你的浏览器里。",
+  "h1": "Cookie 说明:本站用哪些 cookie,各自做什么",
+  "heroText": "独立站网页开发只写少量 cookie,并且在首次访问时先问你:同意之前,首年成本测算照常工作。测算全部在你的浏览器里完成,不经过我们的服务器。",
+  "ctas": [
+    {
+      "label": "查看隐私说明",
+      "href": "/privacy/",
+      "primary": true
+    },
+    {
+      "label": "回到首年成本测算",
+      "href": "/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-stays-in-your-browser",
+      "title": "哪些内容不经过 cookie",
+      "body": "测算器的输入(业务类型、目标市场、客单价、SKU 数量、预计月订单)和它算出的 SaaS 建站与自建两套明细,存在你浏览器的本地存储里,不是 cookie,也不回传给我们。离开浏览器只发生在一种情况下:你生成需求书时,本次填写的内容发到本站服务器。"
+    },
+    {
+      "id": "cookies-we-use",
+      "title": "本站使用的 cookie",
+      "body": "下表是本站会写进你浏览器的全部内容,没有其他类型。复核日期就是访客读到的这一版表格的日期。",
+      "table": {
+        "caption": "本站写入的 cookie 与本地存储、用途、保存期限",
+        "columns": [
+          "名称",
+          "类型",
+          "用途",
+          "保存期限",
+          "是否需要同意"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "shipsite_consent",
+              "cookie",
+              "记录你对 cookie 提示的选择,让提示不再反复出现",
+              "6 个月",
+              "否,写入即用于记住你的选择"
+            ],
+            "status": "working",
+            "recordKey": "opt-consent-cookie",
+            "observedAt": "2026-11-30"
+          },
+          {
+            "cells": [
+              "locale",
+              "cookie",
+              "记住你选择的界面语言,下次打开保持同一语言",
+              "12 个月",
+              "是,拒绝则不写入"
+            ],
+            "status": "working",
+            "recordKey": "opt-locale-cookie",
+            "observedAt": "2026-11-30"
+          },
+          {
+            "cells": [
+              "calc-draft",
+              "浏览器本地存储",
+              "暂存你填过的测算输入与测算草稿,刷新页面不丢",
+              "直到你在浏览器清除,或点重新开始",
+              "不适用,这是本地存储不是 cookie"
+            ],
+            "status": "working",
+            "recordKey": "opt-calc-draft-storage",
+            "observedAt": "2026-11-30"
+          },
+          {
+            "cells": [
+              "支付跳转会话",
+              "cookie",
+              "你从[价格与套餐](/pricing/)进入支付时,由支付服务商在收银页面设置,回跳时用来确认这一次付款",
+              "一次付款完成后失效",
+              "是,不付款则不写入"
+            ],
+            "status": "working",
+            "recordKey": "opt-checkout-session-cookie",
+            "observedAt": "2026-11-30"
+          }
+        ],
+        "lastCheckedAt": "2026-11-30"
+      }
+    },
+    {
+      "id": "what-we-do-not-use",
+      "title": "本站不用的 cookie",
+      "body": "本站没有广告 cookie,没有跨站追踪脚本,没有访客行为热图或会话录制;再用[卡费率计算器](/payment-fees/)算抽佣,也不会有第三方因此在本站写 cookie。",
+      "items": [
+        {
+          "title": "没有广告与再营销 cookie",
+          "body": ""
+        },
+        {
+          "title": "没有第三方统计脚本",
+          "body": ""
+        },
+        {
+          "title": "AI 需求书不读 cookie",
+          "body": "生成需求书时,站后端只接收你本次填写的测算与需求选择,不读取浏览器里的 cookie 或本地存储草稿。"
+        }
+      ]
+    },
+    {
+      "id": "your-choices",
+      "title": "你的选择与清理方法",
+      "body": "只写两个 cookie,都由你的选择决定,拒绝不影响测算器本身。",
+      "steps": [
+        {
+          "title": "查看与删除",
+          "body": "在浏览器设置里打开网站数据或 cookie,找到本站域名即可逐条查看并删除;主流浏览器从地址栏旁就能进入。"
+        },
+        {
+          "title": "阻止写入",
+          "body": "在浏览器中阻止第三方 cookie,或对本站关闭站点数据,即可不再写入;代价是语言偏好与草稿不再记住。"
+        },
+        {
+          "title": "重新选择",
+          "body": "清掉 shipsite_consent 后,下次打开本站会重新询问;再点接受或拒绝即可。"
+        }
+      ]
+    },
+    {
+      "id": "consent-and-changes",
+      "title": "同意与变更",
+      "body": "首次访问时底部出现一条简短提示:接受即写入语言偏好 cookie,拒绝则不写。提示不遮挡测算器,你可以先算再决定。",
+      "items": [
+        {
+          "title": "提示关闭后不重复",
+          "body": "点接受或拒绝后,提示在六个月内不再出现;之后的选择随 shipsite_consent 一起记着。"
+        },
+        {
+          "title": "改动先改本页",
+          "body": "新增 cookie 类型时,先改上表与复核日期再上线,所以访客读到的表永远是当前版本。"
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "拒绝 cookie 还能用测算器吗?",
+      "answer": "能。SaaS 与自建两条路线的首年与三年成本测算全部在你的浏览器里完成,不依赖 cookie;拒绝只是不写入记住语言偏好的那个 cookie。"
+    },
+    {
+      "question": "测算的结果会存下来给网站看到吗?",
+      "answer": "不会。测算输入和结果只存在浏览器本地存储里,用于刷新后不丢;我们看不到。只有你购买专业版并生成需求书时,本次填写的内容才发送到本站服务器,详见[隐私说明](/privacy/)。"
+    },
+    {
+      "question": "支付时会产生哪些 cookie?",
+      "answer": "进入支付后,支付服务商在其收银页面写入处理这一次付款所必需的会话 cookie,回跳时用来确认付款能否完成。付款结束即失效,不用于广告,也不跨站追踪。"
+    },
+    {
+      "question": "我在首页填过的数字,换一个页面还算数吗?",
+      "answer": "算。测算草稿保存在浏览器本地,在同一台设备的同一浏览器里打开费率计算页或需求书时仍能读到;换设备、清理浏览器数据或点重新开始,就要重新填写。"
+    },
+    {
+      "question": "清理浏览器数据会丢掉什么?",
+      "answer": "三样:你的 cookie 选择(下次重新询问)、语言偏好(回到默认语言)和测算草稿(需要重新填写)。清理前先把算好的需求书发给自己或存成文件,结果就能留底。"
+    },
+    {
+      "question": "Cookie 说明和隐私说明有什么不同?",
+      "answer": "本页讲浏览器里存了什么;[隐私说明](/privacy/)讲我们收到哪些内容、保存多久、怎么删除,数据处理以它为准;谁能使用、怎么付款等服务规则见[服务条款](/terms/)。"
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Cookie 说明 — 独立站网页开发",
+    "url": "https://site.example/cookies/",
+    "inLanguage": "zh-CN",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "独立站网页开发",
+      "url": "https://site.example/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "独立站网页开发"
+    }
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "name": "独立站网页开发",
+  "short_name": "独立站网页开发",
+  "description": "填四项就得到 SaaS 与自建两条路线的首年与三年总额、逐项明细与来源取数日期，免费不登录，并可带走一份上线清单。",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#1f2618",
+  "theme_color": "#1f2618",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}
