@@ -121,7 +121,6 @@ export function PricingPage({ content, config }: { content: PageContent; config:
                     {s["pricing.notOpen"]}
                   </a>
                 </p>
-                <p className="bd-plan-fineprint">{s["pricing.notOpenNote"]}</p>
               </article>
 
               <article className="bd-plan bd-plan-featured" data-billing="annual">
@@ -143,9 +142,9 @@ export function PricingPage({ content, config }: { content: PageContent; config:
                     {s["pricing.notOpen"]}
                   </a>
                 </p>
-                <p className="bd-plan-fineprint">{s["pricing.notOpenNote"]}</p>
               </article>
             </div>
+            <p className="bd-plan-fineprint bd-plans-note">{s["pricing.notOpenNote"]}</p>
 
             <div className="bd-plans-includes">
               <div className="bd-includes-col">
