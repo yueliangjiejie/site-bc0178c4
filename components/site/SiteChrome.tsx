@@ -9,6 +9,7 @@
 import { usePathname } from "next/navigation";
 import type { SiteConfig } from "../../lib/site-config";
 import { uiStringsFor } from "../../lib/ui-strings";
+import { Freshness } from "./Freshness";
 
 function normalize(path: string): string {
   if (!path) return "/";
@@ -37,12 +38,15 @@ export function SiteHeader({
   const nav = config.nav;
   const brand = config.brandName;
 
+  // The skip link sits before the header, outside it: inside, its hidden box put
+  // the header's text 120px left of every other block's content edge.
   return (
-    <header className="bd-header">
+    <>
       <a className="bd-skip" href="#main">
         {u["chrome.skip"]}
       </a>
-      <div className="bd-header-inner">
+      <header className="bd-header">
+        <div className="bd-header-inner">
         <a className="bd-brand" href="/" aria-label={u["chrome.home"]}>
           {config.brandLogo ? (
             <img
@@ -101,8 +105,9 @@ export function SiteHeader({
             </div>
           </details>
         </div>
-      </div>
-    </header>
+        </div>
+      </header>
+    </>
   );
 }
 
@@ -181,6 +186,7 @@ export function SiteFooter({
           </p>
         </div>
       </div>
-    </footer>
+    <Freshness />
+      </footer>
   );
 }

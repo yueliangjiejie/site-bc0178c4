@@ -191,18 +191,29 @@ export function BuildCostTool({ strings, id }: { strings: Ui; id?: string }) {
 
       {result ? (
         <div className="bd-bill" data-tool-output>
-          <p className="bd-bill-head">{head}</p>
+          <div className="bd-bill-head">
+            <p className="bd-bill-inputs">{head}</p>
+            <p className="bd-stamp">
+              <strong>
+                {t("build.difference")} {usd(Math.abs(result.difference))}
+              </strong>
+            </p>
+          </div>
           <div className="bd-bill-grid">
             <Lane lane={result.saas} recommended={result.cheaper === "saas"} t={t} />
             <Lane lane={result.self} recommended={result.cheaper === "self"} t={t} />
           </div>
-          <p className="bd-stamp">
-            <strong>
-              {t("build.difference")} {usd(Math.abs(result.difference))}
-            </strong>
-            <span>{t("build.differenceNote")}</span>
+          <p className="bd-footnote">
+            {t("build.differenceNote")}
+            {" · "}
+            {t("build.footnote")}
+            {result.saas.lines[0] ? (
+              <time dateTime={result.saas.lines[0].source.observedAt}>
+                {" · "}
+                {t("tool.observed")} {result.saas.lines[0].source.observedAt}
+              </time>
+            ) : null}
           </p>
-          <p className="bd-footnote">{t("build.footnote")}</p>
         </div>
       ) : null}
     </section>
@@ -245,9 +256,6 @@ function Lane({
               <a href={line.source.url} target="_blank" rel="noreferrer noopener">
                 {line.source.label.split("（")[0]}
               </a>
-              <time dateTime={line.source.observedAt}>
-                {t("tool.observed")} {line.source.observedAt}
-              </time>
             </span>
           </li>
         ))}

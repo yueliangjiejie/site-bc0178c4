@@ -258,7 +258,7 @@
 }
 
 .bd-textarea { min-height: 132px; resize: vertical; line-height: 1.55; }
-.bd-field-hint { font-size: 12.5px; color: var(--bd-mute); margin: 0; }
+.bd-field-hint { font-size: 13.5px; color: var(--bd-mute); margin: 0; }
 
 .bd-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 16px; }
 
@@ -303,7 +303,7 @@
 
 .bd-btn-sm { min-height: 38px; padding: 8px 15px; font-size: 14px; }
 
-.bd-hint { font-size: 12.5px; line-height: 1.5; color: var(--bd-mute); margin: 0; }
+.bd-hint { font-size: 13.5px; line-height: 1.5; color: var(--bd-mute); margin: 0; }
 
 .bd-error {
   margin: 12px 0 0;
@@ -324,7 +324,7 @@
   text-align: center;
 }
 
-.bd-footnote { font-size: 12.5px; line-height: 1.55; color: var(--bd-mute); margin: 12px 0 0; }
+.bd-footnote { font-size: 13.5px; line-height: 1.55; color: var(--bd-mute); margin: 12px 0 0; }
 
 /* --- The bill: the tool's own result, a folded double sheet ------------- */
 .bd-bill {
@@ -353,7 +353,7 @@
 .bd-lane-title { font-size: 15px; font-weight: 700; color: var(--bd-text); margin: 0; }
 
 .bd-badge {
-  font-size: 11.5px;
+  font-size: 13.5px;
   font-weight: 700;
   padding: 3px 8px;
   border-radius: 999px;
@@ -363,9 +363,9 @@
 
 .bd-lane-figure { margin: 0; font-variant-numeric: tabular-nums; }
 .bd-lane-figure strong { font-size: 26px; font-weight: 700; color: var(--bd-text); }
-.bd-lane-figure-label { display: block; font-size: 12px; color: var(--bd-mute); margin-top: 2px; }
+.bd-lane-figure-label { display: block; font-size: 13.5px; color: var(--bd-mute); margin-top: 2px; }
 
-.bd-lane-three { margin: 6px 0 10px; font-size: 12.5px; color: var(--bd-mute); font-variant-numeric: tabular-nums; }
+.bd-lane-three { margin: 6px 0 10px; font-size: 13.5px; color: var(--bd-mute); font-variant-numeric: tabular-nums; }
 
 .bd-lines { list-style: none; margin: 0; padding: 0; }
 .bd-line { padding-block: 7px; }
@@ -374,14 +374,14 @@
 .bd-line-main { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
 .bd-line-label { font-size: 13px; color: var(--bd-text); }
 .bd-line-amount { font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.bd-line-meta { display: block; font-size: 11.5px; color: var(--bd-mute); margin-top: 1px; }
+.bd-line-meta { display: block; font-size: 13.5px; color: var(--bd-mute); margin-top: 1px; }
 
 .bd-stamp {
   margin: 0;
   padding: 8px 16px;
   border-top: 1px solid var(--bd-paper-3);
   background: var(--bd-paper-2);
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 600;
   color: var(--bd-text);
 }
@@ -407,9 +407,9 @@
 }
 
 .bd-fee-cell { background: var(--bd-paper-2); border-radius: var(--bd-radius-sm); padding: 10px 12px; }
-.bd-fee-cell dt { font-size: 12px; color: var(--bd-mute); margin: 0 0 3px; }
+.bd-fee-cell dt { font-size: 13.5px; color: var(--bd-mute); margin: 0 0 3px; }
 .bd-fee-cell dd { margin: 0; font-size: 17px; font-weight: 700; color: var(--bd-text); font-variant-numeric: tabular-nums; }
-.bd-fee-cell-note { display: block; font-size: 11.5px; font-weight: 400; color: var(--bd-mute); margin-top: 2px; }
+.bd-fee-cell-note { display: block; font-size: 13.5px; font-weight: 400; color: var(--bd-mute); margin-top: 2px; }
 
 /* --- FAQ and the closing action ----------------------------------------- */
 .bd-faq { display: grid; gap: 10px; max-width: 72ch; }
@@ -604,7 +604,7 @@
 .bd-footer-list a { color: var(--bd-on-ink-mute); text-decoration: none; font-size: 14px; }
 .bd-footer-list a:hover { color: var(--bd-on-ink); text-decoration: underline; }
 .bd-footer-small { margin-top: 26px; }
-.bd-footer-small-note { margin: 0; font-size: 12.5px; color: var(--bd-on-ink-mute); line-height: 1.6; }
+.bd-footer-small-note { margin: 0; font-size: 13.5px; color: var(--bd-on-ink-mute); line-height: 1.6; }
 
 /* --- Contents list on the legal pages ------------------------------------ */
 .bd-toc { background: var(--bd-ink-2); border-radius: var(--bd-radius-sm); padding: 16px 18px; margin-block: 4px 10px; }

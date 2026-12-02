@@ -42,6 +42,12 @@ binding = "CF_VERSION_METADATA"
 NEXT_PUBLIC_SITE_URL = "https://prj-ac77d2f9-172-site-bc0178c4.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
 
+# The site's own store for contact messages and events. D1 is at this
+# account's database limit, so the site keeps them in its own R2 bucket.
+[[env.preview.r2_buckets]]
+binding = "MESSAGES"
+bucket_name = "site-bc0178c4-preview"
+
 [env.production]
 name = "shipsite-site-prj-ac77d2f9-172-site-bc0178c4"
 workers_dev = true
@@ -61,3 +67,7 @@ binding = "CF_VERSION_METADATA"
 [env.production.vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-ac77d2f9-172-site-bc0178c4.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
+
+[[env.production.r2_buckets]]
+binding = "MESSAGES"
+bucket_name = "site-bc0178c4-prod"

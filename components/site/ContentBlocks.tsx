@@ -1,4 +1,3 @@
-import { Freshness } from "./Freshness";
 import type { ReactNode } from "react";
 
 // Approved copy renders from content.<page>.sections in the array's order: the
@@ -253,11 +252,10 @@ export function Sections({
   const list = Array.isArray(sections) ? (sections as Record<string, unknown>[]) : [];
   if (!list.length) return null;
   return (
-    <div className="bd-sections">
-      <Freshness />
+    <article className="bd-sections">
       {list.map((section, i) => (
         <SectionBlock key={str(section.id) || i} section={section} art={art?.[i]} />
       ))}
-    </div>
+    </article>
   );
 }

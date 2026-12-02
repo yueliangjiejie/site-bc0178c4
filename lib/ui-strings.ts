@@ -81,14 +81,15 @@ const zh: UiStrings = {
 
   // cloud-proposal (professional feature)
   "proposal.title": "云端需求书",
-  "proposal.tag": "专业版",
-  "proposal.note": "把上面这张账单扩写成可以直接发给服务商或开发方的需求书。",
+  "proposal.tag": "免费",
+  "proposal.note": "把上面这张账单扩写成可以直接发给服务商或开发方的需求书，保留每条价格常量的来源与取数日期；生成时这段文字会发到本站服务器。",
   "proposal.field.summary": "你的测算结果",
   "proposal.ph.summary": "业务类型 3C数码，目标市场 北美，客单价 US$40，SKU 6，预计月订单 300。",
   "proposal.run": "生成需求书",
-  "proposal.idle": "生成后给出范围、交付物、验收标准和排期四段，可直接粘给服务商。",
+  "proposal.idle": "生成后给出站点与目标、页面清单、还没说到的部分和上线前检查，可直接复制或下载。",
   "proposal.working": "正在把测算改写成需求书…",
   "proposal.error.summary": "请先填一段测算摘要",
+  "proposal.useBill": "填入上面的测算结果",
   "proposal.error.auth": "云端需求书需要登录：先用 Google 登录，免费版照样可以把上面的账单算完。",
   "proposal.error.quota": "本月 20 份额度已用完，下个月 1 日恢复。",
   "proposal.error.key": "云端需求书暂未接通，测算与账单不受影响。",
@@ -97,6 +98,13 @@ const zh: UiStrings = {
   "proposal.signIn": "用 Google 登录",
   "proposal.proLine": "专业版 US$19/月，首月 US$9，含每月 20 份云端需求书。",
   "proposal.resultTitle": "给你的需求书",
+  "proposal.copy": "复制全文",
+  "proposal.copied": "已复制",
+  "proposal.download": "下载 .md",
+  "proposal.notOpen": "现在免费生成，不需要登录，也不扣额度。",
+  "proposal.engineRules": "按本站参数表生成",
+  "home.feeLink": "看完整费率口径与取数日期",
+  "home.feeLinkNote": "每单被扣多少，单独一页把来源、固定费和差额算清楚。",
   "proposal.upsell": "看专业版包含什么",
 
   // shared section headings

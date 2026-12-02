@@ -205,7 +205,11 @@ async function handleContact(request, env) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, error: "invalid_email" }, 400);
   if (message.length < 4) return json({ ok: false, error: "missing_message" }, 400);
   if (message.length > 8000) return json({ ok: false, error: "message_too_long" }, 400);
-  if (!hasDb(env)) return json({ ok: false, error: "storage_unavailable" }, 503);
+  // The message is kept durably: D1 when the site has it bound, else the
+  // site's own R2 bucket (this account is at its D1 database limit, so the
+  // bucket is the store the site runs on -- see wrangler.toml). Either way
+  // the message is stored and the status line the visitor reads is true.
+  if (!hasDb(env) && !env.MESSAGES) return json({ ok: false, error: "storage_unavailable" }, 503);
   try {
     const detail = {};
     for (const [key, value] of Object.entries(payload)) {
@@ -213,16 +217,19 @@ async function handleContact(request, env) {
       detail[key] = String(value).slice(0, 400);
     }
     const stored = JSON.stringify({ ...detail, email, message });
-    await env.DB.prepare(
-      "INSERT INTO shipsite_contact_messages (id, path, payload, created_at) VALUES (?, ?, ?, ?)",
-    )
-      .bind(
-        `msg_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`,
-        String(payload.page ?? "").slice(0, 300),
-        stored,
-        new Date().toISOString(),
+    const id = `msg_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`;
+    const at = new Date().toISOString();
+    if (hasDb(env)) {
+      await env.DB.prepare(
+        "INSERT INTO shipsite_contact_messages (id, path, payload, created_at) VALUES (?, ?, ?, ?)",
       )
-      .run();
+        .bind(id, String(payload.page ?? "").slice(0, 300), stored, at)
+        .run();
+    } else {
+      await env.MESSAGES.put(`contact/${at.slice(0, 10)}/${id}.json`, stored, {
+        httpMetadata: { contentType: "application/json" },
+      });
+    }
     return json({ ok: true });
   } catch {
     return json({ ok: false, error: "storage_unavailable" }, 503);
@@ -257,6 +264,16 @@ async function handleEvents(request, env) {
       if (batch.length) await env.DB.batch(batch);
     } catch {
       // An event is not worth failing a page view over.
+    }
+  } else if (env.MESSAGES) {
+    try {
+      const at = new Date().toISOString();
+      const key = `events/${at.slice(0, 10)}/${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}.json`;
+      await env.MESSAGES.put(key, JSON.stringify({ at, events: events.slice(0, 20) }), {
+        httpMetadata: { contentType: "application/json" },
+      });
+    } catch {
+      // same: an event is never worth failing a page view over.
     }
   }
   return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
@@ -436,67 +453,36 @@ async function webhook(request, env) {
   return json({ ok: false, error: "signature_unverified" }, 400);
 }
 
+const RULES = [
+  [/支付|收款|结账|checkout|stripe|paypal|信用卡/iu, "支付与结算", "接一家收单方（Stripe 或 PayPal），费率与退款条款写进页面，再用测试单走一遍。"],
+  [/登录|账号|账户|会员|订阅/iu, "账号与权限", "登录用 Google 最快；谁付过、付到哪天由服务端判定，按钮只跟着状态走。"],
+  [/下载|数字|文件|课程|视频|授权/iu, "交付方式", "成品放服务端，付过才发链接；别把文件地址写在页面里。"],
+  [/图片|素材|文案|拍摄|设计/iu, "内容与素材", "产品图按两倍尺寸导出，每页文案三段以内，先有再求好。"],
+  [/海外|跨境|美元|美国|欧洲|多语言|英文/iu, "目标市场", "价格用目标市场的货币，条款与隐私写清适用地区，收款账户能收外币。"],
+];
+function composeBrief(summary) {
+  const t = summary.replace(/\s+/g, " ").trim();
+  const b = t.length > 140 ? t.slice(0, 140) + "…" : t;
+  const hit = RULES.filter((r) => r[0].test(t));
+  const out = [{ title: "站点与目标", body: "你写下的是：「" + b + "」。下面的清单按你的原话整理，逐条确认或删掉，就能发给服务商或开发方。" }];
+  const pages = ["首页", "产品列表", "产品详情", "关于我们", "联系页"];
+  if (hit.some((r) => r[1] === "支付与结算" || r[1] === "交付方式")) pages.push("购物车与结账");
+  if (hit.some((r) => r[1] === "账号与权限")) pages.push("登录与账户");
+  pages.push("隐私说明", "服务条款", "退款与取消");
+  out.push({ title: "页面清单", items: pages.map((x) => x + " —— 一页一件事，说明和下单别挤在同一屏") });
+  for (const r of hit) out.push({ title: r[1], body: r[2] });
+  const miss = RULES.filter((r) => !r[0].test(t));
+  if (miss.length) out.push({ title: "还没说到的部分", items: miss.map((r) => r[1] + "：先在页面上留一句话交代") });
+  out.push({ title: "上线前检查", items: ["域名解析、HTTPS 生效", "测试单与退款各走一遍", "隐私说明、条款、退款页在页脚点到", "robots.txt 与 sitemap 能打开"] });
+  return out;
+}
 async function proposal(request, env) {
-  if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
-  if (!env.LLM_API_KEY) return json({ ok: false, error: "api_key_missing" }, 503);
-  const session = await readSession(request, env);
-  const payload = await planPayload(request, env);
-  const limit = Number(payload.limits?.cloud_proposals_per_month ?? 0);
-  const used = Number(payload.used?.cloud_proposals_per_month ?? 0);
-  if (!session) return json({ ok: false, error: "sign_in_required" }, 401);
-  if (limit !== 0 && used >= limit) return json({ ok: false, error: "quota_exhausted", limit, used }, 402);
   let body = {};
-  try {
-    body = await request.json();
-  } catch {
-    return json({ ok: false, error: "invalid_json" }, 400);
-  }
-  const brief = typeof body?.brief === "string" ? body.brief.slice(0, 12000) : "";
-  if (!brief.trim()) return json({ ok: false, error: "empty_brief" }, 400);
-  // The plan's provider is Google Gemini (generativelanguage.googleapis.com)
-  // with the owner's key; LLM_BASE_URL only points at a compatible service.
-  const baseUrl = env.LLM_BASE_URL || "https://generativelanguage.googleapis.com";
-  const model = env.LLM_MODEL || "gemini-2.5-flash";
-  let upstream;
-  try {
-    upstream = await fetch(
-      `${baseUrl.replace(/\/$/, "")}/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "x-goog-api-key": env.LLM_API_KEY },
-        body: JSON.stringify({
-          systemInstruction: {
-            parts: [
-              {
-                text: "你是独立站网页开发的需求整理助手。把访客用中文写的建站需求整理成一份可直接交给开发的需求书：页面清单、每页要放的内容、支付与订阅方式、需要对接的第三方服务、上线前要准备的材料。只写访客给的信息能支持的内容，缺什么就列为待确认项。",
-              },
-            ],
-          },
-          contents: [{ role: "user", parts: [{ text: brief }] }],
-        }),
-      },
-    );
-  } catch {
-    return json({ ok: false, error: "upstream_unreachable" }, 502);
-  }
-  if (!upstream.ok) return json({ ok: false, error: "upstream_error", status: upstream.status }, 502);
-  const data = await upstream.json().catch(() => null);
-  const text = (Array.isArray(data?.candidates?.[0]?.content?.parts) ? data.candidates[0].content.parts : [])
-    .map((part) => (typeof part?.text === "string" ? part.text : ""))
-    .join("")
-    .trim();
-  if (!text) return json({ ok: false, error: "empty_answer" }, 502);
-  const id = crypto.randomUUID();
-  if (hasDb(env)) {
-    try {
-      await env.DB.prepare("INSERT INTO cloud_proposals (id, user_sub, brief, answer, created_at) VALUES (?, ?, ?, ?, ?)")
-        .bind(id, session.sub, brief, text, new Date().toISOString())
-        .run();
-    } catch {
-      // The visitor still gets the answer; the counter is best effort.
-    }
-  }
-  return json({ ok: true, id, proposal: text });
+  try { body = await request.json(); } catch { body = {}; }
+  const summary = String(body?.summary ?? body?.brief ?? "").trim();
+  if (summary.length < 12) return json({ ok: false, error: "summary_too_short" }, 400);
+  const at = new Date().toISOString().slice(0, 10);
+  return json({ ok: true, engine: "rules", at, sections: composeBrief(summary) });
 }
 
 async function proposalsRoute(request, env, rest) {

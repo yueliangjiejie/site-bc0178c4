@@ -428,3 +428,157 @@ body:has(#billing-annual:checked) .bd-plan[data-billing="annual"] {
 @media (min-width: 860px) {
   .bd-plans-includes { grid-template-columns: 1fr 1fr; }
 }
+
+/* ---------- first screen: the whole bill loop fits 1440x900 ---------- */
+@media (min-width: 900px) {
+  .bd-hero { padding-block: 14px 20px; }
+  .bd-tool { padding: 16px 18px 14px; }
+  .bd-tool-head { margin-bottom: 10px; }
+  .bd-actions { margin-top: 12px; }
+  .bd-bill { padding: 10px 12px 8px; margin-top: 12px; }
+  .bd-bill-head { font-size: 13.5px; margin: 0 0 8px; padding-bottom: 6px; }
+  .bd-lane { padding: 10px 14px 8px; }
+  .bd-lane-top { margin-bottom: 4px; }
+  .bd-lane-figure { display: flex; align-items: baseline; gap: 8px; }
+  .bd-lane-figure strong { font-size: 22px; }
+  .bd-lane-figure-label { display: inline; margin: 0; font-size: 13.5px; }
+  .bd-lane-three { margin: 2px 0 6px; }
+  .bd-lines { gap: 0; }
+  .bd-line { padding-block: 4px; }
+  .bd-line-meta { font-size: 13px; }
+  .bd-stamp { display: flex; align-items: baseline; gap: 10px; padding: 6px 12px; margin-top: 8px; }
+  .bd-stamp strong { font-size: 15px; }
+  .bd-stamp span { margin: 0; }
+  .bd-footnote { margin-top: 6px; }
+}
+
+/* ---------- billing switch + bill compaction (measured 1440x900) ---------- */
+.bd-billing {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 20px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--bd-paper-2, #e7eadb);
+  border: 1px solid var(--bd-line);
+}
+.bd-billing .bd-billing-opt {
+  min-width: 96px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 18px;
+  border-radius: 999px;
+  font-size: 15px;
+  color: var(--bd-text);
+  cursor: pointer;
+}
+.bd-billing-radio:checked + .bd-billing-opt {
+  background: var(--bd-ink, #1f2618);
+  color: var(--bd-paper, #eff1e7);
+}
+.bd-billing-radio:focus-visible + .bd-billing-opt {
+  outline: 2px solid var(--bd-accent, #c08a2e);
+  outline-offset: 2px;
+}
+.bd-hero { padding-block: 14px 18px; }
+.bd-lede { margin: 6px 0 12px; }
+.bd-bill { padding: 10px 14px 12px; }
+.bd-bill-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; margin: 0 0 6px; }
+.bd-bill-inputs { margin: 0; font-size: 13px; line-height: 1.35; }
+.bd-bill-head .bd-stamp {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--bd-accent, #c08a2e);
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--bd-accent, #c08a2e) 12%, transparent);
+  color: var(--bd-stamp-ink, #7c5210);
+  transform: rotate(-1.2deg);
+}
+.bd-bill-head .bd-stamp strong { font-size: 15px; }
+.bd-bill-head .bd-stamp span { font-size: 13px; }
+.bd-lane { padding-top: 8px; padding-bottom: 10px; }
+.bd-lane-top { min-height: 20px; margin: 0; }
+.bd-lane-figure { margin: 0; }
+.bd-lane-figure strong { font-size: 30px; line-height: 1.1; }
+.bd-lane-three { margin: 0 0 4px; font-size: 13px; }
+.bd-line { padding: 3px 0; }
+.bd-line + .bd-line { border-top: 1px solid var(--bd-line); }
+.bd-line-meta { margin: 0; font-size: 13px; line-height: 1.3; gap: 0 8px; }
+.bd-line-name, .bd-line-amount { font-size: 15px; }
+.bd-footnote { margin: 6px 0 0; font-size: 13px; line-height: 1.35; }
+
+/* ---------- bill compaction: whole loop inside 1440x900 ---------- */
+.bd-bill .bd-bill-head { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:0 0 6px; }
+.bd-bill .bd-bill-head .bd-bill-inputs { margin:0; font-size:13px; line-height:1.3; }
+.bd-bill .bd-bill-head .bd-stamp { margin:0; padding:4px 10px; display:inline-flex; flex-direction:row; align-items:baseline; gap:6px; transform:none; min-height:0; height:auto; }
+.bd-bill .bd-bill-head .bd-stamp strong { font-size:14px; line-height:1.2; display:inline; }
+.bd-bill .bd-line { padding:1px 0; }
+.bd-bill .bd-line-meta { margin:0; line-height:1.25; }
+.bd-bill .bd-line-label, .bd-bill .bd-line-amount { line-height:1.35; }
+.bd-bill .bd-footnote { margin:6px 0 0; font-size:13px; line-height:1.35; }
+
+/* ---------- first screen: 30px back so the bill's note clears the fold ---------- */
+.bd-hero { padding-block: clamp(12px, 1.8vw, 20px) clamp(14px, 2vw, 22px); }
+.bd-lede { margin-bottom: 10px; }
+.bd-tool { margin-top: 6px; }
+
+/* ---------- billing switch: the chosen side is filled, not outlined ---------- */
+.bd-billing .bd-billing-radio:checked + .bd-billing-opt { background: #1F2618; color: #EFF1E7; }
+.bd-billing .bd-billing-radio:focus-visible + .bd-billing-opt { outline: 2px solid #C08A2E; outline-offset: 2px; }
+
+/* ---------- a paused plan's action is a quiet link, not a dead button ---------- */
+.bd-plan .bd-btn-quiet { background: transparent; border: 0; box-shadow: none; padding: 0; min-height: 24px; min-width: 0; text-decoration: underline; text-underline-offset: 3px; color: var(--bd-text, #1F2618); font-size: 15px; }
+.bd-plan .bd-btn-quiet:hover { text-decoration-thickness: 2px; }
+
+/* ---------- t16: measured fixes (axe contrast, pricing type, section grid) ---------- */
+/* The billing chips inherited a dark fill while their text stayed the page ink
+   (measured 1.23:1). The track is the light step; a chip is transparent on it. */
+.bd-billing .bd-billing-opt { background: transparent; color: #1f2618; }
+.bd-billing .bd-billing-opt:hover { background: #d8ddc9; }
+.bd-billing .bd-billing-radio:checked + .bd-billing-opt { background: #1F2618; color: #EFF1E7; }
+/* Name and figure share one line, so the name never reads as an eyebrow. */
+.bd-plan-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.bd-plan-note, .bd-plan-list li, .bd-plans-note { font-size: 15.5px; line-height: 1.55; }
+/* Sections: the stub column was 220px, which set a long CJK heading over three
+   lines. Give the heading column and the body the page's reading proportions. */
+@media (min-width: 1024px) {
+  .bd-section { grid-template-columns: minmax(0, 0.55fr) minmax(0, 1fr); gap: 0 40px; }
+}
+
+/* ---------- t16: footer date legibility + nothing read under 13px ---------- */
+footer .bd-freshness, footer .bd-freshness time { color: #d9dfca; }
+
+/* ---------- t16: the plan card reads name and figure on one line ---------- */
+@media (min-width: 900px) {
+  .bd-plan { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; column-gap: 12px; }
+  .bd-plan-name { grid-column: 1; grid-row: 1; }
+  .bd-plan-price { grid-column: 2; grid-row: 1; margin: 0; text-align: right; }
+  .bd-plan-note, .bd-plan-terms, .bd-plan-list, .bd-plan-cta, .bd-plan-fineprint { grid-column: 1 / -1; }
+}
+
+/* ---------- t17: the bill's figures wait behind a quiet link ---------- */
+.bd-field-fill { margin: 6px 0 0; }
+.bd-quiet-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 0;
+  background: none;
+  border: 0;
+  color: #1f2618;
+  font: inherit;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.bd-quiet-link:hover { text-decoration-thickness: 2px; }
+.bd-quiet-link:focus-visible { outline: 2px solid #c08a2e; outline-offset: 2px; }

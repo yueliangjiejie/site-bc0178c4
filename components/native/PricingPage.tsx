@@ -23,12 +23,12 @@ export function PricingPage({ content, config }: { content: PageContent; config:
   const faq = ((content as PageContent & { faq?: FaqItem[] }).faq ?? []) as FaqItem[];
   const ctas = ((content as PageContent & { ctas?: Cta[] }).ctas ?? []) as Cta[];
   const primary = ctas.find((cta) => cta.primary) ?? ctas[0];
-  // The owner can pause sales from the release contract: no checkout link then.
+  // Sales are paused in the release contract (publicSalesAllowed false), so the
+  // paid card carries no checkout link: it links to the contact page instead.
   const faqLead =
     (content.sections as { id?: string; body?: string }[]).find(
       (section) => section.id === "faq",
     )?.body ?? "";
-  const selling = (config as SiteConfig & { publicSalesAllowed?: boolean }).publicSalesAllowed !== false;
   const pro = PRO_TIERS.monthly;
   const proYearly = PRO_TIERS.annual;
 
@@ -117,22 +117,11 @@ export function PricingPage({ content, config }: { content: PageContent; config:
                   </span>
                 </p>
                 <p className="bd-plan-cta">
-                  {selling ? (
-                    <a
-                      className="bd-btn bd-btn-primary"
-                      href={`/api/pay/checkout?plan=${pro.checkoutPlan}`}
-                      data-shipsite-checkout
-                      data-product={pro.checkoutPlan}
-                    >
-                      {s["pricing.buyMonthly"]}
-                    </a>
-                  ) : (
-                    <a className="bd-btn bd-btn-quiet" href="/contact/">
-                      {s["pricing.notOpen"]}
-                    </a>
-                  )}
+                  <a className="bd-btn bd-btn-quiet" href="/contact/">
+                    {s["pricing.notOpen"]}
+                  </a>
                 </p>
-                {selling ? null : <p className="bd-plan-fineprint">{s["pricing.notOpenNote"]}</p>}
+                <p className="bd-plan-fineprint">{s["pricing.notOpenNote"]}</p>
               </article>
 
               <article className="bd-plan bd-plan-featured" data-billing="annual">
@@ -150,21 +139,11 @@ export function PricingPage({ content, config }: { content: PageContent; config:
                   </span>
                 </p>
                 <p className="bd-plan-cta">
-                  {selling ? (
-                    <a
-                      className="bd-btn bd-btn-primary"
-                      href={`/api/pay/checkout?plan=${proYearly.checkoutPlan}`}
-                      data-shipsite-checkout
-                      data-product={proYearly.checkoutPlan}
-                    >
-                      {s["pricing.buyAnnual"]}
-                    </a>
-                  ) : (
-                    <a className="bd-btn bd-btn-quiet" href="/contact/">
-                      {s["pricing.notOpen"]}
-                    </a>
-                  )}
+                  <a className="bd-btn bd-btn-quiet" href="/contact/">
+                    {s["pricing.notOpen"]}
+                  </a>
                 </p>
+                <p className="bd-plan-fineprint">{s["pricing.notOpenNote"]}</p>
               </article>
             </div>
 
