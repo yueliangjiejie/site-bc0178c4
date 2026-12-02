@@ -104,12 +104,13 @@ async function auditPages(browser, width) {
 
 async function homeTool(page, label) {
   await page.goto(`${BASE}/`, { waitUntil: "load" });
-  await page.locator('[data-capability="build-cost-calculator"]').waitFor({ state: "visible" });
-  ok(`${label} home no placeholder result`, (await page.locator("[data-tool-output]").count()) === 0, "result area empty before the first run");
+  const cap = page.locator('[data-capability="build-cost-calculator"]');
+  await cap.waitFor({ state: "visible" });
+  ok(`${label} home no placeholder result`, (await cap.locator("[data-tool-output]").count()) === 0, "result area empty before the first run");
 
-  const run = page.locator('[data-jtbd-action="run"]').first();
+  const run = cap.locator('[data-jtbd-action="run"]').first();
   await run.click();
-  const out = page.locator("[data-tool-output]").first();
+  const out = cap.locator("[data-tool-output]").first();
   await out.waitFor({ state: "visible", timeout: 10000 });
   const first = await out.innerText();
   for (const needle of ["US$348", "US$5,256", "首年总成本", "三年总成本", "取数日期", "推荐"]) {
@@ -117,7 +118,7 @@ async function homeTool(page, label) {
   }
 
   // keyboard: a select answers to the arrow keys
-  const business = page.locator('[data-tool-input="business"]');
+  const business = cap.locator('[data-tool-input="business"]');
   await business.focus();
   const beforeKey = await business.inputValue();
   await page.keyboard.press("ArrowDown");
@@ -125,11 +126,11 @@ async function homeTool(page, label) {
   ok(`${label} home business select keyboard`, beforeKey !== afterKey, `${beforeKey} -> ${afterKey}`);
 
   // mouse: a second, unseen business case
-  await page.locator('[data-tool-input="market"]').selectOption({ label: "东南亚" });
-  await page.locator('[data-tool-input="aov"]').fill("10");
-  await page.locator('[data-tool-input="skus"]').fill("12");
-  await page.locator('[data-tool-input="orders"]').fill("100");
-  ok(`${label} home result clears when an input changes`, (await page.locator("[data-tool-output]").count()) === 0, "old result removed");
+  await cap.locator('[data-tool-input="market"]').selectOption({ label: "东南亚" });
+  await cap.locator('[data-tool-input="aov"]').fill("10");
+  await cap.locator('[data-tool-input="skus"]').fill("12");
+  await cap.locator('[data-tool-input="orders"]').fill("100");
+  ok(`${label} home result clears when an input changes`, (await cap.locator("[data-tool-output]").count()) === 0, "old result removed");
   await run.click();
   await out.waitFor({ state: "visible", timeout: 10000 });
   const low = await out.innerText();
@@ -137,16 +138,16 @@ async function homeTool(page, label) {
   ok(`${label} home low-aov annual card US$708`, low.includes("US$708"), low.replace(/\s+/g, " ").slice(0, 120));
 
   // invalid input: the honest error, and no invented bill
-  await page.locator('[data-tool-input="orders"]').fill("");
+  await cap.locator('[data-tool-input="orders"]').fill("");
   await run.click();
   const alert = page.locator('[role="alert"]').first();
   await alert.waitFor({ state: "visible", timeout: 5000 }).catch(() => {});
   const alertText = (await page.locator('[role="alert"]').count()) ? await alert.innerText() : "";
   ok(`${label} home missing orders says what is missing`, alertText.includes("请填写预计月订单"), alertText);
-  ok(`${label} home error leaves no result`, (await page.locator("[data-tool-output]").count()) === 0, "no bill under the error");
+  ok(`${label} home error leaves no result`, (await cap.locator("[data-tool-output]").count()) === 0, "no bill under the error");
 
   // the whole loop inside the first desktop screen
-  await page.locator('[data-tool-input="orders"]').fill("300");
+  await cap.locator('[data-tool-input="orders"]').fill("300");
   await run.click();
   await out.waitFor({ state: "visible", timeout: 10000 });
   const vp = await measure(page);
@@ -166,6 +167,85 @@ async function homeTool(page, label) {
       !!box && box.y + box.height <= vp.innerHeight + 1,
       box ? `bottom ${Math.round(box.y + box.height)} / ${vp.innerHeight}` : "not found",
     );
+  }
+
+  // The free tier's promise: this bill leaves as plain text, every line sourced.
+  const downloadLink = page.locator('[data-export="txt"]').first();
+  ok(`${label} home export control`, (await downloadLink.count()) === 1, "下载 .txt");
+  if ((await downloadLink.count()) > 0) {
+    const [download] = await Promise.all([
+      page.waitForEvent("download", { timeout: 15000 }),
+      downloadLink.click(),
+    ]);
+    const target = await download.path();
+    const { readFileSync } = await import("node:fs");
+    const body = target ? readFileSync(target, "utf8") : "";
+    ok(`${label} export is a real text file`, body.length > 400, `${body.length} chars, ${download.suggestedFilename()}`);
+    ok(`${label} export keeps the signature`, body.includes("用 独立站网页开发 生成"), download.suggestedFilename());
+    ok(`${label} export names both routes`, body.includes("SaaS") && body.includes("自建"), "");
+    ok(`${label} export stamps a line with its source url`, /https:\/\/www\.shopify\.com\/pricing/.test(body), "");
+    ok(`${label} export carries the read date`, body.includes("2026-11-30"), "");
+    ok(`${label} export carries first and three year`, body.includes("首年总成本") && body.includes("三年总成本"), "");
+    ok(`${label} export carries the recommendation and the gap`, body.includes("推荐路线") && body.includes("三年差额"), "");
+  }
+  ok(`${label} home copy control`, (await page.locator('[data-export="copy"]').count()) === 1, "复制纯文本");
+
+  // The launch checklist: real checkboxes, kept on this device across a reload.
+  const boxes = page.locator(".bd-checklist input[type=checkbox]");
+  const boxCount = await boxes.count();
+  ok(`${label} home launch checklist has steps`, boxCount >= 4, `${boxCount} checkboxes`);
+  const suggest = (await page.locator(".bd-checklist-suggest").count())
+    ? await page.locator(".bd-checklist-suggest").first().innerText()
+    : "";
+  ok(`${label} checklist names the recommended route and the gap`, suggest.includes("建议路线") && suggest.includes("US$"), suggest);
+  if (boxCount > 0) {
+    await boxes.first().check();
+    await page.reload({ waitUntil: "load" });
+    await page.locator('[data-jtbd-action="run"]').first().click();
+    await cap.locator("[data-tool-output]").first().waitFor({ state: "visible", timeout: 10000 });
+    const kept = await page.locator(".bd-checklist input[type=checkbox]").first().isChecked();
+    ok(`${label} checklist survives a reload`, kept, "first step still ticked");
+  }
+
+  // The second tool: a proposal reaches a terminal state and never takes the page down.
+  const proposal = page.locator('[data-capability="cloud-proposal"]').first();
+  // Press the tool the way a visitor does: its own "take the bill above" fill
+  // first, so the request carries a real measurement summary.
+  const fillFromBill = proposal.locator('[data-jtbd-action="fill"]').first();
+  if (await fillFromBill.count()) await fillFromBill.click();
+  const summaryBox = proposal.locator('[data-tool-input="summary"]').first();
+  if (await summaryBox.count()) {
+    const typed = await summaryBox.inputValue();
+    if (typed.trim().length < 12) {
+      await summaryBox.fill(
+        "业务类型 服饰鞋包，目标市场 欧洲，客单价 US$65，SKU 20，预计月订单 120；SaaS 首年 US$3,501.60，自建首年 US$6,083.18。",
+      );
+    }
+  }
+  await proposal.locator('[data-jtbd-action="run"]').first().click();
+  await page
+    .waitForFunction(
+      () => {
+        const node = document.querySelector('[data-capability="cloud-proposal"]');
+        const state = node && node.getAttribute("data-state");
+        return state === "success" || state === "error";
+      },
+      null,
+      { timeout: 25000 },
+    )
+    .catch(() => {});
+  const propState = await proposal.getAttribute("data-state");
+  ok(`${label} proposal reaches a terminal state`, propState === "success" || propState === "error", String(propState));
+  const propOut = proposal.locator("[data-tool-output]").first();
+  const propText = (await propOut.count()) ? await propOut.innerText() : "";
+  ok(`${label} proposal leaves a written answer`, propText.trim().length > 60, propText.replace(/\s+/g, " ").slice(0, 120));
+  if (propState === "success") {
+    for (const needle of ["站点范围", "功能清单", "技术要求", "上线步骤", "预算"]) {
+      ok(`${label} proposal section ${needle}`, propText.includes(needle), propText.replace(/\s+/g, " ").slice(0, 160));
+    }
+    ok(`${label} proposal cites a source url`, /https:\/\//.test(propText), "");
+    ok(`${label} proposal states the read date`, propText.includes("2026-11-30"), "");
+    ok(`${label} proposal keeps the bill on the page`, (await cap.locator("[data-tool-output]").count()) >= 1, "");
   }
 }
 

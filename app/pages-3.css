@@ -582,3 +582,350 @@ footer .bd-freshness, footer .bd-freshness time { color: #d9dfca; }
 }
 .bd-quiet-link:hover { text-decoration-thickness: 2px; }
 .bd-quiet-link:focus-visible { outline: 2px solid #c08a2e; outline-offset: 2px; }
+
+/* ===== The bill's plain-text export and the launch checklist ============= */
+.bd-export {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px dashed #b9bfa9;
+  max-width: 760px;
+}
+.bd-export-title,
+.bd-checklist-title {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1f2618;
+  letter-spacing: 0.01em;
+}
+.bd-export-note,
+.bd-checklist-note {
+  margin: 0 0 12px;
+  max-width: 62ch;
+  color: #4a5136;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.bd-export-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.bd-export .bd-btn,
+.bd-export a.bd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: 1px solid #a9b096;
+  background: #fff;
+  color: #1f2618;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.bd-export .bd-btn:hover {
+  border-color: #1f2618;
+  background: #f6f7ef;
+}
+.bd-export .bd-btn:focus-visible {
+  outline: 2px solid #c08a2e;
+  outline-offset: 2px;
+}
+.bd-export-fallback {
+  margin-top: 12px;
+  width: 100%;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  border: 1px solid #a9b096;
+  border-radius: 8px;
+  padding: 12px;
+  background: #fff;
+  color: #1f2618;
+  resize: vertical;
+}
+.bd-checklist {
+  margin-top: 26px;
+  max-width: 760px;
+}
+.bd-checklist-suggest {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-left: 3px solid #c08a2e;
+  background: #f7f2e6;
+  color: #1f2618;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.bd-checks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.bd-check {
+  margin: 0;
+}
+.bd-check-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 4px;
+  cursor: pointer;
+  border-bottom: 1px solid #dfe2d3;
+}
+.bd-check-label:hover {
+  background: #f6f7ef;
+}
+.bd-check input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  border: 1.5px solid #4a5136;
+  border-radius: 4px;
+  background: #fff;
+  display: inline-grid;
+  place-content: center;
+  cursor: pointer;
+}
+.bd-check input[type="checkbox"]::after {
+  content: "";
+  width: 11px;
+  height: 6px;
+  border-left: 2.5px solid #fff;
+  border-bottom: 2.5px solid #fff;
+  transform: rotate(-45deg) translate(1px, -2px);
+  opacity: 0;
+}
+.bd-check input[type="checkbox"]:checked {
+  background: #1f2618;
+  border-color: #1f2618;
+}
+.bd-check input[type="checkbox"]:checked::after {
+  opacity: 1;
+}
+.bd-check input[type="checkbox"]:focus-visible {
+  outline: 2px solid #c08a2e;
+  outline-offset: 2px;
+}
+.bd-check-text {
+  color: #232a1b;
+  font-size: 15px;
+  line-height: 1.65;
+}
+.bd-proposal-out,
+.bd-brief-body,
+.bd-brief-list {
+  max-width: 64ch;
+}
+@media (max-width: 599px) {
+  .bd-export,
+  .bd-checklist {
+    max-width: none;
+  }
+  .bd-export-row .bd-btn {
+    width: 100%;
+  }
+}
+
+/* ===== The bill leaves as plain text, and the launch checklist ==========
+   The free tier promises a .txt of the bill (every line with its source URL
+   and read date) and a tickable launch checklist kept on this device. Both
+   sit under the settled bill, visible as soon as the result exists. */
+.bd-export {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px dashed #b9bfa9;
+  max-width: 780px;
+}
+.bd-export-title,
+.bd-checklist-title {
+  margin: 0 0 6px;
+  color: #1f2618;
+  font-family: var(--bd-display, inherit);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.bd-export-note,
+.bd-checklist-note {
+  margin: 0 0 12px;
+  max-width: 62ch;
+  color: #4a5136;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.bd-export-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.bd-export .bd-btn,
+.bd-export a.bd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 20px;
+  border: 1px solid #a9b096;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1f2618;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.bd-export .bd-btn:hover {
+  border-color: #1f2618;
+  background: #f6f7ef;
+}
+.bd-export .bd-btn:focus-visible {
+  outline: 2px solid #c08a2e;
+  outline-offset: 2px;
+}
+.bd-export-fallback {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #a9b096;
+  border-radius: 8px;
+  background: #ffffff;
+  color: #1f2618;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  resize: vertical;
+}
+.bd-checklist {
+  margin-top: 30px;
+  max-width: 780px;
+}
+.bd-checklist-suggest {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  border-left: 3px solid #c08a2e;
+  background: #f7f2e6;
+  color: #1f2618;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.bd-checks {
+  display: grid;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.bd-check {
+  margin: 0;
+}
+.bd-check-label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  padding: 10px 4px;
+  border-bottom: 1px solid #dfe2d3;
+  cursor: pointer;
+}
+.bd-check-label:hover {
+  background: #f6f7ef;
+}
+.bd-check input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex: 0 0 22px;
+  width: 22px;
+  height: 22px;
+  margin: 1px 0 0;
+  border: 1.5px solid #4a5136;
+  border-radius: 4px;
+  background: #ffffff;
+  cursor: pointer;
+}
+.bd-check input[type="checkbox"]::after {
+  content: "";
+  width: 11px;
+  height: 6px;
+  border-left: 2.5px solid #ffffff;
+  border-bottom: 2.5px solid #ffffff;
+  transform: rotate(-45deg) translate(1px, -2px);
+  opacity: 0;
+}
+.bd-check input[type="checkbox"]:checked {
+  border-color: #1f2618;
+  background: #1f2618;
+}
+.bd-check input[type="checkbox"]:checked::after {
+  opacity: 1;
+}
+.bd-check input[type="checkbox"]:focus-visible {
+  outline: 2px solid #c08a2e;
+  outline-offset: 2px;
+}
+.bd-check-text {
+  color: #232a1b;
+  font-size: 15px;
+  line-height: 1.7;
+}
+/* The proposal reads as a narrow column of sections, never a full-bleed wall. */
+.bd-proposal-out,
+.bd-brief-body,
+.bd-brief-list,
+.bd-brief h4 {
+  max-width: 64ch;
+}
+@media (max-width: 599px) {
+  .bd-export,
+  .bd-checklist {
+    max-width: none;
+  }
+  .bd-export-row .bd-btn,
+  .bd-export-row a.bd-btn {
+    width: 100%;
+  }
+}
+
+/* ---------- first screen at 1440: the whole bill clears the fold ---------- */
+@media (min-width: 641px) {
+  .bd-hero { padding-block: 10px 12px; }
+  .bd-tool { padding-top: 12px; }
+  .bd-tool-head { margin-bottom: 8px; }
+  .bd-actions { margin-top: 10px; }
+  .bd-bill { margin-top: 10px; padding-top: 8px; padding-bottom: 8px; }
+  .bd-lane { padding-top: 6px; padding-bottom: 8px; }
+  .bd-lane-figure strong { font-size: 27px; }
+  .bd-bill .bd-line-label,
+  .bd-bill .bd-line-amount { line-height: 1.2; }
+  .bd-bill .bd-line-meta { font-size: 12.5px; line-height: 1.2; }
+  .bd-bill .bd-footnote { margin-top: 4px; }
+}
+
+/* The bill's own actions ride its head: on the first screen, no extra height. */
+.bd-bill-head-side {
+  display: flex;
+  align-items: center;
+  gap: 10px 14px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.bd-bill-head .bd-export-row-head { gap: 8px; }
+.bd-bill-head .bd-export-row-head .bd-btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  font-size: 14px;
+}
+.bd-export { margin-top: 8px; }
