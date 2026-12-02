@@ -81,7 +81,6 @@ export function CardFeeTool({ strings, id }: { strings: Ui; id?: string }) {
         <h2 className="bd-tool-title" id="bd-fee-title">
           {t("fee.title")}
         </h2>
-        <p className="bd-tool-note">{t("fee.note")}</p>
       </div>
 
       <div className="bd-fields bd-fields-fee">
@@ -149,7 +148,6 @@ export function CardFeeTool({ strings, id }: { strings: Ui; id?: string }) {
         >
           {t("fee.run")}
         </button>
-        <p className="bd-hint">{t("fee.hint")}</p>
       </div>
 
       {state === "error" && error ? (
@@ -203,9 +201,7 @@ export function CardFeeTool({ strings, id }: { strings: Ui; id?: string }) {
             </time>
           </p>
         </div>
-      ) : (
-        <p className="bd-idle">{t("fee.idle")}</p>
-      )}
+      ) : null}
     </section>
   );
 }

@@ -207,10 +207,21 @@ async function handleContact(request, env) {
   if (message.length > 8000) return json({ ok: false, error: "message_too_long" }, 400);
   if (!hasDb(env)) return json({ ok: false, error: "storage_unavailable" }, 503);
   try {
+    const detail = {};
+    for (const [key, value] of Object.entries(payload)) {
+      if (key === "email" || key === "message" || value === null || value === undefined) continue;
+      detail[key] = String(value).slice(0, 400);
+    }
+    const stored = JSON.stringify({ ...detail, email, message });
     await env.DB.prepare(
-      "INSERT INTO contact_messages (email, message, page, user_agent, created_at) VALUES (?, ?, ?, ?, ?)",
+      "INSERT INTO shipsite_contact_messages (id, path, payload, created_at) VALUES (?, ?, ?, ?)",
     )
-      .bind(email, message, String(payload.page ?? ""), String(request.headers.get("User-Agent") ?? "").slice(0, 400), new Date().toISOString())
+      .bind(
+        `msg_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`,
+        String(payload.page ?? "").slice(0, 300),
+        stored,
+        new Date().toISOString(),
+      )
       .run();
     return json({ ok: true });
   } catch {
@@ -229,13 +240,18 @@ async function handleEvents(request, env) {
   const events = Array.isArray(payload?.events) ? payload.events : [payload];
   if (hasDb(env)) {
     try {
-      const statement = env.DB.prepare("INSERT INTO site_events (name, path, value, created_at) VALUES (?, ?, ?, ?)");
+      const statement = env.DB.prepare(
+        "INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)",
+      );
+      const occurredAt = new Date().toISOString();
       const batch = events.slice(0, 20).map((event) =>
         statement.bind(
+          `evt_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`,
           String(event?.name ?? "").slice(0, 80),
-          String(event?.path ?? "").slice(0, 200),
-          String(event?.value ?? "").slice(0, 200),
-          new Date().toISOString(),
+          String(event?.path ?? "").slice(0, 300),
+          JSON.stringify(event?.props ?? {}),
+          occurredAt,
+          String(event?.sid ?? "").slice(0, 64),
         ),
       );
       if (batch.length) await env.DB.batch(batch);
@@ -536,7 +552,7 @@ async function savedPlansRoute(request, env, rest) {
 export async function handleApi(request, env) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/api";
-  if (path === "/api/site/contact" || path === "/api/contact") return handleContact(request, env);
+  if (path === "/api/site/contact" || path === "/api/contact" || path === "/api/_site/contact") return handleContact(request, env);
   if (path === "/api/_site/events") return handleEvents(request, env);
   if (path === "/api/pay/plan") return json(await planPayload(request, env));
   if (path === "/api/plans") return json(await planPayload(request, env));

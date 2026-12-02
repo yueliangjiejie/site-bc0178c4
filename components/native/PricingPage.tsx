@@ -1,6 +1,6 @@
 import type { PageContent, SiteConfig } from "../../lib/content";
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
-import { ContentBlocks } from "../site/ContentBlocks";
+import { ContentBlocks, InlineText } from "../site/ContentBlocks";
 import { Faq } from "../site/Faq";
 import { uiStringsFor } from "../../lib/ui-strings";
 import { FREE_TIER, INTRO, PRO_TIERS } from "../../lib/pricing";
@@ -15,7 +15,8 @@ function usd(value: number): string {
 /**
  * The buyer's page: what free gives, what Pro costs today, and what Pro adds.
  * The billing switch is two radios and CSS, so both price sets are in the HTML
- * and the switch works before (and without) JavaScript.
+ * and the switch works before (and without) JavaScript. It opens on the
+ * contract's default view (monthly).
  */
 export function PricingPage({ content, config }: { content: PageContent; config: SiteConfig }) {
   const s = uiStringsFor("zh-CN");
@@ -23,6 +24,10 @@ export function PricingPage({ content, config }: { content: PageContent; config:
   const ctas = ((content as PageContent & { ctas?: Cta[] }).ctas ?? []) as Cta[];
   const primary = ctas.find((cta) => cta.primary) ?? ctas[0];
   // The owner can pause sales from the release contract: no checkout link then.
+  const faqLead =
+    (content.sections as { id?: string; body?: string }[]).find(
+      (section) => section.id === "faq",
+    )?.body ?? "";
   const selling = (config as SiteConfig & { publicSalesAllowed?: boolean }).publicSalesAllowed !== false;
   const pro = PRO_TIERS.monthly;
   const proYearly = PRO_TIERS.annual;
@@ -35,7 +40,9 @@ export function PricingPage({ content, config }: { content: PageContent; config:
           <div className="bd-container">
             <div className="bd-hero-head bd-hero-head-narrow">
               <h1 className="bd-display">{content.h1}</h1>
-              <p className="bd-lede">{content.heroText}</p>
+              <p className="bd-lede">
+                <InlineText text={content.heroText} />
+              </p>
             </div>
             {primary ? (
               <p className="bd-hero-cta">
@@ -47,25 +54,34 @@ export function PricingPage({ content, config }: { content: PageContent; config:
           </div>
         </section>
 
-        <section className="bd-plans-section" aria-labelledby="plans-title">
+        <section className="bd-plans-section" id="plans" aria-labelledby="plans-title">
           <div className="bd-container">
             <h2 className="bd-h2" id="plans-title">
               {s["pricing.choose"]}
             </h2>
 
-            <div className="bd-billing">
+            <div className="bd-billing" role="group" aria-labelledby="plans-title">
               <input
                 className="bd-billing-radio"
                 type="radio"
                 name="billing"
                 id="billing-monthly"
+                value="monthly"
+                aria-label={s["pricing.monthly"]}
                 defaultChecked
               />
-              <label className="bd-billing-btn" htmlFor="billing-monthly">
+              <label className="bd-billing-opt" htmlFor="billing-monthly">
                 {s["pricing.monthly"]}
               </label>
-              <input className="bd-billing-radio" type="radio" name="billing" id="billing-annual" />
-              <label className="bd-billing-btn" htmlFor="billing-annual">
+              <input
+                className="bd-billing-radio"
+                type="radio"
+                name="billing"
+                id="billing-annual"
+                value="annual"
+                aria-label={s["pricing.annual"]}
+              />
+              <label className="bd-billing-opt" htmlFor="billing-annual">
                 {s["pricing.annual"]}
               </label>
             </div>
@@ -129,7 +145,7 @@ export function PricingPage({ content, config }: { content: PageContent; config:
                 {selling ? null : <p className="bd-plan-fineprint">{s["pricing.notOpenNote"]}</p>}
               </article>
 
-              <article className="bd-plan" data-billing="annual">
+              <article className="bd-plan bd-plan-featured" data-billing="annual">
                 <h3 className="bd-plan-name">{proYearly.name}</h3>
                 <p className="bd-plan-price">
                   <span className="bd-plan-figure">{usd(proYearly.monthlyEquivalent ?? 0)}</span>
@@ -174,8 +190,18 @@ export function PricingPage({ content, config }: { content: PageContent; config:
           </div>
         </section>
 
-        <ContentBlocks sections={content.sections} />
-        <Faq items={faq} title={s["faq.title"]} />
+        <ContentBlocks
+          sections={content.sections.filter((section) => {
+            const id = (section as { id?: string }).id;
+            return id !== "plans" && id !== "faq";
+          })}
+        />
+        <Faq
+          items={faq}
+          title={s["faq.title"]}
+          id="faq"
+          lead={faqLead ? <InlineText text={faqLead} /> : undefined}
+        />
       </main>
       <SiteFooter config={config} />
     </>

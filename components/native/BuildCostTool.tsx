@@ -97,7 +97,6 @@ export function BuildCostTool({ strings, id }: { strings: Ui; id?: string }) {
         <h2 className="bd-tool-title" id="bd-cost-title">
           {t("build.title")}
         </h2>
-        <p className="bd-tool-note">{t("build.note")}</p>
       </div>
 
       <div className="bd-fields">
@@ -182,7 +181,6 @@ export function BuildCostTool({ strings, id }: { strings: Ui; id?: string }) {
         >
           {t("build.run")}
         </button>
-        <p className="bd-hint">{t("build.hint")}</p>
       </div>
 
       {state === "error" && error ? (
@@ -206,9 +204,7 @@ export function BuildCostTool({ strings, id }: { strings: Ui; id?: string }) {
           </p>
           <p className="bd-footnote">{t("build.footnote")}</p>
         </div>
-      ) : (
-        <p className="bd-idle">{t("build.idle")}</p>
-      )}
+      ) : null}
     </section>
   );
 }

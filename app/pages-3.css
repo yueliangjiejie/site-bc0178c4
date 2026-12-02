@@ -1,0 +1,376 @@
+/* ==========================================================================
+   Layout corrections measured on the rendered pages (quality ruler, turns 3–4).
+   Kept in their own file so the reason for each rule stays readable.
+   ========================================================================== */
+
+/* 1. A grid child may not widen its track to its min-content width. The fee and
+   example tables used to push the reading column out to 396px at a 390px
+   viewport (a 413px document). Their own wrapper scrolls instead. */
+.bd-section > *,
+.bd-split > *,
+.bd-section-grid > *,
+.bd-container > *,
+.bd-tool-slot > * { min-width: 0; }
+
+/* 2. A prose column with nothing beside it sits in the middle of the container,
+   not against its left edge with half the screen empty. */
+.bd-section-text {
+  width: 100%;
+  margin-inline: auto;
+}
+
+/* 3. The first screen: headline, one sentence, then the tool, as high as the
+   header allows (the tool was starting at 317px and holding 31% of the screen). */
+.bd-hero {
+  padding-block: 14px 20px;
+}
+.bd-hero .bd-display {
+  margin: 0 0 8px;
+}
+.bd-hero .bd-lede {
+  margin: 0 0 14px;
+  max-width: 64ch;
+}
+
+/* 4. The rest of the approved lede is the card's caption, below it. */
+.bd-tool-aside {
+  margin: 10px 0 0;
+  max-width: 64ch;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--bd-on-ink-mute);
+}
+
+/* 5. Closing band: one line and the tool's own verb, back to the tool. */
+.bd-close {
+  background: var(--bd-ink-2);
+  color: var(--bd-on-ink);
+  padding-block: clamp(26px, 3.6vw, 42px);
+}
+.bd-close-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 28px;
+  flex-wrap: wrap;
+}
+.bd-close-line {
+  margin: 0;
+  font-family: var(--bd-font-head);
+  font-weight: 500;
+  font-size: clamp(19px, 2.1vw, 23px);
+  line-height: 1.34;
+  color: var(--bd-on-ink);
+  max-width: 34ch;
+  text-wrap: balance;
+}
+
+/* 6. Phone: a three-column table restacks as labelled rows instead of squeezing
+   every column into one word per line or scrolling sideways. */
+@media (max-width: 640px) {
+  .bd-close-inner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .bd-close .bd-close-action {
+    width: 100%;
+    text-align: center;
+  }
+
+  .bd-tablewrap {
+    padding: 4px 14px;
+    overflow-x: visible;
+  }
+  .bd-table,
+  .bd-table tbody,
+  .bd-table tr {
+    display: block;
+    width: 100%;
+  }
+  .bd-table thead {
+    display: none;
+  }
+  .bd-table tr {
+    padding: 10px 0;
+  }
+  .bd-table tr + tr {
+    border-top: 1px solid #dde2d2;
+  }
+  .bd-table th,
+  .bd-table td {
+    display: block;
+    padding: 1px 0;
+    border: 0;
+    text-align: left;
+  }
+  .bd-table tbody th,
+  .bd-table th[scope="row"] {
+    background: transparent;
+    color: var(--bd-text);
+    font-size: 15px;
+    font-weight: 600;
+  }
+  .bd-table td[data-label]::before {
+    content: attr(data-label) "：";
+    color: var(--bd-mute);
+  }
+}
+
+/* ===== Fixes measured on the rendered pages ============================= */
+
+/* Table cells keep the table's own paper: the generic odd-row fill from the
+   base sheet painted the ink step under dark text. */
+.bd-tablewrap .bd-table thead tr,
+.bd-tablewrap .bd-table tbody tr,
+.bd-tablewrap .bd-table tbody tr:nth-child(odd),
+.bd-tablewrap .bd-table tbody tr:nth-child(even),
+.bd-tablewrap .bd-table tbody th,
+.bd-tablewrap .bd-table td {
+  background-color: transparent;
+}
+.bd-tablewrap .bd-table thead th { background-color: #e9ecdd; }
+
+/* A link in running text is underlined: colour alone does not tell it apart. */
+.bd-link,
+.bd-prose a,
+.bd-card-body a,
+.bd-faq-a a,
+.bd-lede a,
+.bd-plan-list a,
+.bd-tool-note a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+.bd-link:hover { text-decoration-thickness: 2px; }
+
+/* Headings follow the surface they stand on; the plan note on a dark card
+   takes the muted ink meant for ink ground. */
+.bd-h2 { color: inherit; }
+.bd-plan-note { color: var(--bd-on-ink-mute); }
+.bd-plan-featured .bd-plan-note,
+.bd-plan[data-featured="true"] .bd-plan-note { color: var(--bd-mute); }
+
+/* Buttons take their ink from the surface they sit on. */
+.bd-btn {
+  color: var(--bd-btn-ink, var(--bd-on-ink));
+  border-color: currentColor;
+  background-color: var(--bd-btn-fill, transparent);
+  box-shadow: none;
+}
+.bd-btn:hover:not([aria-disabled="true"]) {
+  color: var(--bd-btn-ink, var(--bd-on-ink));
+  background-color: var(--bd-btn-hover, #303a25);
+  border-color: currentColor;
+}
+.bd-btn:active:not([aria-disabled="true"]) {
+  background-color: var(--bd-btn-active, #3b462c);
+}
+.bd-tool,
+.bd-form,
+.bd-plan-featured,
+.bd-plan[data-featured="true"],
+.bd-card-paper {
+  --bd-btn-ink: var(--bd-text);
+  --bd-btn-hover: var(--bd-paper-2);
+  --bd-btn-active: var(--bd-paper-3);
+}
+.bd-btn-primary {
+  color: #1a1206;
+  background-color: var(--bd-copper);
+  border-color: var(--bd-copper);
+}
+.bd-btn-primary:hover:not([aria-disabled="true"]) {
+  color: #1a1206;
+  background-color: #a8751f;
+  border-color: #a8751f;
+}
+.bd-btn-primary:active:not([aria-disabled="true"]) {
+  background-color: #8f6318;
+  border-color: #8f6318;
+}
+.bd-btn-primary[aria-disabled="true"],
+.bd-btn-primary[aria-disabled="true"]:hover {
+  color: #4a3b1d;
+  background-color: #dcc9a4;
+  border-color: #dcc9a4;
+}
+
+/* The billing switch shows one price set at a time; both sit in the HTML. */
+.bd-plan[data-billing] { display: none; }
+#billing-monthly:checked ~ .bd-plans .bd-plan[data-billing="monthly"],
+#billing-annual:checked ~ .bd-plans .bd-plan[data-billing="annual"] {
+  display: flex;
+  flex-direction: column;
+}
+
+/* A link in the hero sentence stands on the ink ground, where the copper that
+   reads on paper is too dark: take the accent's own light step. */
+.bd-lede .bd-link { color: var(--bd-copper); }
+
+/* ===== Pricing: billing switch + tier cards ============================== */
+h1, .bd-h1 { word-break: keep-all; }
+
+.bd-billing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 20px 0 22px;
+}
+.bd-billing-radio {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.bd-billing-opt {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 22px;
+  border-radius: 999px;
+  border: 1px solid #c3c9b4;
+  background: #f7f8f0;
+  color: #2c3524;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.bd-billing-opt:hover { background: #eef0e2; }
+.bd-billing-radio:checked + .bd-billing-opt {
+  background: #1f2618;
+  border-color: #1f2618;
+  color: #eff1e7;
+}
+.bd-billing-radio:focus-visible + .bd-billing-opt {
+  outline: 3px solid #a8741f;
+  outline-offset: 2px;
+}
+
+.bd-plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: clamp(16px, 2vw, 24px);
+  align-items: stretch;
+  margin: 0;
+}
+.bd-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: #fbfcf5;
+  color: #171c13;
+  border-radius: 14px;
+  padding: clamp(18px, 2vw, 26px);
+}
+.bd-plan[data-featured="true"] { background: #eef0e2; }
+.bd-plan-name { font-size: 17px; font-weight: 700; margin: 0; }
+.bd-plan-price {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  flex-wrap: wrap;
+}
+.bd-plan-figure,
+.bd-plan-price strong {
+  font-size: clamp(38px, 4vw, 46px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.bd-plan-was,
+.bd-plan-strike {
+  font-size: 15px;
+  color: #5b6450;
+  text-decoration: line-through;
+}
+.bd-plan-term,
+.bd-plan-then,
+.bd-plan-period,
+.bd-plan-terms {
+  font-size: 15px;
+  line-height: 1.5;
+  color: #3f4835;
+  margin: 0;
+}
+.bd-plan-terms { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.bd-plan-save { color: #7d5410; font-weight: 600; }
+.bd-plan-list { margin: 4px 0 0; padding-left: 1.1em; display: grid; gap: 6px; font-size: 16px; line-height: 1.55; }
+.bd-plan-cta {
+  margin: auto 0 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: block;
+}
+.bd-plan-cta .bd-btn { width: 100%; justify-content: center; }
+.bd-plan-note,
+.bd-plans-note,
+.bd-plan-fineprint {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #4a5340;
+  margin: 14px 0 0;
+}
+
+/* ===== Pricing: the billing switch actually switches ======================
+   The radios live inside .bd-billing, so the old `#billing-monthly:checked ~
+   .bd-plans` rule never matched (the plans grid is not their sibling) and both
+   priced cards stayed hidden, leaving the free card alone on the page. Match on
+   the page instead. */
+.bd-plan[data-billing] { display: none; }
+body:has(#billing-monthly:checked) .bd-plan[data-billing="monthly"],
+body:has(#billing-annual:checked) .bd-plan[data-billing="annual"] {
+  display: flex;
+  flex-direction: column;
+}
+.bd-plan-flag {
+  display: inline-block;
+  margin-inline-start: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bd-ink);
+  color: #f3f4ea;
+  font-size: 13px;
+  font-weight: 600;
+  vertical-align: middle;
+}
+/* A quiet action on the paper plan card: ink on paper with a visible edge
+   (the ink-ground quiet button was near-invisible here). */
+.bd-plan .bd-btn-quiet {
+  color: #171c13;
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1.5px #7f8873;
+}
+.bd-plan .bd-btn-quiet:hover {
+  background: #eef0e2;
+  box-shadow: inset 0 0 0 1.5px #1f2618;
+}
+.bd-plan .bd-btn-quiet:active { background: #e2e5d4; }
+.bd-faq-lead {
+  max-width: 72ch;
+  margin: 0 0 18px;
+  color: var(--bd-mute);
+  text-wrap: pretty;
+}
+
+/* Contrast, measured on /pricing/ at 1440 and 390: the billing chips have no
+   ground of their own, so the unselected label inherited the section paper.
+   Paint the track and paint each chip. */
+.bd-billing { background: #262e1d; }
+.bd-billing-opt { background: #262e1d; color: #eef1e4; }
+.bd-billing-radio:checked + .bd-billing-opt {
+  background: #f7f8f0;
+  color: #1f2618;
+  box-shadow: inset 0 0 0 1.5px #1f2618;
+}
+/* Notes on the ink page ground (not inside a paper card). */
+.bd-plans-note,
+.bd-faq-lead { color: #d8ddca; }
+/* The quiet action on a paper card: a real border instead of a shadow. */
+.bd-plan .bd-btn-quiet { border: 1.5px solid #7f8873; box-shadow: none; }

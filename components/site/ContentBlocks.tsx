@@ -101,9 +101,7 @@ export function DataTable({
         <thead>
           <tr>
             {data.columns.map((column, i) => (
-              <th key={i} scope="col">
-                {column}
-              </th>
+              <th key={i} scope="col"><InlineText text={column} /></th>
             ))}
           </tr>
         </thead>
@@ -112,13 +110,9 @@ export function DataTable({
             <tr key={ri}>
               {row.map((cell, ci) =>
                 ci === 0 ? (
-                  <th key={ci} scope="row" data-label={data.columns[ci] ?? ""}>
-                    {cell}
-                  </th>
+                  <th key={ci} scope="row" data-label={data.columns[ci] ?? ""}><InlineText text={cell} /></th>
                 ) : (
-                  <td key={ci} data-label={data.columns[ci] ?? ""}>
-                    {cell}
-                  </td>
+                  <td key={ci} data-label={data.columns[ci] ?? ""}><InlineText text={cell} /></td>
                 ),
               )}
             </tr>

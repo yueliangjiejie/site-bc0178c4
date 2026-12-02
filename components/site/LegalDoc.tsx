@@ -1,6 +1,6 @@
 import type { PageContent, SiteConfig } from "../../lib/content";
 import { SiteFooter, SiteHeader } from "./SiteChrome";
-import { ContentBlocks } from "./ContentBlocks";
+import { ContentBlocks, InlineText } from "./ContentBlocks";
 import { Faq } from "./Faq";
 import { uiStringsFor } from "../../lib/ui-strings";
 
@@ -18,29 +18,33 @@ export function LegalDoc({ content, config }: { content: PageContent; config: Si
     <>
       <SiteHeader config={config} />
       <main id="main" className="bd-main">
-        <section className="bd-hero">
-          <div className="bd-container">
-            <div className="bd-hero-head bd-hero-head-narrow">
-              <h1 className="bd-display">{content.h1}</h1>
-              <p className="bd-lede">{content.heroText}</p>
+        <article className="bd-doc">
+          <section className="bd-hero">
+            <div className="bd-container">
+              <div className="bd-hero-head bd-hero-head-narrow">
+                <h1 className="bd-display">{content.h1}</h1>
+                <p className="bd-lede">
+                  <InlineText text={content.heroText} />
+                </p>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
 
-        {sections.length > 1 ? (
-          <div className="bd-container">
-            <nav className="bd-toc" aria-label={s["section.contents"]}>
-              <p className="bd-toc-title">{s["section.contents"]}</p>
-              <ol className="bd-toc-list">
-                {sections.map((section) => (
-                  <li key={section.id}>{section.title}</li>
-                ))}
-              </ol>
-            </nav>
-          </div>
-        ) : null}
+          {sections.length > 1 ? (
+            <div className="bd-container">
+              <nav className="bd-toc" aria-label={s["section.contents"]}>
+                <p className="bd-toc-title">{s["section.contents"]}</p>
+                <ol className="bd-toc-list">
+                  {sections.map((section) => (
+                    <li key={section.id}>{section.title}</li>
+                  ))}
+                </ol>
+              </nav>
+            </div>
+          ) : null}
 
-        <ContentBlocks sections={sections} />
+          <ContentBlocks sections={sections} />
+        </article>
         <Faq items={faq} title={s["faq.title"]} />
       </main>
       <SiteFooter config={config} />

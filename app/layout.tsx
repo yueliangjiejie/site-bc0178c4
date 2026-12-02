@@ -5,6 +5,8 @@
 // the site's recipe sheet.
 import "./globals.css";
 import "./pages.css";
+import "./pages-2.css";
+import "./pages-3.css";
 
 export const metadata = {
   title: "Shipsite Generated Site",

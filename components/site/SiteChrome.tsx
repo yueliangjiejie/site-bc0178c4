@@ -10,10 +10,10 @@ type NavItem = { label?: string; title?: string; href?: string; path?: string; u
 type FooterGroup = { title?: string; label?: string; links?: NavItem[]; items?: NavItem[] };
 type ChromeConfig = {
   brandName?: string;
-  brandLogo?: string;
+  brandLogo?: string | null;
   nav?: NavItem[];
   footerGroups?: FooterGroup[];
-  footerNote?: string;
+  footerNote?: string | null;
 };
 
 const hrefOf = (item: NavItem): string => item.href ?? item.path ?? item.url ?? "/";
