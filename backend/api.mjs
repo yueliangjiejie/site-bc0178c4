@@ -453,47 +453,6 @@ async function webhook(request, env) {
   return json({ ok: false, error: "signature_unverified" }, 400);
 }
 
-const RULES = [
-  [/支付|收款|结账|checkout|stripe|paypal|信用卡/iu, "支付与结算", "接一家收单方（Stripe 或 PayPal），费率与退款条款写进页面，再用测试单走一遍。"],
-  [/登录|账号|账户|会员|订阅/iu, "账号与权限", "登录用 Google 最快；谁付过、付到哪天由服务端判定，按钮只跟着状态走。"],
-  [/下载|数字|文件|课程|视频|授权/iu, "交付方式", "成品放服务端，付过才发链接；别把文件地址写在页面里。"],
-  [/图片|素材|文案|拍摄|设计/iu, "内容与素材", "产品图按两倍尺寸导出，每页文案三段以内，先有再求好。"],
-  [/海外|跨境|美元|美国|欧洲|多语言|英文/iu, "目标市场", "价格用目标市场的货币，条款与隐私写清适用地区，收款账户能收外币。"],
-];
-function composeBrief(summary) {
-  const q = summary.replace(/\s+/g, " ").trim();
-  const b = q.length > 140 ? q.slice(0, 140) + "…" : q;
-  const hit = RULES.filter((r) => r[0].test(q));
-  const pages = ["首页", "产品列表", "产品详情", "关于我们", "联系页"];
-  if (hit.some((r) => r[1] === "支付与结算" || r[1] === "交付方式")) pages.push("购物车与结账");
-  if (hit.some((r) => r[1] === "账号与权限")) pages.push("登录与账户");
-  pages.push("隐私说明", "服务条款", "退款与取消");
-  const tech = hit.length
-    ? hit.map((r) => r[1] + "：" + r[2])
-    : ["路线：先定 SaaS 或自建，把平台、主题与收款三件事写进合同"];
-  tech.push("全站 HTTPS，手机首屏能看完价格与下单按钮");
-  tech.push("域名、收款账号和站点后台都开在店主自己名下，服务商只交接入权限");
-  tech.push("图片按两倍尺寸导出后压缩上传，手机上首屏 3 秒内可用");
-  return [
-    {
-      title: "站点范围",
-      body: "你写下的是：「" + b + "」。下面几段按你的原话整理，逐条确认或删掉，就能发给服务商或开发方。",
-      items: [],
-    },
-    { title: "功能清单", body: "一页一件事：说明、价格和下单别挤在同一屏。", items: pages },
-    { title: "技术要求", body: "照这几条验收，做不到就让对方写明原因。", items: tech },
-    {
-      title: "上线步骤",
-      body: "按这个顺序走，前一步没落定不要开下一步。",
-      items: [
-        "定域名与主机：先把域名定下来；走 SaaS 不用买主机，走自建按报价单里的主机行开一台。",
-        "选路线并按明细开账号：照报价单里每一项去开，收费对不上就让对方改明细。",
-        "配卡费率与收款：把通道费率写进对账表，收款账号开在店主名下。",
-        "上首屏与商品：先上首页、三个主推商品和它们的详情页。",
-        "接询盘与追踪：联系表单、邮箱和统计接上，再跑一单测试订单并退款走一遍。",
-      ],
-    },
-  ];
 // The brief is written by the site's own text model. Without a key there is no
 // document at all: a rules-built template would be a fake deliverable.
 const PROPOSAL_SYSTEM = [
@@ -525,7 +484,6 @@ function splitBrief(text) {
   return sections.filter((s) => s.body.trim().length > 0);
 }
 
-}
 async function proposal(request, env) {
   let body = {};
   try { body = await request.json(); } catch { body = {}; }
