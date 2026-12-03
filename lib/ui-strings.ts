@@ -27,7 +27,7 @@ const zh: UiStrings = {
 
   // build-cost-calculator
   "build.title": "建站成本测算",
-  "build.note": "在你自己的浏览器里算，填入的数字不会上传。",
+  "build.note": "免费测算在你自己的浏览器里完成；只有生成云端需求书时，那份文件会发到本站服务器整理成文档。",
   "build.field.business": "业务类型",
   "build.field.market": "目标市场",
   "build.field.aov": "客单价（US$）",

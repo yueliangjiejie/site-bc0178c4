@@ -1055,13 +1055,15 @@ svg {
 .contact-form .textarea {
   background: var(--ink);
   color: var(--on-ink);
-  border-color: var(--line-ink);
+  /* 5.5:1 against the field's own dark fill and 4.7:1 against the card, so the
+     box edge stays visible; --line-ink over --ink was only 2:1. */
+  border-color: var(--olive);
 }
 
 .contact-form .input:hover,
 .contact-form .select:hover,
 .contact-form .textarea:hover {
-  border-color: var(--olive);
+  border-color: var(--on-ink);
 }
 
 .contact-form .select {
