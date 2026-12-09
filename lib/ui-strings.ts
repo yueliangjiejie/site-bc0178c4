@@ -124,7 +124,7 @@ const zh: UiStrings = {
   "home.proposalNote": "摘要可以自己写，也可以按卡片里的按钮把上面算出的账直接带进来。",
   "proposal.upsell": "看专业版包含什么",
   "proposal.example": "填入真实示例（服饰鞋包店）",
-  "proposal.example.credit": "示例是本站测算器里同一组真实参数：服饰鞋包、欧洲市场、客单价 US$65、20 个 SKU、月 120 单；金额按参数表算，价格来源与取数日期 2026-11-30 见下。",
+  "proposal.example.credit": "示例是本站测算器里同一组真实参数（见上方账单）；金额按参数表算，价格来源与取数日期 2026-11-30 见下。",
   "proposal.gate": "云端需求书属于专业版：US$19/月，新客户首月 US$9，含每月 20 份；免费版不含。",
   "proposal.notConnected": "云端生成暂未接通：文本模型还没配置好，这次点击没有生成，也不扣任何额度。",
   "proposal.seePricing": "看专业版包含什么",

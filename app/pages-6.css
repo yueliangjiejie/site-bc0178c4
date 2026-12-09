@@ -78,3 +78,43 @@ li,
     grid-template-columns: 1fr;
   }
 }
+
+/* ============================================================
+   One button system site-wide: exactly 3 looks — primary
+   (copper fill), secondary (outlined), quiet (inset ring) —
+   with one corner radius (8px), the same on every page.
+   Loaded last so it settles the per-page overrides above.
+   ============================================================ */
+.bd-btn,
+.bd-btn-primary,
+.bd-btn-quiet,
+.bd-btn-paper,
+.bd-billing,
+.bd-billing .bd-billing-opt,
+.bd-close .bd-close-action {
+  border-radius: 8px;
+}
+/* billing period toggle: active = primary, inactive = secondary */
+.bd-billing .bd-billing-opt {
+  background: transparent;
+  color: var(--bd-text, #1f2618);
+  border-color: var(--bd-ink-3, #c3c9b4);
+}
+.bd-billing .bd-billing-radio:checked + .bd-billing-opt {
+  background: var(--bd-copper);
+  color: #1a1206;
+  border-color: var(--bd-copper);
+}
+.bd-billing .bd-billing-radio:checked + .bd-billing-opt:hover {
+  background: #d39a35;
+}
+/* a button with no modifier (the contact form's 发送) takes the secondary
+   outline, so every button renders one of the 3 looks */
+.bd-btn:not(.bd-btn-primary):not(.bd-btn-quiet):not(.bd-btn-paper) {
+  background: transparent;
+  color: var(--bd-text);
+  box-shadow: inset 0 0 0 1px var(--bd-ink-3);
+}
+.bd-btn:not(.bd-btn-primary):not(.bd-btn-quiet):not(.bd-btn-paper):hover {
+  background: var(--bd-ink-2);
+}
