@@ -2,7 +2,6 @@ import type { PageContent, Route, SiteConfig } from "../../lib/content";
 import { SiteFooter, SiteHeader } from "../site/SiteChrome";
 import { ContentBlocks } from "../site/ContentBlocks";
 import { BuildCostTool } from "./BuildCostTool";
-import { CardFeeTool } from "./CardFeeTool";
 import { CloudProposal } from "./CloudProposal";
 import { uiStringsFor } from "../../lib/ui-strings";
 import { splitHero } from "../../lib/hero";
@@ -37,18 +36,9 @@ export function HomePage({ content, config }: { content: PageContent; config: Si
         <ContentBlocks sections={content.sections} />
         <PageMedia route="/" />
 
-        {/* The bill settles the yearly total; the card fee is the part a seller
-            checks order by order, so it gets its own calculator here and the
-            rate sources on its own page. */}
-        <section className="bd-embed" id="fee-tool" aria-label={s["fee.title"]}>
-          <div className="bd-container">
-            <p className="bd-embed-note">{s["home.feeLinkNote"]}</p>
-            <CardFeeTool strings={s} />
-            <p className="bd-embed-link">
-              <a href="/payment-fees/">{s["home.feeLink"]}</a>
-            </p>
-          </div>
-        </section>
+        {/* The bill settles the yearly total and already carries the card-fee
+            line; the order-by-order calculator lives on /payment-fees/ and the
+            copy above links to it, so the home stays a ~5-screen read. */}
 
         {/* The Pro deliverable: the same numbers, written up as a brief the
             visitor can hand to a developer or an agency. */}
