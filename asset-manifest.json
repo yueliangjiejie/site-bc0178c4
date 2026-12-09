@@ -1,0 +1,25 @@
+{
+  "available": [
+    "/images/answer-source-lines.jpg",
+    "/images/example-two-ways.jpg",
+    "/images/fees-card-terminal.jpg",
+    "/images/hero-desk-quotes.png",
+    "/images/limits-orders-parcel.jpg",
+    "/images/pricing-quote-print.jpg",
+    "/images/vision-manifest.json",
+    "/images/entities/shopify-basic-sub.svg",
+    "/images/entities/shopify-basic-card.svg",
+    "/images/entities/domain-year.svg",
+    "/images/entities/shoplazza-commission.svg",
+    "/images/entities/ueeshop-package.svg",
+    "/images/entities/logic-maintenance.svg",
+    "/images/entities/ai.svg",
+    "/images/entities/fee-example-29.svg",
+    "/images/entities/fee-example-34.svg",
+    "/images/entities/opt-consent-cookie.svg",
+    "/images/entities/opt-locale-cookie.svg",
+    "/images/entities/opt-calc-draft-storage.svg",
+    "/images/entities/opt-checkout-session-cookie.svg"
+  ],
+  "missing": []
+}

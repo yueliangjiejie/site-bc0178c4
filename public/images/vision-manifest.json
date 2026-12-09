@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "updatedAt": "2026-11-30T12:24:25.476Z",
+  "assets": {
+    "/images/answer-source-lines.jpg": {
+      "path": "/images/answer-source-lines.jpg",
+      "width": 867,
+      "height": 1300,
+      "orientation": "portrait",
+      "dominantColors": [],
+      "contentDescription": "A printed form with dense text and handwritten entries lies under a black pen on a wooden surface.",
+      "subjectTags": [
+        "printed-form",
+        "pen",
+        "handwriting",
+        "document",
+        "desk",
+        "close-up"
+      ],
+      "composition": "full-scene",
+      "textDensity": "heavy",
+      "qualityScore": 82,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "reference-only",
+      "annotator": "vlm",
+      "annotatedAt": "2026-11-30T12:24:25.476Z",
+      "sourceEtag": "b6e15f1acfd3e88caece14191f27af65"
+    },
+    "/images/example-two-ways.jpg": {
+      "path": "/images/example-two-ways.jpg",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "Two people sit at a white table reviewing a printed budget report and a tablet displaying a Q4 budget breakdown.",
+      "subjectTags": [
+        "people",
+        "meeting",
+        "budget-report",
+        "tablet",
+        "office",
+        "discussion"
+      ],
+      "composition": "full-scene",
+      "textDensity": "some",
+      "qualityScore": 90,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-11-30T12:24:25.476Z",
+      "sourceEtag": "92680ea19c131393ff9cac62944f4d39"
+    },
+    "/images/fees-card-terminal.jpg": {
+      "path": "/images/fees-card-terminal.jpg",
+      "width": 867,
+      "height": 1300,
+      "orientation": "portrait",
+      "dominantColors": [],
+      "contentDescription": "一只手握着黑色刷卡终端，手指放在数字按键上；终端屏幕与按键可见，背景是浅色木桌和模糊的白色纸袋。",
+      "subjectTags": [
+        "payment-terminal",
+        "hand",
+        "keypad",
+        "card-reader",
+        "wooden-table",
+        "blurred-background"
+      ],
+      "composition": "full-scene",
+      "textDensity": "some",
+      "qualityScore": 88,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-11-30T12:24:25.476Z",
+      "sourceEtag": "21b797ade01de6f9521e9ba233ed91cb"
+    },
+    "/images/hero-desk-quotes.png": {
+      "path": "/images/hero-desk-quotes.png",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "A hand presses a black calculator on a wooden desk; technical drawings and a notebook with handwritten notes are partly visible.",
+      "subjectTags": [
+        "calculator",
+        "hand",
+        "blueprints",
+        "notebook",
+        "desk",
+        "workspace"
+      ],
+      "composition": "full-scene",
+      "textDensity": "some",
+      "qualityScore": 86,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media",
+        "atmospheric-background"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-11-30T12:24:25.476Z",
+      "sourceEtag": "50265ace2b0f162937939bdc875ff6c3"
+    },
+    "/images/limits-orders-parcel.jpg": {
+      "path": "/images/limits-orders-parcel.jpg",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "A woman stands at a table taping a cardboard box, with a clothing rack and shelving behind her.",
+      "subjectTags": [
+        "woman",
+        "packing",
+        "cardboard-box",
+        "clothing-rack",
+        "tape",
+        "workspace"
+      ],
+      "composition": "full-scene",
+      "textDensity": "none",
+      "qualityScore": 88,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-11-30T12:24:25.476Z",
+      "sourceEtag": "fa95c353714dec7387cf463ff6a40594"
+    },
+    "/images/pricing-quote-print.jpg": {
+      "path": "/images/pricing-quote-print.jpg",
+      "width": 1880,
+      "height": 1253,
+      "orientation": "landscape",
+      "dominantColors": [],
+      "contentDescription": "桌面上叠放着一叠打印纸，最上面一页有表格、文字和灰色圆点，纸张边缘略微卷曲。",
+      "subjectTags": [
+        "printed-documents",
+        "paper-stack",
+        "forms",
+        "table",
+        "text",
+        "close-up"
+      ],
+      "composition": "full-scene",
+      "textDensity": "some",
+      "qualityScore": 82,
+      "suitableRoles": [
+        "section-media",
+        "gallery-media"
+      ],
+      "usage": "page",
+      "annotator": "vlm",
+      "annotatedAt": "2026-11-30T12:24:25.476Z",
+      "sourceEtag": "2dcbf736c5cf3f07b6f4d74f5c2566d1"
+    }
+  },
+  "vision": {
+    "lastVlmSuccessAt": "2026-11-30T12:24:25.476Z"
+  }
+}
