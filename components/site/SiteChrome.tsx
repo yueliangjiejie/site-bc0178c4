@@ -7,8 +7,7 @@ import { uiStringsFor } from "@/lib/ui-strings";
 import "./site-chrome.css";
 
 // 本站的页眉与页脚。每个页面渲染它们；aria-current 跟随当前路径。
-// 本站上线期没有登录与结账入口（免费先行），所以页眉右侧没有账号区；
-// 平台接通登录后在这里恢复 <AccountArea />。
+// 本站上线期免费先行，页眉右侧没有账号区。
 const FALLBACK_NAME = "独立站网页开发";
 
 function BrandMark() {

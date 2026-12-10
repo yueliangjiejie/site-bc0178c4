@@ -81,7 +81,7 @@ const primary = {
   limitPaidLabel: "专业版（月付）",
   proposalWorkaround: "测算结果与上线清单不受影响，仍可复制或下载。",
 
-  // 页眉账户区与账单入口（AccountArea）
+  // 页眉的账单入口文案
   accSignIn: "登录",
   accComingSoon: "登录即将开放",
   accSignOut: "退出登录",
