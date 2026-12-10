@@ -1,0 +1,2 @@
+/* 页眉与页脚的样式与组件层同一套 token（全部写在 components/native/site-extra.css）。 */
+@import "../native/site-extra.css";

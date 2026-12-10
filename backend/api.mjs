@@ -491,6 +491,12 @@ async function proposal(request, env) {
   if (summary.length < 12) return json({ ok: false, error: "summary_too_short" }, 400);
   const key = String(env.LLM_API_KEY || "").trim();
   if (!key) return json({ ok: false, error: "api_key_missing" }, 503);
+  // 云端需求书是专业版权益（合同 mon-accept-2）：免费访客不生成，测算结果不受影响。
+  const session = await readSession(request, env);
+  const entitlement = await entitlementFor(env, session);
+  if (!entitlement) return json({ ok: false, error: "plan_required" }, 402);
+  const usage = await usedThisMonth(env, session);
+  if ((usage.cloud_proposals_per_month ?? 0) >= 20) return json({ ok: false, error: "quota_exceeded" }, 429);
 
   const at = new Date().toISOString().slice(0, 10);
   // The owner's text model, on the plan's own provider (Gemini), through its
