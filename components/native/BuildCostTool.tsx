@@ -18,6 +18,7 @@ import {
   type Market,
 } from "@/lib/cost-model";
 import type { UiStrings } from "@/lib/ui-strings";
+import { trackTaskComplete, trackTaskStart, trackExport } from "@/lib/site-events";
 
 type InputState = { bizType: BizType; market: Market; aov: string; sku: string; orders: string };
 
@@ -46,7 +47,15 @@ export default function BuildCostTool({ t, onResult }: { t: UiStrings; onResult?
   }
 
   function calculate() {
-    if (!ready) return;
+    if (!ready) {
+      // 未就绪时按下主按钮：把光标指向第一个没填好的数字框来回应按下，
+      // 不无声返回（首屏一主路：按钮未就绪也要回答用户）。
+      const missing = (["aov", "sku", "orders"] as const).find((k) => !positive(input[k]));
+      const el = missing ? document.querySelector<HTMLInputElement>(`[data-tool-input="${missing}"]`) : null;
+      if (el) el.focus();
+      return;
+    }
+    trackTaskStart(false);
     setPhase("working");
     if (timer.current) window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => {
@@ -61,6 +70,7 @@ export default function BuildCostTool({ t, onResult }: { t: UiStrings; onResult?
       setUsedInput(input);
       setAdvice(parsed.bizType);
       setPhase("done");
+      trackTaskComplete();
       onResult?.(input);
       try {
         const saved = window.localStorage.getItem(CHECKLIST_STORAGE_KEY);
@@ -104,6 +114,7 @@ export default function BuildCostTool({ t, onResult }: { t: UiStrings; onResult?
   }
 
   function downloadChecklist() {
+    trackExport("txt");
     const blob = new Blob([checklistText], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -252,7 +263,7 @@ export default function BuildCostTool({ t, onResult }: { t: UiStrings; onResult?
                 <li key={key}>
                   <label>
                     <input type="checkbox" checked={checked.includes(key)} onChange={() => toggle(key)} />
-                    <span>{t[key as keyof UiStrings]}</span>
+                    <span>{t[key as keyof UiStrings] as string}</span>
                   </label>
                 </li>
               ))}

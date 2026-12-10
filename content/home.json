@@ -41,7 +41,15 @@
           "title": "另算支付成本",
           "body": "手续费常被漏算。想知道不同卡费率口径每月差多少，用卡费率与平台抽佣计算器单独算。"
         }
-      ]
+      ],
+      "image": {
+        "src": "/images/example-two-ways.jpg",
+        "alt": "两个人坐在白桌前核对预算报表与平板上的数据",
+        "caption": "两条路线摆上同一张桌，才谈得上比较。",
+        "credit": "Tiger Lily via Pexels（Pexels License）",
+        "sourceUrl": "https://www.pexels.com/photo/7109240/",
+        "fit": "43"
+      }
     },
     {
       "id": "default-example",
@@ -114,12 +122,29 @@
           }
         ],
         "lastCheckedAt": "2026-11-30"
+      },
+      "image": {
+        "src": "/images/pricing-quote-print.jpg",
+        "alt": "叠放在桌面上的打印报价纸，最上面一页印着表格",
+        "caption": "测算器里的每一行，都来自这类公开标价的页面。",
+        "credit": "cottonbro studio via Pexels（Pexels License）",
+        "sourceUrl": "https://www.pexels.com/photo/close-up-photo-of-file-of-papers-8382613/",
+        "fit": "45"
       }
     },
     {
       "id": "limits",
       "title": "这套测算不做什么",
-      "body": "它算钱，不建站：这里不接代建订单，也不承诺搜索排名或询盘增长。公开报价会变，所以每项明细都标注取数日期，平台改价后应重算一次。免费档把结果导出为纯文本；云端撰写需求书是付费功能（专业版每月 20 份），那一步会把你的输入发送到本站服务器，数据类别与用途写在[隐私说明](/privacy/)里。算出的数与你的报价对不上，或发现某个常量过期，欢迎[联系本站](/contact/)核对。订阅与取消的规则见[退款与取消政策](/refund/)。"
+      "body": "它算钱，不建站：这里不接代建订单，也不承诺搜索排名或询盘增长。公开报价会变，所以每项明细都标注取数日期，平台改价后应重算一次。免费档把结果导出为纯文本；云端撰写需求书是付费功能（专业版每月 20 份），那一步会把你的输入发送到本站服务器，数据类别与用途写在[隐私说明](/privacy/)里。算出的数与你的报价对不上，或发现某个常量过期，欢迎[联系本站](/contact/)核对。订阅与取消的规则见[退款与取消政策](/refund/)。",
+      "image": {
+        "src": "/images/limits-orders-parcel.jpg",
+        "alt": "一位女士在桌前给纸箱封胶带，身后是衣架和货架",
+        "caption": "测算是开店前的账；封箱发货之后的生意，不在算式里。",
+        "credit": "Nataliya Vaitkevich via Pexels（Pexels License）",
+        "sourceUrl": "https://www.pexels.com/photo/8939788/",
+        "fit": "43",
+        "tone": "bright95"
+      }
     },
     {
       "id": "start",
@@ -130,7 +155,7 @@
   "faq": [
     {
       "question": "测算免费吗？要注册账号吗？",
-      "answer": "免费，也不需要注册。测算、路线建议、上线清单和纯文本导出都在你自己的浏览器里完成。只有云端撰写需求书按专业版收费，那一步需要账号。"
+      "answer": "免费，也不需要注册。测算、路线建议、上线清单和纯文本导出都在你自己的浏览器里完成。只有云端撰写需求书按专业版收费。"
     },
     {
       "question": "免费档的输入会上传吗？",
@@ -194,7 +219,7 @@
             "name": "测算免费吗？要注册账号吗？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "免费，也不需要注册。测算、路线建议、上线清单和纯文本导出都在你自己的浏览器里完成。只有云端撰写需求书按专业版收费，那一步需要账号。"
+              "text": "免费，也不需要注册。测算、路线建议、上线清单和纯文本导出都在你自己的浏览器里完成。只有云端撰写需求书按专业版收费。"
             }
           },
           {

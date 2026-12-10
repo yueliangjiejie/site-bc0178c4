@@ -15,6 +15,14 @@
       "id": "what-to-write",
       "title": "写什么、附什么",
       "body": "每类来信都有它最需要的那几句话，写全了才能一次回复到位。",
+      "image": {
+        "src": "/images/answer-source-lines.jpg",
+        "alt": "白纸上放着一支黑色签字笔",
+        "caption": "把要核对的那一行明细与它的取数日期一起写进来，一次就能对上。",
+        "credit": "cottonbro studio via Pexels（Pexels License）",
+        "sourceUrl": "https://www.pexels.com/photo/7013904/",
+        "fit": "11"
+      },
       "items": [
         {
           "title": "结果看起来不对",

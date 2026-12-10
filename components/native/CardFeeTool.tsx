@@ -5,9 +5,10 @@
 // per-order cost, monthly total and share of revenue update as they type.
 // Nothing is uploaded.
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usd } from "@/lib/cost-model";
 import type { UiStrings } from "@/lib/ui-strings";
+import { trackTaskComplete, trackTaskStart } from "@/lib/site-events";
 
 const RATES = { usCaPct: "2.9", usCaFixed: "0.30" };
 
@@ -27,6 +28,17 @@ export default function CardFeeTool({ t }: { t: UiStrings }) {
   const rateN = num(rate) / 100;
   const fixedN = num(fixed);
   const hasInput = aovN > 0 && ordersN > 0;
+
+  // 漏斗事件：本工具即时计算、没有等待阶段，访客第一次得到有效结果时
+  // 记 task_start 与 task_complete。
+  const fired = useRef(false);
+  useEffect(() => {
+    if (hasInput && !fired.current) {
+      fired.current = true;
+      trackTaskStart(false);
+      trackTaskComplete();
+    }
+  }, [hasInput]);
 
   const perOrder = aovN * rateN + fixedN;
   const monthly = perOrder * ordersN;

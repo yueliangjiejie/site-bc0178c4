@@ -20,6 +20,17 @@ export function Mdx({ text }: { text: string }): ReactNode {
 }
 
 export type TableRow = { cells: string[]; sourceUrl?: string; observedAt?: string };
+export type SectionImage = {
+  src: string;
+  alt: string;
+  width?: number;
+  height?: number;
+  caption?: string;
+  credit?: string;
+  sourceUrl?: string;
+  fit?: "43" | "45" | "11";
+  tone?: "muted" | "soft" | "bright95";
+};
 export type SectionShape = {
   id: string;
   title: string;
@@ -32,10 +43,21 @@ export type SectionShape = {
     rows: TableRow[];
     lastCheckedAt?: string;
   };
+  image?: SectionImage;
 };
 
+function tableCaptionBase(cap: string): string {
+  return cap
+    .replace(/[，,]?\s*取数日期\s*\d{4}-\d{2}-\d{2}/g, "")
+    .replace(/（\s*）/g, "")
+    .replace(/\(\s*\)/g, "")
+    .trim();
+}
+
 export function Blocks({ section }: { section: SectionShape }): ReactNode {
-  return (
+  const tbl = section.table;
+  const cap = tbl ? tableCaptionBase(tbl.caption ?? "") : "";
+  const inner = (
     <>
       {section.body ? <p className="section-body"><Mdx text={section.body} /></p> : null}
       {section.items?.length ? (
@@ -58,23 +80,23 @@ export function Blocks({ section }: { section: SectionShape }): ReactNode {
           ))}
         </ol>
       ) : null}
-      {section.table ? (
+      {tbl ? (
         <figure className="table-wrap">
-          {section.table.lastCheckedAt ? (
+          {tbl.lastCheckedAt ? (
             <figcaption className="fnote">
-              {section.table.caption ?? ""}
-              {" "}
-              <time dateTime={section.table.lastCheckedAt}>取数日期 {section.table.lastCheckedAt}</time>
+              {cap}
+              {cap ? " " : null}
+              <time dateTime={tbl.lastCheckedAt}>取数日期 {tbl.lastCheckedAt}</time>
             </figcaption>
-          ) : section.table.caption ? (
-            <figcaption className="fnote">{section.table.caption}</figcaption>
+          ) : cap ? (
+            <figcaption className="fnote">{cap}</figcaption>
           ) : null}
           <table className="ledger">
             <thead>
-              <tr>{section.table.columns.map((c, i) => <th key={i} scope="col">{c}</th>)}</tr>
+              <tr>{tbl.columns.map((c, i) => <th key={i} scope="col">{c}</th>)}</tr>
             </thead>
             <tbody>
-              {section.table.rows.map((r, i) => (
+              {tbl.rows.map((r, i) => (
                 <tr key={i}>
                   {r.cells.map((c, j) =>
                     r.sourceUrl && j === r.cells.length - 1 ? (
@@ -92,6 +114,25 @@ export function Blocks({ section }: { section: SectionShape }): ReactNode {
         </figure>
       ) : null}
     </>
+  );
+  if (!section.image) return inner;
+  const img = section.image;
+  return (
+    <div className={img.fit === "45" ? "section-grid wide-media" : "section-grid"}>
+      <div className="section-grid-text">{inner}</div>
+      <figure className={`section-figure${img.tone ? ` tone-${img.tone}` : ""}`}>
+        <img src={img.src} alt={img.alt} loading="lazy" decoding="async" />
+        {img.caption ? <figcaption>{img.caption}</figcaption> : null}
+        {img.credit ? (
+          <p className="figure-credit">
+            {img.credit}
+            {img.sourceUrl ? (
+              <> · <a href={img.sourceUrl} target="_blank" rel="noopener noreferrer">来源页</a></>
+            ) : null}
+          </p>
+        ) : null}
+      </figure>
+    </div>
   );
 }
 

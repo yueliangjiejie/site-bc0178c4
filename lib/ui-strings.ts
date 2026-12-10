@@ -16,6 +16,11 @@
 /** Every string the site's code uses, in the primary language. */
 const primary = {
   menuOpen: "菜单",
+  menuOpenAria: "打开菜单",
+  navAria: "主导航",
+  navContact: "联系",
+  navBackToTool: "回到测算器",
+  footerInlineNote: "成本测算与需求书工具，测算在你的浏览器里完成。",
   menuClose: "关闭菜单",
 
   // cost-roadmap（SaaS 与自建成本测算器）
@@ -66,6 +71,25 @@ const primary = {
   proposalButton: "生成需求书（专业版）",
   proposalNote: "把当前测算结果扩写成能直接发出去的中文需求书，专业版每月含 20 份。",
   errorInvalid: "请填写大于 0 的数字。",
+
+  // 专业版入门口径（合同 offer intro_first_period）与限制卡的措辞
+  offerButton: "查看专业版方案",
+  proposalCopied: "已复制",
+  offerTerms: "新客户首月 US$9，之后 US$19/月",
+  unitProposals: "份需求书/月",
+  limitFreeLabel: "免费版",
+  limitPaidLabel: "专业版（月付）",
+  proposalWorkaround: "测算结果与上线清单不受影响，仍可复制或下载。",
+
+  // 页眉账户区与账单入口（AccountArea）
+  accSignIn: "登录",
+  accComingSoon: "登录即将开放",
+  accSignOut: "退出登录",
+  accManage: "管理订阅",
+  accUpgrade: "升级专业版",
+  accLabel: "账户",
+  planNames: { free: "免费版", pro: "专业版（月付）", pro_yearly: "专业版（年付）" },
+  billingPortal: "管理订阅（取消、换周期、发票）",
 
   // cloud-proposal（云端 AI 需求书）
   fNotes: "补充要求（可选）",
@@ -120,10 +144,10 @@ const primary = {
   contactOk: "已收到，消息已保存，我们会尽快回复。",
   contactFail: "发送失败，请稍后再试，或直接写信到页脚邮箱。",
   contactRequired: "请填写邮箱和正文，才能回复你。",
-} satisfies Record<string, string>;
+};
 
 export type UiStringKey = keyof typeof primary;
-export type UiStrings = Record<UiStringKey, string>;
+export type UiStrings = typeof primary;
 
 /** Each secondary language, keyed by its locale code ("es", "pt"). Written
  * for that market, not translated word for word: its examples, units and

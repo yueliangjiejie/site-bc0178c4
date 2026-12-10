@@ -33,7 +33,15 @@
           "title": "在哪里算",
           "body": "免费计算全部在你的设备上完成，输入和结果都不上传，也没有使用次数限制。数据怎么处理的细节见[隐私说明](/privacy/)。"
         }
-      ]
+      ],
+      "image": {
+        "src": "/images/fees-card-terminal.jpg",
+        "alt": "一只手握着黑色刷卡终端，手指放在数字按键上",
+        "caption": "固定费就是每刷一笔卡时终端扣下的那一部分。",
+        "credit": "kaboompics via Pexels（Pexels License）",
+        "sourceUrl": "https://www.pexels.com/photo/person-holding-a-black-device-with-keypad-5239877/",
+        "fit": "43"
+      }
     },
     {
       "id": "how-it-computes",

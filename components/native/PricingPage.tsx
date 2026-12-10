@@ -3,11 +3,49 @@ import { Blocks, Faq, Mdx, type SectionShape } from "@/components/site/prose";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import "./site-extra.css";
 
-// 价格页：套餐卡片直达各自结账（月付 pro / 年付 pro-annual），对比表与其余区块按文案渲染。
+// 价格页：三张档卡并排（免费版 / 专业版月付 / 专业版年付），大字价格就是
+// 今天实付的价：月付卡大字「首月 US$9」、划线 US$19/月 写「之后」；年付卡
+// 大字折合月价 US$15.83，按年 US$190 与省 17% 并列。价格句原样排版，只调
+// 字号与划线，不改字。上线初期未接支付（free_first_entry_points）：付费档
+// 只作预告，页面上不放任何结账控件；接入支付后再在这里恢复直达结账的按钮。
+
 type PlanItem = { title: string; body: string; checkout?: string };
 
-// 上线初期未接支付（free_first_entry_points）：付费档只作预告，
-// 页面上不放任何结账控件；接入支付后再在这里恢复结账按钮。
+// 把档卡正文末尾的价格句拆出来做大字排版：句子原样渲染，只调字号与划线，
+// 不改字、不增删词。正文没有独立的价句时退回标题里的价签（免费版 US$0）。
+function splitPriceSentence(body: string): { lead: string; sentence: string } {
+  const sentences = body.split(/(?<=。)/);
+  const idx = sentences.findIndex((s) => s.includes("US$"));
+  if (idx >= 0 && idx === sentences.length - 1) {
+    return { lead: sentences.slice(0, idx).join(""), sentence: sentences[idx] };
+  }
+  return { lead: body, sentence: "" };
+}
+
+function PriceLine({ sentence, intro }: { sentence: string; intro: boolean }) {
+  const parts = sentence.split(/(US\$[\d.]+(?:\/月)?)/).filter((p) => p !== "");
+  const amountIdxs: number[] = [];
+  parts.forEach((p, i) => {
+    if (/^US\$/.test(p)) amountIdxs.push(i);
+  });
+  return (
+    <p className="plan-price-line">
+      {parts.map((p, i) => {
+        if (!/^US\$/.test(p)) return <span key={i}>{p}</span>;
+        const pos = amountIdxs.indexOf(i);
+        const last = pos === amountIdxs.length - 1;
+        const cls = intro
+          ? pos === 0
+            ? "price-big"
+            : "price-after"
+          : last
+            ? "price-big"
+            : "price-mid";
+        return <span key={i} className={cls}>{p}</span>;
+      })}
+    </p>
+  );
+}
 
 export default function PricingPage({ content, config }: NativeRouteProps) {
   const sections = (content.sections ?? []) as unknown as SectionShape[];
@@ -21,28 +59,38 @@ export default function PricingPage({ content, config }: NativeRouteProps) {
         <div className="container doc-top">
           <h1>{content.h1}</h1>
           <p className="lede"><Mdx text={content.heroText} /></p>
-          <div className="home-ctas">
-            {content.ctas?.map((c) => (
-              <a key={c.href} className={c.primary ? "btn btn-primary" : "quiet"} href={c.href}>{c.label}</a>
-            ))}
-          </div>
+          {content.ctas?.length ? (
+            <div className="home-ctas">
+              {content.ctas.map((c) => (
+                <a key={c.href} className={c.primary ? "btn btn-primary" : "quiet"} href={c.href}>{c.label}</a>
+              ))}
+            </div>
+          ) : null}
         </div>
         <div className="container sections">
           {plansSection ? (
-            <section id={plansSection.id} className="page-section">
-              <h2>{plansSection.title}</h2>
+            <section id={plansSection.id} className="page-section plans-section">
+              {plansSection.title ? <h2>{plansSection.title}</h2> : null}
               {plansSection.body ? <p className="section-body"><Mdx text={plansSection.body} /></p> : null}
               <ul className="plan-list">
                 {(plansSection.items ?? []).map((it) => {
                   const paid = it.title.includes("专业版");
+                  const annual = it.title.includes("年付");
+                  const { lead, sentence } = splitPriceSentence(it.body);
+                  const [name, tag] = it.title.split(" · ");
                   return (
-                    <li key={it.title} className={paid ? "plan-card plan-paid" : "plan-card"}>
-                      <h3 className="point-title">{it.title}</h3>
-                      <p><Mdx text={it.body} /></p>
+                    <li key={it.title} className={`plan-card${annual ? " plan-recommended" : ""}`}>
+                      <h3 className="plan-name">{name}</h3>
+                      {sentence ? (
+                        <PriceLine sentence={sentence} intro={sentence.includes("首月")} />
+                      ) : (
+                        <p className="plan-price-line"><span className="price-big">{(tag ?? "").trim()}</span></p>
+                      )}
+                      {lead ? <p className="plan-body"><Mdx text={lead} /></p> : null}
                       {paid ? (
                         <p className="plan-note">专业版支付即将开放，届时在此开通。</p>
                       ) : (
-                        <a className="quiet plan-cta" href="/">免费开始测算</a>
+                        <a className="btn btn-secondary plan-cta" href="/">免费开始测算</a>
                       )}
                     </li>
                   );

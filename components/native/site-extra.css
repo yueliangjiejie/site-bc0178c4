@@ -39,7 +39,7 @@
 .menu-panel a:hover, .menu-panel a[aria-current="page"] { background: var(--accent-soft2); color: var(--accent2); }
 
 .site-footer { margin-top: 72px; background: var(--surface-alt2); border-top: 1px solid var(--line2); }
-.footer-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; padding-top: 40px; padding-bottom: 24px; }
+.footer-grid { display: grid; grid-template-columns: 2fr 1.2fr 1.2fr 1.2fr; gap: 32px; padding-top: 40px; padding-bottom: 24px; }
 .footer-grid h3 { font-size: 14px; color: var(--muted2); margin: 0 0 12px; font-weight: 600; }
 .footer-grid ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .footer-grid a { color: var(--ink2); text-decoration: none; }
@@ -58,7 +58,8 @@
 .home-tool { background: var(--surface2); border: 1px solid var(--line2); border-radius: var(--radius-lg2); padding: 24px; }
 
 /* ---------- 区块与长文案 ---------- */
-.page-section { padding-top: 40px; max-width: 780px; }
+.page-section { padding-top: 40px; max-width: 780px; margin-inline: auto; }
+.page-section:has(.section-grid) { max-width: 1040px; }
 .page-section h2 { font-family: var(--font-display, serif); font-size: 24px; margin: 0 0 14px; }
 .section-body { line-height: 1.75; margin: 0 0 14px; }
 .point-list, .step-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 16px; }
@@ -75,6 +76,21 @@ table.ledger th { text-align: left; padding: 10px 12px; border-bottom: 2px solid
 table.ledger td { padding: 10px 12px; border-bottom: 1px solid var(--line2); }
 table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 700; }
 .num { font-variant-numeric: tabular-nums; text-align: right; }
+/* ---------- 价格页档卡 ---------- */
+.doc-top { max-width: 780px; margin: 0 auto; padding-top: 48px; }
+.plans-section { padding-top: 24px; max-width: 1040px; }
+.plan-list { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; }
+.plan-card { background: var(--surface2); border-radius: var(--radius-lg2); padding: 22px 20px; display: grid; gap: 12px; align-content: start; }
+.plan-card.plan-recommended { border: 2px solid var(--accent2); }
+.plan-name { margin: 0; font-size: 16px; font-weight: 700; color: var(--ink2); }
+.plan-price-line { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.plan-price-line .price-big { font-size: 30px; font-weight: 700; line-height: 1.1; display: inline-block; margin-right: 2px; }
+.plan-price-line .price-mid { font-size: 17px; font-weight: 600; }
+.plan-price-line .price-after { color: var(--muted2); text-decoration: line-through; }
+.plan-body { margin: 0; font-size: 15px; line-height: 1.65; color: var(--ink2); }
+.plan-note { margin: 0; font-size: 13px; color: var(--muted2); }
+.plan-cta { justify-self: start; min-height: 44px; padding-left: 18px; padding-right: 18px; }
+
 .faq-list { margin: 0; display: grid; gap: 18px; }
 .faq-item dt { font-weight: 600; margin-bottom: 6px; }
 .faq-item dd { margin: 0 0 0 0; line-height: 1.75; color: var(--ink2); }
@@ -137,16 +153,21 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 /* ---------- 联系表单 / 内页 ---------- */
 .contact-form { display: grid; gap: 14px; max-width: 560px; }
 .contact-status { color: var(--blue2); font-size: 14px; min-height: 1.2em; }
-.page-article { max-width: 780px; padding-top: 40px; }
+.page-article { max-width: 780px; padding-top: 40px; margin-inline: auto; }
 .page-title { font-family: var(--font-display, serif); font-size: 30px; margin: 0 0 12px; }
 .page-lede { line-height: 1.75; margin: 0 0 8px; }
 .fee-top { padding-top: 48px; }
 .fee-tool { max-width: 780px; background: var(--surface2); border: 1px solid var(--line2); border-radius: var(--radius-lg2); padding: 24px; margin-top: 20px; }
 
+/* 卡费计算器 4 个输入排两列，不留一行单格的空洞 */
+.tool-card[data-tool="card-fee"] .tool-grid { grid-template-columns: repeat(2, 1fr); }
+
 @media (max-width: 900px) {
   .home-top { grid-template-columns: 1fr; gap: 24px; padding-top: 28px; }
   .footer-grid { grid-template-columns: 1fr; gap: 24px; }
   .tool-grid { grid-template-columns: 1fr; }
+  .tool-card[data-tool="card-fee"] .tool-grid { grid-template-columns: 1fr; }
+  .plan-list { grid-template-columns: 1fr; }
   .verdict-card { grid-template-columns: 1fr; }
   .nav-links, .nav-cta { display: none; }
   .nav-menu { display: block; margin-left: auto; }
@@ -159,4 +180,17 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
+}
+
+/* ---- 工具下方的图文两栏区块（assetPlan 的 section-media 布局） ---- */
+.section-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px 44px; align-items: start; }
+.section-grid.wide-media { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); }
+.section-figure { margin: 0; }
+.section-figure img { width: 100%; height: auto; display: block; border-radius: 12px; filter: saturate(0.9) brightness(0.96); }
+.section-figure.tone-bright95 img { filter: saturate(0.9) brightness(0.95); }
+.section-figure figcaption { font-size: 13px; color: var(--muted, #5a6672); margin-top: 8px; }
+.figure-credit { font-size: 13px; color: var(--muted, #5a6672); margin-top: 4px; }
+.figure-credit a { color: inherit; }
+@media (max-width: 720px) {
+  .section-grid, .section-grid.wide-media { grid-template-columns: 1fr; gap: 20px; }
 }
