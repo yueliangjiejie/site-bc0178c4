@@ -32,6 +32,7 @@ _(none yet)_
 - 2026-12-02 · 云端需求书真正跑通要等站长加 LLM_API_KEY（免费档必须被拦、要收钱还需 PAYMENT_* 密钥）：密钥到位前入口只能是「暂未接通 / 专业版 US$19 首月 US$9」的诚实状态，D02 与 real-use-example:cloud-proposal 过不了属于站长步骤，不是构建缺陷——不要为过检查去造模板文档、去掉付费拦截或改定价文案。 — why: prd.md 176 与 tool-specs.json cloud-proposal 明确要求密钥未配置时如实标注不可用、不输出模板假文档；mon-accept-2 要求免费档点击生成被拦。owner_waits 列出 LLM_API_KEY、PAYMENT_MERCHANT_ID 等仍未添加，所以这条能力上线前不可能真跑；把它记下来，下一轮才不会为了绿灯改产品承诺。 (from run_f7a2290d-f42)
 
 ## Lessons
+- 2026-12-10 · check_design 的 components 判定认正文里的英文术语：「控件规格」段必须逐项写出 primary button、secondary button、upload area、text input、select (dropdown)、slider 及各状态，中文泛称不通过。 — why: 2026-12-03 本站设计轮：纯中文控件规格段被 components 检查连拒多次，改写英文术语项后全绿。 (from run_5ab3b139-912-design)
 - 2026-12-03 · 「不上传」只对免费档的测算成立；文件会发到服务器这一步，同一页上说到的每一处都要用同一句口径写清楚。 — why: QA sent it back on / (from copy agent)
 - 2026-12-02 · LLM_BASE_URL / LLM_MODEL 是工程侧自己的配置，不是站长的待办：路由默认写死计划里的 generativelanguage.googleapis.com/v1beta/openai + gemini-3.5-flash-lite（backend-contract.md），上线时由工程师写到 preview 与 production 两个 Worker；只有 LLM_API_KEY（以及 GOOGLE_*、PAYME — why: 2026-12-02 质检 D11 与工程师报告：Worker 上 LLM_BASE_URL/LLM_MODEL 未设置，被误读成还要等站长；实际 check_site_setup 写的是 who:"engineer"，即工程侧补默认值并在部署时写入。云端需求的唯一站长阻塞是 LLM_API_KEY。 (from run_8a287103-231)
 - 2026-12-02 · 上线步骤清单的五条勾选框绝不能放进收起的 <details>：折叠只能包住每一步的说明文字，勾选框行本身必须始终可见可点，并在 check/verify-live 里不展开任何折叠就直接点五下、读到 1/5→5/5。 — why: 2026-12-02 质检为此挡了 4 轮：上一轮为把工具循环压进 1440×900 一屏，把清单折成 <details class="ct-checklist">（open:false），盒子仍排布 22×22，但点击落在折叠区上，0/5 不变；手动展开后五步全部能勾。这是「压一屏」引入的回归，不是缺事件处理器。 (from run_8a287103-231)
