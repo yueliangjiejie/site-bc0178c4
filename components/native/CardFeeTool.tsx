@@ -30,13 +30,13 @@ export default function CardFeeTool({ t }: { t: UiStrings }) {
   const hasInput = aovN > 0 && ordersN > 0;
 
   // 漏斗事件：本工具即时计算、没有等待阶段，访客第一次得到有效结果时
-  // 记 task_start 与 task_complete。
+  // 记 task_start（tool-used 步）与 task_complete（result 步）。
   const fired = useRef(false);
   useEffect(() => {
     if (hasInput && !fired.current) {
       fired.current = true;
-      trackTaskStart(false);
-      trackTaskComplete();
+      trackTaskStart(false, { funnel_step: "tool-used", tool: "card-fee" });
+      trackTaskComplete({ funnel_step: "result", tool: "card-fee" });
     }
   }, [hasInput]);
 

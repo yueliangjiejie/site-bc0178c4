@@ -9,7 +9,7 @@ type EventProps = Record<string, string | number | boolean>;
 
 type ShipsiteWindow = Window &
   typeof globalThis & {
-    __shipsiteEvents?: { name: string; path: string; at: string }[];
+    __shipsiteEvents?: { name: string; path: string; at: string; environment?: string }[];
     __shipsiteFunnel?: unknown;
     gtag?: (...args: unknown[]) => void;
     dataLayer?: unknown[];
@@ -38,12 +38,17 @@ function isProduction(): boolean {
   return process.env.NEXT_PUBLIC_BUILD_ENV === "production";
 }
 
+// 漏斗事件的环境标记（strategist 记录 strat-2026-12-11-d8301923）：
+// 每条事件都必须带 environment="production"，Worker 会把它并进
+// shipsite_events.props 存档，漏斗看板按它过滤。
+const EVENT_ENVIRONMENT = "production";
+
 export function track(name: string, props: EventProps = {}): void {
   const w = win();
   if (!w) return;
   try {
     w.__shipsiteEvents = w.__shipsiteEvents ?? [];
-    w.__shipsiteEvents.push({ name, path: pagePath(), at: new Date().toISOString() });
+    w.__shipsiteEvents.push({ name, path: pagePath(), at: new Date().toISOString(), environment: EVENT_ENVIRONMENT });
   } catch {
     /* 计数永不打断页面 */
   }
@@ -55,7 +60,7 @@ export function track(name: string, props: EventProps = {}): void {
     }
   }
   try {
-    const body = JSON.stringify({ name, path: pagePath(), props, sid: "" });
+    const body = JSON.stringify({ name, path: pagePath(), props, sid: "", environment: EVENT_ENVIRONMENT });
     if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
       navigator.sendBeacon("/api/_site/events", new Blob([body], { type: "application/json" }));
     }
@@ -70,18 +75,18 @@ let jobActive = false;
 let jobNextReported = false;
 let jobMs = 0;
 
-export function trackTaskStart(retry = false): void {
+export function trackTaskStart(retry = false, extra: EventProps = {}): void {
   jobActive = true;
   jobNextReported = false;
-  const props: EventProps = { attempt_id: attempt() };
+  const props: EventProps = { attempt_id: attempt(), ...extra };
   if (retry) props.retry = true;
   track("task_start", props);
 }
 
-export function trackTaskComplete(): void {
+export function trackTaskComplete(extra: EventProps = {}): void {
   jobActive = true;
   jobNextReported = false;
-  track("task_complete", { attempt_id: attempt() });
+  track("task_complete", { attempt_id: attempt(), ...extra });
 }
 
 export function trackTaskError(reason: string): void {
@@ -139,6 +144,8 @@ export function trackPageView(): void {
   } catch {
     /* 忽略 */
   }
+  // 漏斗第一步：page_view 即 visit。
+  props.funnel_step = "visit";
   track("page_view", props);
 }
 

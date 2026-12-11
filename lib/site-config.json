@@ -1076,13 +1076,6 @@
     "requiresBilling": false
   },
   "publicSalesAllowed": false,
-  "freeFirstLaunch": {
-    "reason": "no_domain",
-    "deferred": [
-      "own_domain",
-      "google_sign_in"
-    ]
-  },
   "runtimePrivacy": {
     "analytics": "aggregate",
     "requiresConsent": false
@@ -1547,6 +1540,13 @@
     }
   ],
   "footerNote": "独立站网页开发由站长个人独立运行，与 Shopify、WordPress、Ueeshop 等平台及服务商均无隶属或合作关系；测算结果为估算参考，不构成任何服务商的报价承诺。",
+  "freeFirstLaunch": {
+    "reason": "no_domain",
+    "deferred": [
+      "own_domain",
+      "google_sign_in"
+    ]
+  },
   "analyticsTags": {
     "ga4": "G-N1ERGSEKG7"
   }

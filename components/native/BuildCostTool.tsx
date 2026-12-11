@@ -136,7 +136,7 @@ export default function BuildCostTool({ t, onResult }: { t: UiStrings; onResult?
   ];
 
   return (
-    <div className="tool-card" data-tool="cost-roadmap">
+    <div className="tool-card" data-tool="cost-roadmap" data-capability="cost-roadmap">
       <div className="tool-grid">
         <label className="field">
           <span>{t.fBusinesstype}</span>

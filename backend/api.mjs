@@ -271,7 +271,12 @@ async function handleEvents(request, env) {
           `evt_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`,
           String(event?.name ?? "").slice(0, 80),
           String(event?.path ?? "").slice(0, 300),
-          JSON.stringify(event?.props ?? {}),
+          // The beacon's environment marker is archived inside props so every
+          // stored funnel row carries it (strat-2026-12-11-d8301923).
+          JSON.stringify({
+            ...(event?.props && typeof event.props === "object" && !Array.isArray(event.props) ? event.props : {}),
+            environment: String(event?.environment ?? "production").slice(0, 20),
+          }),
           occurredAt,
           String(event?.sid ?? "").slice(0, 64),
         ),
