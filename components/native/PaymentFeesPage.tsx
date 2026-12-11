@@ -1,43 +1,50 @@
-import type { PageContent, Route, SiteConfig } from "../../lib/content";
-import { SiteFooter, SiteHeader } from "../site/SiteChrome";
-import { ContentBlocks } from "../site/ContentBlocks";
-import { CardFeeTool } from "./CardFeeTool";
-import { uiStringsFor } from "../../lib/ui-strings";
-import { splitHero } from "../../lib/hero";
-import { Faq } from "../site/Faq";
-import { ToolClose } from "../site/ToolClose";
-import { PageMedia } from "./PageMedia";
+import type { NativeRouteProps } from "./registry";
+import { uiStringsFor } from "@/lib/ui-strings";
+import { Blocks, Faq, Mdx, type SectionShape } from "@/components/site/prose";
+import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
+import CardFeeTool from "./CardFeeTool";
+import "./site-extra.css";
 
-type FaqItem = { question: string; answer: string };
-
-export function PaymentFeesPage({ content, config }: { content: PageContent; config: SiteConfig; route?: Route }) {
-  const s = uiStringsFor("zh-CN");
-  const faq = (content as PageContent & { faq?: FaqItem[] }).faq ?? [];
-  const { lead, rest } = splitHero(content.heroText);
-
+// 卡费率与平台抽佣页：计算器在首屏，区块按文案顺序排在下方。
+export default function PaymentFeesPage({ content, config }: NativeRouteProps) {
+  const t = uiStringsFor(config.language);
+  const sections = (content.sections ?? []) as unknown as SectionShape[];
   return (
     <>
+      <a className="skip-link" href="#main">跳到主内容</a>
       <SiteHeader config={config} />
-      <main id="main" className="bd-main">
-        <section className="bd-hero">
-          <div className="bd-container">
-            <div className="bd-hero-head bd-hero-head-narrow">
-              <h1 className="bd-display">{content.h1}</h1>
-              <p className="bd-lede">{lead}</p>
+      <main id="main">
+        <div className="container home-top">
+          <div className="home-hero">
+            <h1>{content.h1}</h1>
+            <p className="lede"><Mdx text={content.heroText} /></p>
+            <div className="home-ctas">
+              {content.ctas?.map((c) => (
+                <a key={c.href} className={c.primary ? "btn btn-primary" : "quiet"} href={c.href}>{c.label}</a>
+              ))}
             </div>
-            <div id="card-fee-tool" className="bd-tool-slot">
-              <CardFeeTool strings={s} />
-            </div>
-            {rest ? <p className="bd-tool-aside">{rest}</p> : null}
           </div>
-        </section>
-
-        <ContentBlocks sections={content.sections} />
-        <PageMedia route="/payment-fees/" />
-        <Faq items={faq} title={s["faq.title"]} />
-        <ToolClose line={s["fee.closeLine"]} action={s["fee.closeAction"]} href="#card-fee-tool" />
+          <div className="home-tool" id="tool">
+            <CardFeeTool t={t} />
+          </div>
+        </div>
+        <div className="container sections">
+          {sections.map((s) => (
+            <section key={s.id} id={s.id} className="page-section">
+              <h2>{s.title}</h2>
+              <Blocks section={s} />
+            </section>
+          ))}
+          {content.faq?.length ? (
+            <section id="faq" className="page-section">
+              <h2>常见问题</h2>
+              <Faq items={content.faq} />
+            </section>
+          ) : null}
+        </div>
       </main>
       <SiteFooter config={config} />
+
     </>
   );
 }

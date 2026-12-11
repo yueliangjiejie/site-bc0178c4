@@ -1,196 +1,179 @@
-// Every word the site's own code shows a visitor lives here, by key.
-// Server pages read them directly; client tools receive them as a prop so no
-// client component imports lib/site-config.
+// The words the site's own code writes, in every language the site serves.
+//
+// Page copy lives in content/*.json. Everything else a visitor reads comes
+// from here: a tool's labels, buttons, placeholders, progress and result
+// states, error messages and their fixes, aria-labels, the header's and the
+// footer's own words. A component never writes a sentence inline.
+//
+// How a page uses it: the page (a server component) knows its language
+// (the resolved locale's code, or siteConfig.language) and passes
+// `uiStringsFor(language)` to its "use client" tool as a prop; the tool
+// renders `t.someKey`. This module imports nothing, so a client component
+// that does import it ships only these strings, never lib/site-config.json.
+// A new language is then a data change: add its entry below and its pages
+// under /{code}/, and no component changes.
 
-export type UiStrings = Record<string, string>;
+/** Every string the site's code uses, in the primary language. */
+const primary = {
+  menuOpen: "菜单",
+  menuOpenAria: "打开菜单",
+  navAria: "主导航",
+  navContact: "联系",
+  navBackToTool: "回到测算器",
+  footerInlineNote: "成本测算与需求书工具，测算在你的浏览器里完成。",
+  menuClose: "关闭菜单",
 
-export const UI_LANGUAGE = "zh";
+  // cost-roadmap（SaaS 与自建成本测算器）
+  calcTitle: "SaaS 与自建成本测算器",
+  fBusinesstype: "业务类型",
+  fMarket: "目标市场",
+  fAov: "客单价（美元）",
+  fSku: "SKU 数量",
+  fOrders: "预计月订单",
+  phAov: "40",
+  phSku: "6",
+  phOrders: "150",
+  optB2c: "B2C 零售",
+  optB2b: "B2B 批发",
+  optSubscription: "订阅制",
+  optUsCa: "美国/加拿大",
+  optEu: "欧洲",
+  optSea: "东南亚",
+  btnCalc: "计算两条路线成本",
+  btnNotReady: "填完五项数字再算",
+  workingLine: "正在对照两条路线的价格常量…",
+  resultLabel: "双路线成本对账单",
+  colItem: "行项",
+  colSaas: "SaaS（US$/年）",
+  colSelf: "自建（US$/年）",
+  colSource: "来源",
+  ledgerSaas: "SaaS 建站路线",
+  ledgerSelf: "自建 WordPress 路线",
+  firstYear: "首年",
+  threeYear: "三年",
+  rowFirstYearTotal: "合计 · 首年",
+  rowThreeYearTotal: "合计 · 三年",
+  rowGmv: "年销售额（GMV）",
+  gmvNote: "客单价 × 月订单 × 12",
+  onceOnly: "仅首年",
+  sourceCol: "来源",
+  dateLabel: "取数日期",
+  adviceTitle: "路线建议",
+  checklistTitle: "上线清单",
+  checklistNote: "勾选保存在你自己的浏览器里，不上传。",
+  copyChecklist: "复制清单",
+  copied: "已复制",
+  downloadChecklist: "下载清单（.txt）",
+  copyFailed: "复制失败，请手动选择文本复制。",
+  exportTitle: "独立站建站成本测算与上线清单",
+  exportTotals: "成本合计",
+  exportSource: "来源",
+  proposalButton: "生成需求书（专业版）",
+  proposalNote: "把当前测算结果扩写成能直接发出去的中文需求书，专业版每月含 20 份。",
+  errorInvalid: "请填写大于 0 的数字。",
 
-const zh: UiStrings = {
-  // chrome
-  "chrome.skip": "跳到主要内容",
-  "chrome.mainNav": "主导航",
-  "chrome.menuOpen": "菜单",
-  "chrome.menuClose": "收起菜单",
-  "chrome.cta": "开始测算",
-  "chrome.signIn": "登录",
-  "chrome.updated": "本页最近更新：",
-  "chrome.home": "独立站网页开发 首页",
-  "chrome.footerNav": "页脚导航",
-  "chrome.footerNote": "独立站网页开发 · 建站成本测算",
-  "chrome.builtWith": "由 ShipSite 提供",
+  // 专业版入门口径（合同 offer intro_first_period）与限制卡的措辞
+  offerButton: "查看专业版方案",
+  proposalCopied: "已复制",
+  offerTerms: "新客户首月 US$9，之后 US$19/月",
+  unitProposals: "份需求书/月",
+  limitFreeLabel: "免费版",
+  limitPaidLabel: "专业版（月付）",
+  proposalWorkaround: "测算结果与上线清单不受影响，仍可复制或下载。",
 
-  // shared tool words
-  "tool.source": "来源",
-  "tool.observed": "取数日期",
-  "tool.retry": "重新算一次",
+  // 页眉的账单入口文案
+  accSignIn: "登录",
+  accComingSoon: "登录即将开放",
+  accSignOut: "退出登录",
+  accManage: "管理订阅",
+  accUpgrade: "升级专业版",
+  accLabel: "账户",
+  planNames: { free: "免费版", pro: "专业版（月付）", pro_yearly: "专业版（年付）" },
+  billingPortal: "管理订阅（取消、换周期、发票）",
 
-  // build-cost-calculator
-  "build.title": "建站成本测算",
-  "build.note": "免费测算当场出结果，不需要登录，也不扣额度。",
-  "build.field.business": "业务类型",
-  "build.field.market": "目标市场",
-  "build.field.aov": "客单价（US$）",
-  "build.field.skus": "SKU 数量",
-  "build.field.orders": "预计月订单",
-  "build.ph.aov": "如 40",
-  "build.ph.skus": "如 6",
-  "build.ph.orders": "如 300",
-  "build.run": "测算我的成本",
-  "build.idle": "五个数填好，按「测算我的成本」，左右两栏账单当场生成。",
-  "build.working": "正在按当前参数结算两条路线…",
-  "build.error.aov": "请填写客单价（US$）",
-  "build.error.skus": "请填写 SKU 数量",
-  "build.error.orders": "请填写预计月订单（大于 0 的整数）",
-  "build.firstYear": "首年总成本",
-  "build.threeYear": "三年总成本",
-  "build.lane.saas": "SaaS 平台",
-  "build.lane.self": "自建站",
-  "build.recommend": "推荐",
-  "build.difference": "三年差额",
-  "build.differenceNote": "一次性行只计首年，经常性行乘三年，所以三年总额不等于首年乘三。",
-  "build.cadence.year": "每年",
-  "build.cadence.once": "仅首年",
-  "build.footnote": "外币按 US$1 = ¥7.10 折算；域名注册费未计入（未取到可引用的公开报价）。",
-  "build.head": "这张账单按你填的参数结算",
-  "build.unit": "US$/年",
-  "build.export.title": "导出这份账单",
-  "build.export.note": "纯文本逐行带来源网址与取数日期（2026-11-30），文件名与正文保留「用 独立站网页开发 生成」的署名。",
-  "build.export.download": "下载 .txt",
-  "build.export.copy": "复制纯文本",
-  "build.export.copied": "已复制",
-  "build.export.manual": "浏览器没有给剪贴板权限，下面是全文，选中复制即可。",
-  "build.checklist.title": "上线步骤清单",
-  "build.checklist.note": "按顺序勾选，勾选状态只存在这台设备上，刷新后还在。",
-  "build.checklist.suggest": "建议路线",
-  "build.checklist.gap": "三年比另一条少花",
-  "build.example": "填入真实示例（服饰鞋包店）",
-  "build.example.credit": "示例用本站参数表里的同一组真实参数：服饰鞋包、欧洲市场、客单价 US$65、20 个 SKU、月 120 单；卡费率取自 https://stripe.com/pricing ，账单每一行都印着来源网址与取数日期 2026-11-30。",
+  // cloud-proposal（云端 AI 需求书）
+  fNotes: "补充要求（可选）",
+  phNotes: "例如：需要德语页面、只做询盘表单",
+  btnProposal: "生成需求书",
+  proposalWorking: "正在整理站点范围、功能清单与预算区间…",
+  proposalNotConnected: "暂未接通",
+  proposalNotConnectedBody: "云端撰写服务还没有接入模型密钥，暂时无法生成需求书。可以先复制或下载上面的测算结果与上线清单，稍后再回来点「重试」。",
+  btnRetry: "重试",
+  proposalPaywallTitle: "需求书由专业版生成",
+  proposalPaywallBody: "免费档不含云端需求书。测算结果仍然可见，上面可直接复制或下载。",
+  proposalPaywallPrice: "专业版 US$19/月，新客户首月 US$9",
+  viewPricing: "看价格与套餐",
+  proposalQuotaOut: "本月 20 份需求书额度已用完，额度按月重置。",
+  proposalFail: "生成失败了，请稍后再试一次。",
+  proposalDone: "需求书已生成",
+  proposalExport: "下载需求书（.txt）",
+  proposalCopy: "复制需求书",
 
-  // card-fee-calculator
-  "fee.title": "卡费率计算",
-  "fee.note": "换一档费率，看每单被扣多少、一年差多少。",
-  "fee.hint": "费率按收单行公开报价填写；差额按另一档同口径折算。",
-  "fee.field.rate": "卡费率",
-  "fee.field.aov": "平均客单价（US$）",
-  "fee.field.orders": "预计月订单",
-  "fee.ph.aov": "如 40",
-  "fee.ph.orders": "如 300",
-  "fee.run": "算每单被扣多少",
-  "fee.idle": "选一档费率，填客单价与月订单，按「算每单被扣多少」。",
-  "fee.error.aov": "请填写平均客单价（US$）",
-  "fee.error.orders": "请填写预计月订单",
-  "fee.perOrder": "每单被扣",
-  "fee.monthly": "每月手续费",
-  "fee.yearly": "每年手续费",
-  "fee.ratio": "占营业额",
-  "fee.takeHome": "每单到手",
-  "fee.gapMore": "比另一档每年多付",
-  "fee.gap": "与另一档的年度差额",
-  "fee.gapLess": "比另一档每年少付",
-  "fee.footnote": "固定费按每单计；费率取自行各行来源，实际费率以你签约的收单行报价为准。",
-  "fee.dot": "·",
+  // card-fee（卡费率与平台抽佣计算器）
+  feeTitle: "卡费率与平台抽佣计算器",
+  fFeeAov: "客单价（美元）",
+  fFeeOrders: "预计月订单",
+  fFeeRate: "比例费率（%）",
+  fFeeFixed: "固定费（美元/笔）",
+  feeResultLabel: "每月支付成本",
+  feePerOrder: "每笔卡费",
+  feeMonthly: "每月合计",
+  feeShare: "占销售额比例",
+  feeLive: "填入数字后结果即时更新，不上传。",
+  feeYearlyNote: "按一年计约 {yearly}；月销售额 {gmv}，其中 {fee} 交给支付通道。",
 
-  // cloud-proposal (professional feature)
-  "proposal.title": "云端需求书",
-  "proposal.tag": "专业版",
-  "proposal.note": "把上面这张账单扩写成可以直接发给服务商或开发方的需求书，保留每条价格常量的来源与取数日期；生成时这段文字会发到本站服务器。",
-  "proposal.field.summary": "你的测算结果",
-  "proposal.ph.summary": "业务类型 3C数码，目标市场 北美，客单价 US$40，SKU 6，预计月订单 300。",
-  "proposal.run": "生成需求书",
-  "proposal.idle": "生成后给出站点范围、功能清单、技术要求、预算区间与上线步骤，可直接复制或下载。",
-  "proposal.budget.empty": "这份需求书还没带上测算金额：先在上方把建站成本测算跑一次，再点「填入上面的测算结果」，这里就会写入两条路线的首年与三年金额，以及每行价格常量的来源网址。下面是本站价格参数表",
-  "proposal.working": "正在把测算改写成需求书…",
-  "proposal.error.summary": "请先填一段测算摘要",
-  "proposal.useBill": "填入上面的测算结果",
-  "proposal.error.auth": "云端需求书需要登录：先用 Google 登录，免费版照样可以把上面的账单算完。",
-  "proposal.error.quota": "本月 20 份额度已用完，下个月 1 日恢复。",
-  "proposal.error.key": "云端需求书暂未接通，测算与账单不受影响。",
-  "proposal.error.network": "生成请求没有送达，请再按一次。",
-  "proposal.error.server": "生成服务这次没有返回结果，请再按一次。",
-  "proposal.signIn": "用 Google 登录",
-  "proposal.proLine": "专业版 US$19/月，首月 US$9，含每月 20 份云端需求书。",
-  "proposal.resultTitle": "给你的需求书",
-  "proposal.copy": "复制全文",
-  "proposal.copied": "已复制",
-  "proposal.download": "下载 .md",
-  "proposal.notOpen": "云端生成要专业版：US$19/月，新客户首月 US$9，含每月 20 份。",
-  "proposal.engineRules": "按本站参数表生成",
-  "proposal.budget.title": "预算区间与来源",
-  "proposal.retry": "再试一次",
-  "proposal.crash": "需求书这次没有渲染出来，测算与账单不受影响；按「再试一次」或刷新后再生成。",
-  "home.feeLink": "看完整费率口径与取数日期",
-  "home.feeLinkNote": "每单被扣多少，单独一页把来源、固定费和差额算清楚。",
-  "home.proposalNote": "摘要可以自己写，也可以按卡片里的按钮把上面算出的账直接带进来。",
-  "proposal.upsell": "看专业版包含什么",
-  "proposal.example": "填入真实示例（服饰鞋包店）",
-  "proposal.example.credit": "示例是本站测算器里同一组真实参数（见上方账单）；金额按参数表算，价格来源与取数日期 2026-11-30 见下。",
-  "proposal.gate": "云端需求书属于专业版：US$19/月，新客户首月 US$9，含每月 20 份；免费版不含。",
-  "proposal.notConnected": "云端生成暂未接通：文本模型还没配置好，这次点击没有生成，也不扣任何额度。",
-  "proposal.seePricing": "看专业版包含什么",
-  "proposal.exportTxt": "先导出测算 .txt",
-  "proposal.engineModel": "由本站配置的文本模型生成",
-
-  // shared section headings
-  "faq.title": "常见问题",
-  "section.contents": "这一页的内容",
-  "contact.formTitle": "写给我们",
+  // cost-roadmap 上线清单（勾选状态存本地）
+  ck1: "域名已注册并解析",
+  ck2: "主机或平台套餐已开通",
+  ck3: "主题已购买并完成移动端适配检查",
+  ck4: "支付通道已申请并跑通一笔测试收款",
+  ck5: "全部 SKU 已上架并核对价格与运费",
+  ck6: "SEO 基础已配置（标题、描述、sitemap）",
+  ck7: "询盘或客服入口已就位",
+  ck8: "数据追踪已接入（订单与转化）",
 
   // contact form
-  "contact.field.email": "你的邮箱",
-  "contact.field.message": "要补充的内容",
-  "contact.ph.email": "name@example.com",
-  "contact.ph.message": "哪一页、哪一行数字不对，或哪一个来源需要补上",
-  "contact.submit": "发送",
-  "contact.sending": "正在发送…",
-  "contact.ok": "已收到，我们会在 2 个工作日内回到你的邮箱。",
-  "contact.error": "没有发送成功，请稍后再试，或直接查看页面下方说明。",
-  "contact.invalidEmail": "请填写可收信的邮箱",
-  "contact.missingMessage": "请写一下要补充的内容",
-  "contact.privacy": "我们只用这个邮箱回复你这一封信。",
-
-  // pricing
-  "pricing.toggle.monthly": "按月",
-  "pricing.toggle.annual": "按年",
-  "pricing.includesSame": "（按月、按年权益相同）",
-  "pricing.perMonth": "/月",
-  "pricing.perYear": "/年",
-  "pricing.billedYearly": "按年一次付",
-  "pricing.save": "比按月省",
-  "pricing.firstMonth": "首月",
-  "pricing.then": "之后",
-  "pricing.free": "免费",
-  "pricing.choose": "选这一档",
-  "pricing.monthly": "按月",
-  "pricing.annual": "按年",
-  "pricing.current": "当前免费",
-  "pricing.popular": "推荐",
-  "pricing.compare": "两档有什么区别",
-  "pricing.trust": "订阅由支付服务商处理，随时可取消；取消后当期用到期末。",
-  "pricing.buyMonthly": "按月订阅专业版",
-  "pricing.buyAnnual": "按年订阅专业版",
-  "pricing.freeNote": "免费档不用注册，浏览器里就能算。",
-  "pricing.startFree": "先用免费档测算",
-  "pricing.notOpen": "销售暂未开通，问问站长",
-  "pricing.notOpenNote": "专业版收银台正在接支付通道，开通前免费档照常可用。",
-  "pricing.introNote": "首月优惠只对新订阅的第一个计费周期生效，之后按常规价续订。",
-  "pricing.perMonthVat": "折合每月",
-  "pricing.compareTitle": "免费档与专业版逐项对比",
-  "pricing.compareCol.feature": "项目",
-  "pricing.compareCol.free": "免费档",
-  "pricing.compareCol.pro": "专业版",
-
-  // closing band of a tool page, below the copy
-  "home.closeLine": "想拿自己的数字算一遍？四个字段，结果当场出来。",
-  "home.closeAction": "测算我的建站成本",
-  "fee.closeLine": "想按自己的客单价和订单量算一次？填两个数就出结果。",
-  "fee.closeAction": "算我的卡费率",
+  fName: "称呼",
+  fEmail: "邮箱（用于回复）",
+  fMessage: "想核对或补充的内容",
+  phName: "怎么称呼你",
+  phEmail: "you@example.com",
+  phMessage: "写清哪一项常量、哪个日期，或你想让我们补哪类成本。",
+  btnSend: "发送",
+  sending: "发送中…",
+  contactOk: "已收到，消息已保存，我们会尽快回复。",
+  contactFail: "发送失败，请稍后再试，或直接写信到页脚邮箱。",
+  contactRequired: "请填写邮箱和正文，才能回复你。",
 };
 
-export function uiStringsFor(_language?: string): UiStrings {
-  return zh;
+export type UiStringKey = keyof typeof primary;
+export type UiStrings = typeof primary;
+
+/** Each secondary language, keyed by its locale code ("es", "pt"). Written
+ * for that market, not translated word for word: its examples, units and
+ * genres are the ones its visitors know. A key left out shows the primary
+ * text, which QA reports on that locale's pages. */
+const translations: Record<string, Partial<UiStrings>> = {
+};
+
+/** The strings of one language, the primary text filling any key it lacks. */
+export function uiStringsFor(language: string): UiStrings {
+  const code = (language || "").trim().toLowerCase();
+  const own = translations[code] ?? translations[code.split("-")[0]] ?? {};
+  return { ...primary, ...own } as UiStrings;
 }
 
-export function t(u: UiStrings, key: string): string {
-  return u[key] ?? "";
+/** Fill "{name}" slots: formatMessage(t.toolErrorTooLarge, { limit: "50 MB" }). */
+export function formatMessage(template: string, values: Record<string, string | number>): string {
+  return template.replace(/\{(\w+)\}/g, (slot, name: string) => (name in values ? String(values[name]) : slot));
+}
+
+/** A number as this language writes it (1,234.5 or 1.234,5). */
+export function formatNumber(value: number, language: string, options?: Intl.NumberFormatOptions): string {
+  return new Intl.NumberFormat(language || "en", options).format(value);
+}
+
+/** A price in its own currency, as this language writes it (R$ 29,90, 9,99 €). */
+export function formatPrice(amount: number, currency: string, language: string): string {
+  return new Intl.NumberFormat(language || "en", { style: "currency", currency }).format(amount);
 }

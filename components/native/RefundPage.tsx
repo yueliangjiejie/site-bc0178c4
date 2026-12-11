@@ -1,6 +1,6 @@
-import type { PageContent, Route, SiteConfig } from "../../lib/content";
-import { LegalDoc } from "../site/LegalDoc";
+import LegalPage from "./LegalPage";
+import type { NativeRouteProps } from "./registry";
 
-export function RefundPage({ content, config }: { content: PageContent; config: SiteConfig; route?: Route }) {
-  return <LegalDoc content={content} config={config} />;
+export default function RefundPage(props: NativeRouteProps) {
+  return <LegalPage {...props} />;
 }

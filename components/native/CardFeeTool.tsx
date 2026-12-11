@@ -1,207 +1,98 @@
 "use client";
 
-// The card-fee calculator: one order's fee, one month's, one year's, and the
-// share of the order value the fee takes — with the rate's source beside it.
+// 卡费率与平台抽佣计算器 on /payment-fees/. Live computation in the browser:
+// the visitor types 客单价, 月订单, the channel's 比例费率 and 固定费, and the
+// per-order cost, monthly total and share of revenue update as they type.
+// Nothing is uploaded.
 
-import { useState } from "react";
-import { CARD_RATES, rateByValue, perOrderFee, usd, type CardRate } from "../../lib/tools/cost-model";
+import { useEffect, useRef, useState } from "react";
+import { usd } from "@/lib/cost-model";
+import type { UiStrings } from "@/lib/ui-strings";
+import { trackTaskComplete, trackTaskStart } from "@/lib/site-events";
 
-type Ui = Record<string, string>;
-type State = "idle" | "working" | "success" | "error";
+const RATES = { usCaPct: "2.9", usCaFixed: "0.30" };
 
-const num = (raw: string): number => Number(raw.replace(/[^0-9.]/g, ""));
-
-function otherRate(rate: CardRate): CardRate {
-  return CARD_RATES.find((candidate) => candidate.value !== rate.value) ?? CARD_RATES[0];
+function num(value: string): number {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : 0;
 }
 
-export function CardFeeTool({ strings, id }: { strings: Ui; id?: string }) {
-  const u = strings;
-  const t = (key: string) => u[key] ?? "";
-  const [rateValue, setRateValue] = useState<string>(CARD_RATES[0].value);
-  const [aov, setAov] = useState("40");
-  const [orders, setOrders] = useState("300");
-  const [state, setState] = useState<State>("idle");
-  const [error, setError] = useState<string | null>(null);
-  const [answer, setAnswer] = useState<null | {
-    rate: CardRate;
-    fee: number;
-    monthly: number;
-    yearly: number;
-    ratio: number;
-    takeHome: number;
-    gap: number;
-    gapRate: CardRate;
-  }>(null);
+export default function CardFeeTool({ t }: { t: UiStrings }) {
+  const [aov, setAov] = useState("");
+  const [orders, setOrders] = useState("");
+  const [rate, setRate] = useState(RATES.usCaPct);
+  const [fixed, setFixed] = useState(RATES.usCaFixed);
 
-  function run() {
-    const orderValue = num(aov);
-    const monthlyOrders = num(orders);
-    if (!aov.trim() || !Number.isFinite(orderValue) || orderValue <= 0) {
-      setError(t("fee.error.aov"));
-      setState("error");
-      return;
+  const aovN = num(aov);
+  const ordersN = num(orders);
+  const rateN = num(rate) / 100;
+  const fixedN = num(fixed);
+  const hasInput = aovN > 0 && ordersN > 0;
+
+  // 漏斗事件：本工具即时计算、没有等待阶段，访客第一次得到有效结果时
+  // 记 task_start（tool-used 步）与 task_complete（result 步）。
+  const fired = useRef(false);
+  useEffect(() => {
+    if (hasInput && !fired.current) {
+      fired.current = true;
+      trackTaskStart(false, { funnel_step: "tool-used", tool: "card-fee" });
+      trackTaskComplete({ funnel_step: "result", tool: "card-fee" });
     }
-    if (!orders.trim() || !Number.isFinite(monthlyOrders) || monthlyOrders <= 0) {
-      setError(t("fee.error.orders"));
-      setState("error");
-      return;
-    }
-    const rate = rateByValue(rateValue);
-    const fee = perOrderFee(orderValue, rate);
-    const other = otherRate(rate);
-    const otherFee = perOrderFee(orderValue, other);
-    const monthly = Math.round(fee * monthlyOrders * 100) / 100;
-    const yearly = Math.round(monthly * 12 * 100) / 100;
-    const ratio = Math.round((fee / orderValue) * 10000) / 100;
-    setError(null);
-    setAnswer({
-      rate,
-      fee,
-      monthly,
-      yearly,
-      ratio,
-      takeHome: Math.round((orderValue - fee) * 100) / 100,
-      gap: Math.abs(Math.round((fee - otherFee) * monthlyOrders * 12 * 100) / 100),
-      gapRate: other,
-    });
-    setState("success");
-  }
+  }, [hasInput]);
+
+  const perOrder = aovN * rateN + fixedN;
+  const monthly = perOrder * ordersN;
+  const monthlyGmv = aovN * ordersN;
+  const share = monthlyGmv > 0 ? (monthly / monthlyGmv) * 100 : 0;
+  const yearly = monthly * 12;
 
   return (
-    <section
-      className="bd-tool bd-tool-fee"
-      id={id}
-      data-capability="card-fee-calculator"
-      data-operation="tool-spec"
-      data-state={state}
-      aria-labelledby="bd-fee-title"
-    >
-      <div className="bd-tool-head">
-        <h2 className="bd-tool-title" id="bd-fee-title">
-          {t("fee.title")}
-        </h2>
-      </div>
-
-      <div className="bd-fields bd-fields-fee">
-        <label className="bd-field">
-          <span className="bd-label">{t("fee.field.rate")}</span>
-          <select
-            className="bd-select"
-            data-tool-input="rate"
-            value={rateValue}
-            onChange={(event) => {
-              setRateValue(event.target.value);
-              setAnswer(null);
-              setState("idle");
-            }}
-          >
-            {CARD_RATES.map((rate) => (
-              <option key={rate.value} value={rate.value}>
-                {rate.value}
-              </option>
-            ))}
-          </select>
+    <div className="tool-card" data-tool="card-fee">
+      <div className="tool-grid">
+        <label className="field">
+          <span>{t.fFeeAov}</span>
+          <input data-tool-input="fee-aov" type="number" inputMode="decimal" min="1" placeholder="40" value={aov} onChange={(e) => setAov(e.target.value)} />
         </label>
-
-        <label className="bd-field">
-          <span className="bd-label">{t("fee.field.aov")}</span>
-          <input
-            className="bd-input"
-            data-tool-input="aov"
-            inputMode="decimal"
-            autoComplete="off"
-            value={aov}
-            placeholder={t("fee.ph.aov")}
-            onChange={(event) => {
-              setAov(event.target.value);
-              setAnswer(null);
-              setState("idle");
-            }}
-          />
+        <label className="field">
+          <span>{t.fFeeOrders}</span>
+          <input data-tool-input="fee-orders" type="number" inputMode="numeric" min="1" placeholder="150" value={orders} onChange={(e) => setOrders(e.target.value)} />
         </label>
-
-        <label className="bd-field">
-          <span className="bd-label">{t("fee.field.orders")}</span>
-          <input
-            className="bd-input"
-            data-tool-input="orders"
-            inputMode="numeric"
-            autoComplete="off"
-            value={orders}
-            placeholder={t("fee.ph.orders")}
-            onChange={(event) => {
-              setOrders(event.target.value);
-              setAnswer(null);
-              setState("idle");
-            }}
-          />
+        <label className="field">
+          <span>{t.fFeeRate}</span>
+          <input data-tool-input="fee-rate" type="number" inputMode="decimal" step="0.1" min="0" placeholder={RATES.usCaPct} value={rate} onChange={(e) => setRate(e.target.value)} />
+        </label>
+        <label className="field">
+          <span>{t.fFeeFixed}</span>
+          <input data-tool-input="fee-fixed" type="number" inputMode="decimal" step="0.01" min="0" placeholder={RATES.usCaFixed} value={fixed} onChange={(e) => setFixed(e.target.value)} />
         </label>
       </div>
 
-      <div className="capability-actions bd-actions">
-        <button
-          type="button"
-          className="primary bd-btn bd-btn-primary"
-          data-jtbd-action="run"
-          onClick={run}
-        >
-          {t("fee.run")}
-        </button>
-      </div>
+      <p className="fnote">{t.feeLive}</p>
 
-      {state === "error" && error ? (
-        <p className="bd-error" role="alert">
-          {error}
-        </p>
-      ) : null}
-
-      {answer ? (
-        <div className="bd-fee-result" data-tool-output>
-          <div className="bd-fee-hero">
-            <p className="bd-fee-figure">
-              {usd(answer.fee)}
-              <span>{t("fee.perOrder")}</span>
-            </p>
-            <p className="bd-fee-sub">
-              {t("fee.ratio")} {answer.ratio}% · {t("fee.takeHome")} {usd(answer.takeHome)}
-            </p>
-          </div>
-
-          <dl className="bd-fee-grid">
-            <div className="bd-fee-cell">
-              <dt>{t("fee.monthly")}</dt>
-              <dd>{usd(answer.monthly)}</dd>
+      {hasInput ? (
+        <div className="fee-result" data-tool-output="" data-state="answered">
+          <dl className="fee-grid">
+            <div>
+              <dt>{t.feePerOrder}</dt>
+              <dd>{usd(perOrder)}</dd>
             </div>
-            <div className="bd-fee-cell">
-              <dt>{t("fee.yearly")}</dt>
-              <dd>{usd(answer.yearly)}</dd>
+            <div>
+              <dt>{t.feeMonthly}</dt>
+              <dd>{usd(monthly)}</dd>
             </div>
-            <div className="bd-fee-cell">
-              <dt>{t("fee.gap")}</dt>
-              <dd>
-                {usd(answer.gap)}
-                <span className="bd-fee-cell-note">
-                  {answer.rate.percent > answer.gapRate.percent
-                    ? t("fee.gapMore")
-                    : t("fee.gapLess")}{" "}
-                  {answer.gapRate.value}
-                </span>
-              </dd>
+            <div>
+              <dt>{t.feeShare}</dt>
+              <dd>{share.toFixed(2)}%</dd>
             </div>
           </dl>
-
-          <p className="bd-footnote">
-            {t("tool.source")}：
-            <a href={answer.rate.source.url} target="_blank" rel="noreferrer noopener">
-              {answer.rate.source.label.split("（")[0]}
-            </a>{" "}
-            <time dateTime={answer.rate.source.observedAt}>
-              {t("tool.observed")} {answer.rate.source.observedAt}
-            </time>
+          <p className="fnote">
+            {t.feeYearlyNote
+              .replace("{yearly}", usd(yearly))
+              .replace("{gmv}", usd(monthlyGmv))
+              .replace("{fee}", usd(monthly))}
           </p>
         </div>
       ) : null}
-    </section>
+    </div>
   );
 }

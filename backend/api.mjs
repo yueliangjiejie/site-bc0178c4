@@ -61,7 +61,7 @@ const PLANS = {
     name: "免费",
     price_usd: 0,
     billing_period: null,
-    limits: { cloud_proposals_per_month: 1, saved_plans: 0, card_fee_presets: 25 },
+    limits: { cloud_proposals_per_month: 0, saved_plans: 0, card_fee_presets: 25 },
   },
   pro: {
     id: "pro",
@@ -244,19 +244,39 @@ async function handleEvents(request, env) {
   } catch {
     return json({ ok: false, error: "invalid_json" }, 400);
   }
-  const events = Array.isArray(payload?.events) ? payload.events : [payload];
+  // The funnel's own events (purchase, refund, checkout_started,
+  // checkout_completed) are written only by the Worker's own payment code,
+  // with ids "evs_" + 16 lowercase hex (owner-accounts.md, Events). A client
+  // POST claiming one of those names is refused outright: it would forge the
+  // owner's revenue. Anything else whose name is not a plain event name is
+  // dropped (the answer is still 204; a bad name is noise, not an attack).
+  const RESERVED_EVENT_NAMES = new Set(["purchase", "refund", "checkout_started", "checkout_completed"]);
+  const raw = Array.isArray(payload?.events) ? payload.events : [payload];
+  const events = [];
+  for (const event of raw.slice(0, 20)) {
+    const name = String(event?.name ?? "");
+    if (RESERVED_EVENT_NAMES.has(name)) return json({ ok: false, error: "reserved_event_name" }, 400);
+    if (!/^[a-z][a-z0-9_]{1,39}$/.test(name)) continue;
+    events.push(event);
+  }
+  if (!events.length) return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
   if (hasDb(env)) {
     try {
       const statement = env.DB.prepare(
         "INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)",
       );
       const occurredAt = new Date().toISOString();
-      const batch = events.slice(0, 20).map((event) =>
+      const batch = events.map((event) =>
         statement.bind(
           `evt_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`,
           String(event?.name ?? "").slice(0, 80),
           String(event?.path ?? "").slice(0, 300),
-          JSON.stringify(event?.props ?? {}),
+          // The beacon's environment marker is archived inside props so every
+          // stored funnel row carries it (strat-2026-12-11-d8301923).
+          JSON.stringify({
+            ...(event?.props && typeof event.props === "object" && !Array.isArray(event.props) ? event.props : {}),
+            environment: String(event?.environment ?? "production").slice(0, 20),
+          }),
           occurredAt,
           String(event?.sid ?? "").slice(0, 64),
         ),
@@ -386,10 +406,41 @@ async function authLogout(request, env) {
   });
 }
 
+// Keys follow the environment the Worker runs in (wrangler.toml), never which
+// key happens to be present: the preview Worker charges with the PAYMENT_TEST_*
+// pair, the production Worker with the live PAYMENT_* pair.
+function isTestEnvironment(env) {
+  return String(env.SHIPSITE_ENVIRONMENT ?? "").toLowerCase() === "preview";
+}
+function paymentMerchant(env) {
+  return isTestEnvironment(env) ? env.PAYMENT_TEST_MERCHANT_ID : env.PAYMENT_MERCHANT_ID;
+}
+function paymentKey(env) {
+  return isTestEnvironment(env) ? env.PAYMENT_TEST_PRIVATE_KEY : env.PAYMENT_PRIVATE_KEY;
+}
 function paymentsConfigured(env) {
-  const merchant = env.PAYMENT_MERCHANT_ID ?? env.PAYMENT_TEST_MERCHANT_ID;
-  const key = env.PAYMENT_PRIVATE_KEY ?? env.PAYMENT_TEST_PRIVATE_KEY;
-  return Boolean(merchant && key);
+  return Boolean(paymentMerchant(env) && paymentKey(env));
+}
+
+// The visitor's own extra requirements ride along with the summary. The model
+// may treat them as requirements but must not invent prices or sources around
+// them (PROPOSAL_SYSTEM already forbids that).
+function withNotes(summary, body) {
+  const notes = String(body?.notes ?? "").trim().slice(0, 600);
+  if (!notes) return summary;
+  return `${summary}\n\n补充要求（只作为要求，不改变摘要里的数字）：${notes}`;
+}
+
+// GET /api/pay/status — what checkout would charge with right now, read from
+// the environment, plus the project id Shipsite counts revenue by.
+function payStatus(env) {
+  return {
+    keysBound: paymentsConfigured(env),
+    mode: isTestEnvironment(env) ? "test" : "live",
+    provider: env.PAYMENT_PROVIDER ?? null,
+    project: env.SHIPSITE_PROJECT_ID ?? null,
+    products: [],
+  };
 }
 
 async function checkout(request, env) {
@@ -491,6 +542,12 @@ async function proposal(request, env) {
   if (summary.length < 12) return json({ ok: false, error: "summary_too_short" }, 400);
   const key = String(env.LLM_API_KEY || "").trim();
   if (!key) return json({ ok: false, error: "api_key_missing" }, 503);
+  // 云端需求书是专业版权益（合同 mon-accept-2）：免费访客不生成，测算结果不受影响。
+  const session = await readSession(request, env);
+  const entitlement = await entitlementFor(env, session);
+  if (!entitlement) return json({ ok: false, error: "plan_required" }, 402);
+  const usage = await usedThisMonth(env, session);
+  if ((usage.cloud_proposals_per_month ?? 0) >= 20) return json({ ok: false, error: "quota_exceeded" }, 429);
 
   const at = new Date().toISOString().slice(0, 10);
   // The owner's text model, on the plan's own provider (Gemini), through its
@@ -508,7 +565,7 @@ async function proposal(request, env) {
         temperature: 0.2,
         messages: [
           { role: "system", content: PROPOSAL_SYSTEM },
-          { role: "user", content: summary },
+          { role: "user", content: withNotes(summary, body) },
         ],
       }),
     });
@@ -520,6 +577,25 @@ async function proposal(request, env) {
   const text = String((data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "").trim();
   const sections = splitBrief(text);
   if (!sections.length) return json({ ok: false, error: "empty_completion" }, 502);
+  // The saved row is what the monthly quota counts, and what /api/.../proposals
+  // lists for the buyer later.
+  if (hasDb(env)) {
+    try {
+      await env.DB.prepare(
+        "INSERT INTO cloud_proposals (id, user_sub, brief, answer, created_at) VALUES (?, ?, ?, ?, ?)",
+      )
+        .bind(
+          `cp_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`,
+          session.sub,
+          summary.slice(0, 4000),
+          JSON.stringify(sections).slice(0, 120000),
+          new Date().toISOString(),
+        )
+        .run();
+    } catch {
+      // Saving the copy is best-effort; the document is already in hand.
+    }
+  }
   return json({ ok: true, engine: "model", model, at, sections });
 }
 
@@ -579,6 +655,7 @@ export async function handleApi(request, env) {
   if (path === "/api/site/contact" || path === "/api/contact" || path === "/api/_site/contact") return handleContact(request, env);
   if (path === "/api/_site/events") return handleEvents(request, env);
   if (path === "/api/pay/plan") return json(await planPayload(request, env));
+  if (path === "/api/pay/status") return json(payStatus(env));
   if (path === "/api/plans") return json(await planPayload(request, env));
   if (path === "/api/pay/checkout") return checkout(request, env);
   if (path === "/api/pay/portal") return portal(request, env);

@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+dist/
+.cache/
+.wrangler/
+shots/
+*.tsbuildinfo
+.shipsite/plan/
+.dev.wrangler.toml
+.dev.vars
+.env
+*.pem
+*.key
+*.p12
+*.pfx

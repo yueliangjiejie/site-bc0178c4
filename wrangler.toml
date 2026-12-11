@@ -21,6 +21,8 @@ binding = "CF_VERSION_METADATA"
 [vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-ac77d2f9-172-site-bc0178c4.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
+SHIPSITE_PROJECT_ID = "prj_ac77d2f9-172"
+PAYMENT_PROVIDER = "waffo"
 
 [env.preview]
 name = "shipsite-site-prj-ac77d2f9-172-site-bc0178c4-preview"
@@ -41,9 +43,17 @@ binding = "CF_VERSION_METADATA"
 [env.preview.vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-ac77d2f9-172-site-bc0178c4.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
+SHIPSITE_PROJECT_ID = "prj_ac77d2f9-172"
+PAYMENT_PROVIDER = "waffo"
 
-# The site's own store for contact messages and events. D1 is at this
-# account's database limit, so the site keeps them in its own R2 bucket.
+# The site's own store: sessions, entitlements, proposals, contact messages
+# and the event log (binding DB). The R2 bucket stays beside it as the
+# fallback store for events and messages when the database is unreachable.
+[[env.preview.d1_databases]]
+binding = "DB"
+database_name = "site-bc0178c4-preview"
+database_id = "e730eab3-9b43-46e2-9095-c31890ed93db"
+
 [[env.preview.r2_buckets]]
 binding = "MESSAGES"
 bucket_name = "site-bc0178c4-preview"
@@ -67,6 +77,13 @@ binding = "CF_VERSION_METADATA"
 [env.production.vars]
 NEXT_PUBLIC_SITE_URL = "https://prj-ac77d2f9-172-site-bc0178c4.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
+SHIPSITE_PROJECT_ID = "prj_ac77d2f9-172"
+PAYMENT_PROVIDER = "waffo"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "site-bc0178c4-prod"
+database_id = "37d994e9-630f-48f4-a0a4-d136d603e705"
 
 [[env.production.r2_buckets]]
 binding = "MESSAGES"
