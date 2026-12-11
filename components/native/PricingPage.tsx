@@ -1,6 +1,7 @@
 import type { NativeRouteProps } from "./registry";
 import { Blocks, Faq, Mdx, type SectionShape } from "@/components/site/prose";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
+import { OBSERVED_AT } from "@/lib/cost-model";
 import ResultsProof from "./ResultsProof";
 import "./site-extra.css";
 
@@ -89,7 +90,11 @@ export default function PricingPage({ content, config }: NativeRouteProps) {
                       )}
                       {lead ? <p className="plan-body"><Mdx text={lead} /></p> : null}
                       {paid ? (
-                        <p className="plan-note">专业版支付即将开放，届时在此开通。</p>
+                        annual ? (
+                          <p className="plan-note">已按月开通想换年付：先取消月付，当期付费周期结束后再在此选择年付，已生成的需求书文件照常保留。</p>
+                        ) : (
+                          <p className="plan-note">专业版支付即将开放，届时在此开通。</p>
+                        )
                       ) : (
                         <a className="btn btn-secondary plan-cta" href="/">免费开始测算</a>
                       )}
@@ -97,6 +102,7 @@ export default function PricingPage({ content, config }: NativeRouteProps) {
                   );
                 })}
               </ul>
+              <p className="plan-note">最近核对日期：{OBSERVED_AT}（上面价格与来源明细的取数日期）</p>
               {/* 报价旁的退款与取消说明（转化检查第 6 步「信任」）：措辞与
                   /refund/ 政策一致，完整条款链到政策页。 */}
               <p className="plan-trust">

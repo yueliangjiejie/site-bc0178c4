@@ -40,7 +40,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
             </Link>
           ))}
         </nav>
-        <Link href="/#tool" className="nav-cta">{t.navBackToTool}</Link>
+        <Link href="/#tool" className="btn btn-secondary nav-cta">{t.navBackToTool}</Link>
         <details className="nav-menu">
           <summary aria-label={t.menuOpenAria}>{t.menuOpen}</summary>
           <div className="menu-panel">

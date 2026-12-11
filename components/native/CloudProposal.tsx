@@ -146,7 +146,7 @@ export default function CloudProposal({ strings: t, summary, summaryReady }: Clo
           <p className="paywall-price">{t.proposalPaywallPrice}</p>
           <a
             href="/pricing/"
-            className="btn btn-primary btn-block paywall-go"
+            className="btn btn-secondary btn-block paywall-go"
             data-shipsite-cta=""
             data-shipsite-moment="limit"
             data-shipsite-offer="intro_first_period"

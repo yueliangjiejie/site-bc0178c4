@@ -177,7 +177,7 @@ export default function BuildCostTool({ t, onResult }: { t: UiStrings; onResult?
 
       <button
         type="button"
-        className="btn-primary btn-calc"
+        className="btn btn-primary btn-calc"
         data-jtbd-action="calculate"
         aria-disabled={!ready || phase === "working" ? "true" : undefined}
         aria-busy={phase === "working" ? "true" : undefined}
@@ -270,10 +270,10 @@ export default function BuildCostTool({ t, onResult }: { t: UiStrings; onResult?
               ))}
             </ul>
             <div className="check-actions">
-              <button type="button" className="btn-secondary" onClick={copyChecklist}>
+              <button type="button" className="btn btn-secondary" onClick={copyChecklist}>
                 {copyState === "ok" ? t.copied : t.copyChecklist}
               </button>
-              <button type="button" className="btn-secondary" onClick={downloadChecklist}>{t.downloadChecklist}</button>
+              <button type="button" className="btn btn-secondary" onClick={downloadChecklist}>{t.downloadChecklist}</button>
             </div>
             {copyState === "fail" ? <p className="field-error" role="alert">{t.copyFailed}</p> : null}
           </div>

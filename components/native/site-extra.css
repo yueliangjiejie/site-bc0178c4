@@ -28,8 +28,8 @@
 .nav-links a { color: var(--ink2); text-decoration: none; padding: 8px 4px; font-size: 15px; }
 .nav-links a:hover { color: var(--accent2); text-decoration: underline; }
 .nav-links a[aria-current="page"] { color: var(--accent2); font-weight: 600; }
-.nav-cta { margin-left: auto; border: 1.5px solid var(--accent2); color: var(--accent2); border-radius: 999px; padding: 9px 18px; text-decoration: none; font-size: 14px; min-height: 40px; display: inline-flex; align-items: center; }
-.nav-cta:hover { background: var(--accent2); color: #fff; }
+/* 导航入口用全站按钮三样式中的 secondary（.btn .btn-secondary），此处只管位置 */
+.nav-cta { margin-left: auto; }
 .nav-menu { display: none; position: relative; }
 .nav-menu > summary { list-style: none; cursor: pointer; border: 1px solid var(--line2); border-radius: var(--radius2); padding: 9px 14px; min-height: 40px; color: var(--ink2); }
 .nav-menu[open] > summary::after { content: " ↑"; }
@@ -117,6 +117,8 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 .btn-secondary:hover { background: var(--accent-soft2); }
 .btn-secondary:active { background: #c8ded2; }
 .btn-block { width: 100%; }
+/* 工具里的主按钮是按钮不是横幅：网格子项默认拉伸，这里收成正常按钮尺寸 */
+.btn-calc { justify-self: start; min-width: 220px; }
 .working-line { color: var(--muted2); font-size: 14px; display: flex; align-items: center; gap: 10px; }
 .working-line progress { accent-color: var(--accent2); width: 160px; }
 
@@ -149,8 +151,7 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 .paywall-card h3 { margin: 0; font-size: 18px; }
 .paywall-card p { margin: 0; line-height: 1.6; font-size: 14px; }
 .paywall-price { font-size: 16px; font-weight: 700; }
-.paywall-go { background: #ffffff; color: var(--accent-press2); border-color: #ffffff; width: 100%; }
-.paywall-go:hover { background: #eef5f1; }
+.paywall-go { width: 100%; }
 .not-connected { background: var(--surface-alt2); border-radius: var(--radius2); padding: 14px 16px; font-size: 14px; line-height: 1.6; }
 
 /* ---------- 联系表单 / 内页 ---------- */
