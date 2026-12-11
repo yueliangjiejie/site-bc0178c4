@@ -3,6 +3,7 @@ import { uiStringsFor } from "@/lib/ui-strings";
 import { Blocks, Faq, Mdx, type SectionShape } from "@/components/site/prose";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import CardFeeTool from "./CardFeeTool";
+import PaymentFeesFunnel from "./PaymentFeesFunnel";
 import "./site-extra.css";
 
 // 卡费率与平台抽佣页：计算器在首屏，区块按文案顺序排在下方。
@@ -14,6 +15,7 @@ export default function PaymentFeesPage({ content, config }: NativeRouteProps) {
       <a className="skip-link" href="#main">跳到主内容</a>
       <SiteHeader config={config} />
       <main id="main">
+        <PaymentFeesFunnel />
         <div className="container home-top">
           <div className="home-hero">
             <h1>{content.h1}</h1>

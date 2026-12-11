@@ -8,7 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usd } from "@/lib/cost-model";
 import type { UiStrings } from "@/lib/ui-strings";
-import { trackTaskComplete, trackTaskStart } from "@/lib/site-events";
+import { track, trackTaskComplete, trackTaskStart } from "@/lib/site-events";
 
 const RATES = { usCaPct: "2.9", usCaFixed: "0.30" };
 
@@ -37,6 +37,10 @@ export default function CardFeeTool({ t }: { t: UiStrings }) {
       fired.current = true;
       trackTaskStart(false, { funnel_step: "tool-used", tool: "card-fee" });
       trackTaskComplete({ funnel_step: "result", tool: "card-fee" });
+      // growth action strat-2026-12-11-d8301923：本页漏斗的 tool_used 与
+      // result_shown 两步，独立命名，与上面的 task_* 并行记录。
+      track("tool_used", { funnel_step: "tool-used", tool: "card-fee" });
+      track("result_shown", { funnel_step: "result", tool: "card-fee" });
     }
   }, [hasInput]);
 

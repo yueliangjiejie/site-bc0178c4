@@ -89,6 +89,9 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 .plan-price-line .price-after { color: var(--muted2); text-decoration: line-through; }
 .plan-body { margin: 0; font-size: 15px; line-height: 1.65; color: var(--ink2); }
 .plan-note { margin: 0; font-size: 13px; color: var(--muted2); }
+.plan-trust { margin: 14px 0 0; max-width: 780px; font-size: 13px; line-height: 1.7; color: var(--muted2); }
+.plan-trust strong { color: var(--ink2); font-variant-numeric: tabular-nums; }
+.plan-trust a { color: inherit; }
 .plan-cta { justify-self: start; min-height: 44px; padding-left: 18px; padding-right: 18px; }
 
 .faq-list { margin: 0; display: grid; gap: 18px; }
