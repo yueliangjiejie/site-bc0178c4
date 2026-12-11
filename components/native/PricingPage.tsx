@@ -1,6 +1,7 @@
 import type { NativeRouteProps } from "./registry";
 import { Blocks, Faq, Mdx, type SectionShape } from "@/components/site/prose";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
+import ResultsProof from "./ResultsProof";
 import "./site-extra.css";
 
 // 价格页：三张档卡并排（免费版 / 专业版月付 / 专业版年付），大字价格就是
@@ -96,6 +97,13 @@ export default function PricingPage({ content, config }: NativeRouteProps) {
                   );
                 })}
               </ul>
+              {/* 报价旁的退款与取消说明（转化检查第 6 步「信任」）：措辞与
+                  /refund/ 政策一致，完整条款链到政策页。 */}
+              <p className="plan-trust">
+                退款与取消：专业版随时可以取消，取消后当期付费周期结束前额度照常可用，到期不再扣费；按月订阅按使用结算，未使用的部分可退。完整条款见
+                <a href="/refund/">退款与取消政策</a>。
+              </p>
+              <ResultsProof />
             </section>
           ) : null}
           {rest.map((s) => (

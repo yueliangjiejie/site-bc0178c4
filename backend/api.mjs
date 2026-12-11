@@ -236,6 +236,31 @@ async function handleContact(request, env) {
   }
 }
 
+// The event log's schema is in migrations/0001_init.sql, but nothing ran it on
+// the server: a D1 database the migration had not been applied to silently
+// dropped every event write (the INSERT below swallows the error — an event is
+// never worth failing a page view over). growth action
+// strat-2026-12-11-d8301923: create the table on server init too — idempotent,
+// once per isolate, before the first event write or read.
+let eventsSchemaReady = null;
+function ensureEventsSchema(env) {
+  if (!eventsSchemaReady) {
+    eventsSchemaReady = env.DB
+      .batch([
+        env.DB.prepare(
+          "CREATE TABLE IF NOT EXISTS shipsite_events (id TEXT PRIMARY KEY, name TEXT NOT NULL, path TEXT, props TEXT, occurred_at TEXT NOT NULL, sid TEXT)",
+        ),
+        env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_shipsite_events_name ON shipsite_events(name, occurred_at)"),
+      ])
+      .then(() => true)
+      .catch(() => {
+        eventsSchemaReady = null;
+        return false;
+      });
+  }
+  return eventsSchemaReady;
+}
+
 async function handleEvents(request, env) {
   if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
   let payload = {};
@@ -262,6 +287,9 @@ async function handleEvents(request, env) {
   if (!events.length) return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
   if (hasDb(env)) {
     try {
+      // Make sure the table exists before the first insert (see
+      // ensureEventsSchema): a missing table used to lose every event write.
+      await ensureEventsSchema(env);
       const statement = env.DB.prepare(
         "INSERT INTO shipsite_events (id, name, path, props, occurred_at, sid) VALUES (?, ?, ?, ?, ?, ?)",
       );
@@ -297,6 +325,26 @@ async function handleEvents(request, env) {
     }
   }
   return new Response(null, { status: 204, headers: { "Cache-Control": "no-store" } });
+}
+
+// 近 7 天真实测算结果数（价格页报价旁的信任行）。真实数据，绝不编造：数事件
+// 日志里 task_complete 的条数——本站每个工具每次算出真实结果恰好记一条
+// （即时工具在每页面加载里只记一次）。表缺失时先建表（ensureEventsSchema）。
+async function handleResultsWeek(request, env) {
+  if (request.method !== "GET") return json({ ok: false, error: "method_not_allowed" }, 405);
+  if (!hasDb(env)) return json({ ok: false, error: "storage_unavailable" }, 503);
+  if (!(await ensureEventsSchema(env))) return json({ ok: false, error: "storage_unavailable" }, 503);
+  const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
+  try {
+    const row = await env.DB.prepare(
+      "SELECT COUNT(*) AS n FROM shipsite_events WHERE name = 'task_complete' AND occurred_at >= ?",
+    )
+      .bind(since)
+      .first();
+    return json({ ok: true, count: Number(row?.n ?? 0), since });
+  } catch {
+    return json({ ok: false, error: "storage_unavailable" }, 503);
+  }
 }
 
 function googleConfigured(env) {
@@ -654,6 +702,7 @@ export async function handleApi(request, env) {
   const path = url.pathname.replace(/\/+$/, "") || "/api";
   if (path === "/api/site/contact" || path === "/api/contact" || path === "/api/_site/contact") return handleContact(request, env);
   if (path === "/api/_site/events") return handleEvents(request, env);
+  if (path === "/api/_site/results-week") return handleResultsWeek(request, env);
   if (path === "/api/pay/plan") return json(await planPayload(request, env));
   if (path === "/api/pay/status") return json(payStatus(env));
   if (path === "/api/plans") return json(await planPayload(request, env));
