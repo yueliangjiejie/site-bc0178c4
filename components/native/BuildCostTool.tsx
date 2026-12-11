@@ -136,7 +136,7 @@ export default function BuildCostTool({ t, onResult }: { t: UiStrings; onResult?
   ];
 
   return (
-    <div className="tool-card" data-tool="cost-roadmap" data-capability="cost-roadmap" data-operation="cost-roadmap">
+    <div className="tool-card" data-tool="cost-roadmap" data-capability="cost-roadmap" data-operation="cost-roadmap" data-state={phase === "done" ? "success" : phase === "working" ? "working" : "idle"}>
       <div className="tool-grid">
         <label className="field">
           <span>{t.fBusinesstype}</span>
@@ -178,6 +178,7 @@ export default function BuildCostTool({ t, onResult }: { t: UiStrings; onResult?
       <button
         type="button"
         className="btn-primary btn-calc"
+        data-jtbd-action="calculate"
         aria-disabled={!ready || phase === "working" ? "true" : undefined}
         aria-busy={phase === "working" ? "true" : undefined}
         onClick={calculate}
