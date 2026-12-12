@@ -6,11 +6,12 @@ import { uiStringsFor } from "@/lib/ui-strings";
 import { computeCost, usd, OBSERVED_AT } from "@/lib/cost-model";
 import BuildCostTool from "./BuildCostTool";
 import CloudProposal, { type CloudCalc } from "./CloudProposal";
-import { Mdx, Blocks, Faq, type SectionShape } from "@/components/site/prose";
+import { Blocks, Faq, type SectionShape } from "@/components/site/prose";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import "./site-extra.css";
 
-// 首页：对账单首屏 —— 左标题右工具；测算结果落到 #result，云端需求书接在其后。
+// 首页（批准稿首屏）：标题一行在最上，工具卡居中作首屏主角，
+// 导语与入口链接按冻结稿排在工具下方；测算结果落到 #result，云端需求书接在其后。
 export default function HomePage({ content, config }: NativeRouteProps) {
   const t = uiStringsFor(config.language);
   const [calc, setCalc] = useState<CloudCalc | null>(null);
@@ -51,23 +52,16 @@ export default function HomePage({ content, config }: NativeRouteProps) {
       <SiteHeader config={config} />
       <main id="main">
         <div className="container home-top">
-          <div className="home-hero">
-            <h1>{content.h1}</h1>
-            <p className="lede">{renderCopy(content.heroText)}</p>
-            <p className="home-meta">测算只在你自己的浏览器里算、不上传；只有点「生成需求书」时，这次测算摘要才会发到本站服务器。</p>
-            <div className="home-ctas">
-              {content.ctas?.map((c) =>
-                c.primary ? (
-                  <a key={c.href} className="btn btn-primary" href={c.href}>{c.label}</a>
-                ) : (
-                  <a key={c.href} className="quiet" href={c.href}>{c.label}</a>
-                )
-              )}
-            </div>
-          </div>
+          <h1 className="home-title">{content.h1}</h1>
           <div className="home-tool" id="tool">
             <BuildCostTool t={t} onResult={handleResult} />
             <CloudProposal strings={t} calc={calc} calcReady={calc !== null} />
+          </div>
+          <p className="hero-intro">{renderCopy(content.heroText)}</p>
+          <div className="hero-ctas">
+            {content.ctas?.map((c) => (
+              <a key={c.href} className="quiet" href={c.href}>{c.label}</a>
+            ))}
           </div>
         </div>
         <div className="container sections">

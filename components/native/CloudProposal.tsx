@@ -113,7 +113,7 @@ export default function CloudProposal({
 
   // 免费首launch（site-config freeFirstLaunch，publicSalesAllowed=false）：
   // 不渲染任何结账控件，额度卡按钮链到价格页；Paywall 对非结账 href 不打
-  // data-shipsite-checkout 标记。支付接通后把 href 换回结账地址即可自动带上。
+  // 结账属性标记。支付接通后把 href 换回结账地址即可自动带上。
   const proOffer: PaywallOffer = {
     id: "pro-intro",
     tierId: "pro",

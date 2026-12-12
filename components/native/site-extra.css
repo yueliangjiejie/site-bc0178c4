@@ -56,18 +56,18 @@
 .footer-note { border-top: 1px solid var(--line2); padding-top: 18px; padding-bottom: 28px; color: var(--muted2); font-size: 13px; }
 .footer-brand { margin-bottom: 4px; font-weight: 600; color: var(--ink2); }
 
-/* ---------- 首页首屏 ---------- */
-.home-top { display: grid; grid-template-columns: 5fr 7fr; gap: 40px; padding-top: 48px; padding-bottom: 24px; align-items: start; }
-.home-hero h1 { font-family: var(--font-display, serif); font-size: 34px; line-height: 1.25; margin: 0 0 14px; text-wrap: balance; }
+/* ---------- 首页首屏：标题一行在上，工具卡居中为首屏主角，导语在工具下方 ---------- */
+.home-top { display: grid; justify-items: center; gap: 20px; padding-top: 40px; padding-bottom: 28px; }
+.home-title { font-family: var(--font-display, serif); font-size: clamp(26px, 3.4vw, 38px); line-height: 1.25; margin: 0; text-align: center; text-wrap: balance; max-width: 30ch; }
 .lede { font-size: 16px; line-height: 1.7; color: var(--ink2); margin: 0 0 18px; max-width: 42ch; }
-.home-meta { color: var(--muted2); font-size: 14px; line-height: 1.6; }
-.home-ctas { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
-.home-ctas a.btn-primary { text-align: center; justify-content: center; }
-.home-ctas .quiet { color: var(--blue2); font-size: 14px; text-decoration: underline; padding: 8px 2px; }
-.home-tool { background: var(--surface2); border: 1px solid var(--line2); border-radius: var(--radius-lg2); padding: 24px; }
+.home-tool { width: 100%; max-width: 980px; background: var(--surface2); border: 1px solid var(--line2); border-radius: var(--radius-lg2); padding: 24px; }
+.hero-intro { text-align: center; color: var(--muted2); font-size: 15px; line-height: 1.7; max-width: 68ch; margin: 0; text-wrap: pretty; }
+.hero-ctas { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+.hero-ctas .quiet { color: var(--blue2); font-size: 14px; text-decoration: underline; padding: 10px 2px; }
+@media (max-width: 720px) { .home-tool { padding: 16px; } .hero-ctas { flex-direction: column; align-items: center; gap: 2px; } }
 
 /* ---------- 区块与长文案 ---------- */
-.page-section { padding-top: 40px; max-width: 780px; margin-inline: auto; }
+.page-section { padding-top: 40px; max-width: 780px; }
 .page-section:has(.section-grid) { max-width: 1040px; }
 .page-section h2 { font-family: var(--font-display, serif); font-size: 24px; margin: 0 0 14px; }
 .section-body { line-height: 1.75; margin: 0 0 14px; }
@@ -86,7 +86,8 @@ table.ledger td { padding: 10px 12px; border-bottom: 1px solid var(--line2); }
 table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 700; }
 .num { font-variant-numeric: tabular-nums; text-align: right; }
 /* ---------- 价格页档卡 ---------- */
-.doc-top { max-width: 780px; margin: 0 auto; padding-top: 48px; }
+.doc-top { padding-top: 48px; }
+.doc-top > * { max-width: 780px; }
 .plans-section { padding-top: 24px; max-width: 1040px; }
 .plan-list { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; }
 .plan-card { background: var(--surface2); border-radius: var(--radius-lg2); padding: 22px 20px; display: grid; gap: 12px; align-content: start; }
@@ -126,10 +127,22 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 .btn-secondary:hover { background: var(--accent-soft2); }
 .btn-secondary:active { background: #c8ded2; }
 .btn-block { width: 100%; }
-/* 工具里的主按钮是按钮不是横幅：网格子项默认拉伸，这里收成正常按钮尺寸 */
-.btn-calc { justify-self: start; min-width: 220px; }
-.working-line { color: var(--muted2); font-size: 14px; display: flex; align-items: center; gap: 10px; }
-.working-line progress { accent-color: var(--accent2); width: 160px; }
+/* 工具里的主按钮：左侧栏内全宽，未就绪降对比不变形 */
+.btn-calc { width: 100%; }
+.tool-body { display: grid; grid-template-columns: minmax(260px, 320px) 1fr; gap: 28px; align-items: start; }
+.tool-fields { display: grid; gap: 14px; }
+.tool-resultcol { background: var(--surface-alt2); border: 2px dashed var(--line2); border-radius: var(--radius2); padding: 16px; min-height: 220px; }
+.tool-resultcol:has(.result) { background: var(--surface2); border: 1px solid var(--line2); }
+.tool-resultcol .result { border-top: none; padding-top: 0; }
+.result-hint { color: var(--muted2); font-size: 14px; line-height: 1.6; margin: 0; }
+.working { display: grid; gap: 10px; }
+.working p { margin: 0; color: var(--muted2); font-size: 14px; }
+.pbar { height: 10px; border-radius: 5px; background: var(--surface2); overflow: hidden; border: 1px solid var(--line2); }
+.pfill { height: 100%; width: 36%; border-radius: 5px; background: var(--accent2); animation: pbar-slide 1.1s ease-in-out infinite; }
+@keyframes pbar-slide { from { margin-left: -36%; } to { margin-left: 100%; } }
+@media (prefers-reduced-motion: reduce) { .pfill { animation: none; width: 100%; opacity: 0.5; } }
+.tool-statusline { margin: 0; font-size: 13px; line-height: 1.6; color: var(--muted2); }
+@media (max-width: 880px) { .tool-body { grid-template-columns: 1fr; } }
 
 .result { border-top: 1px solid var(--line2); padding-top: 16px; display: grid; gap: 12px; }
 .result-title { font-size: 18px; margin: 0; font-family: var(--font-display, serif); }
@@ -141,7 +154,25 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 .verdict-saas .verdict-total { color: var(--blue2); }
 .verdict-self .verdict-total { color: var(--accent2); }
 .advice { background: var(--accent-soft2); border-radius: var(--radius2); padding: 12px 14px; font-size: 14px; line-height: 1.6; }
+.advice h4 { margin: 0 0 6px; font-size: 14px; }
 .link-quiet { color: var(--blue2); font-size: 14px; text-decoration: underline; padding: 6px 0; display: inline-block; }
+
+/* 首屏对账单结果列：路线卡、三年差额条（由真实计算结果绘制） */
+.route-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.route-card { border: 1px solid var(--line2); border-radius: var(--radius2); padding: 12px 14px; background: var(--surface-alt2); display: grid; gap: 4px; align-content: start; }
+.route-card h4 { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted2); }
+.route-total { margin: 0; font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.route-unit { font-size: 13px; font-weight: 400; color: var(--muted2); }
+.route-sub { margin: 0; font-size: 13px; color: var(--muted2); font-variant-numeric: tabular-nums; }
+.route-saas .route-total { color: var(--blue2); }
+.route-self .route-total { color: var(--accent2); }
+.diffbar { display: grid; gap: 8px; }
+.bar-label { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0; font-size: 13px; color: var(--ink2); }
+.bar-label span:last-child { color: var(--muted2); }
+.bar { height: 10px; border-radius: 5px; background: var(--surface-alt2); overflow: hidden; }
+.bar .fill { height: 100%; border-radius: 5px; background: var(--accent2); }
+@media (max-width: 640px) { .route-cards { grid-template-columns: 1fr; } }
+.checklist h4 { font-size: 16px; margin: 0; }
 
 .checklist { border-top: 1px solid var(--line2); padding-top: 14px; display: grid; gap: 10px; }
 .checklist h3 { font-size: 16px; margin: 0; }
