@@ -111,19 +111,22 @@ export default function CloudProposal({
     URL.revokeObjectURL(url);
   }
 
+  // 免费首launch（site-config freeFirstLaunch，publicSalesAllowed=false）：
+  // 不渲染任何结账控件，额度卡按钮链到价格页；Paywall 对非结账 href 不打
+  // data-shipsite-checkout 标记。支付接通后把 href 换回结账地址即可自动带上。
   const proOffer: PaywallOffer = {
     id: "pro-intro",
     tierId: "pro",
     button: t.offerButton,
     terms: t.offerTerms,
-    href: "/api/pay/checkout?plan=pro",
+    href: "/pricing/",
   };
   const studioOffer: PaywallOffer = {
     id: "studio-monthly",
     tierId: "studio",
     button: t.offerStudioButton,
     terms: t.offerStudioTerms,
-    href: "/api/pay/checkout?plan=studio",
+    href: "/pricing/",
   };
 
   const quotaUnit = quota && quota.period === "daily_anonymous" ? t.unitPerDay : t.unitProposals;

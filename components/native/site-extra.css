@@ -280,3 +280,7 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
   .geo-out { border-left: none; padding-left: 0; min-height: 0; }
   .geo-lead-cols { grid-template-columns: 1fr; gap: 20px; }
 }
+
+/* 未就绪的主按钮：同色降低对比、文字说明在等什么（one-path 规则）。
+   按钮保持可按——按下时工具给出指向缺失输入的报错，而不是无声返回。 */
+.btn-primary.not-ready { opacity: 0.55; }

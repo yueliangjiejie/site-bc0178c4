@@ -106,8 +106,11 @@ export default function GeoAuditTool({ t }: { t: UiStrings }) {
     setNotice("");
 
     if (!rawUrl && !pasted) {
+      // 未就绪按下也要回答（验收样例 no-input）：报错、指向网址输入框，
+      // 而不是无声返回。
       setError(t.geoErrEmpty);
       setPhase("error");
+      urlRef.current?.focus();
       return;
     }
 
@@ -293,16 +296,15 @@ export default function GeoAuditTool({ t }: { t: UiStrings }) {
           <div className="capability-actions">
             <button
               type="submit"
-              className="btn btn-primary btn-calc"
+              className={`btn btn-primary btn-calc${hasInput ? "" : " not-ready"}`}
               data-jtbd-action="audit"
-              aria-disabled={!hasInput || phase === "loading" ? "true" : undefined}
               aria-busy={phase === "loading" ? "true" : undefined}
               onClick={(e) => {
                 e.preventDefault();
-                if (!hasInput) {
-                  urlRef.current?.focus();
-                  return;
-                }
+                // 未就绪（两个输入都空）时按下也照常运行：run() 给出
+                // 「请填入页面网址…」的报错并把光标指到网址输入框（验收样例
+                // no-input 要按下后出现 error 态），所以按钮不加 aria-disabled，
+                // 未就绪感由 not-ready 的降对比样式与按钮文字表达。
                 if (phase === "loading") return;
                 void run();
               }}

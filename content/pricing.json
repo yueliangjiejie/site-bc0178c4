@@ -12,10 +12,7 @@
     {
       "label": "升级专业版（首月 US$9）",
       "href": "/pricing/",
-      "primary": true,
-      "action": "checkout",
-      "product": "pro",
-      "provider": "stripe"
+      "primary": true
     }
   ],
   "sections": [
