@@ -42,7 +42,7 @@ const primary = {
   btnCalc: "开始测算",
   btnNotReady: "填完五项数字再算",
   resultHint: "输入左侧数字后，这里直接出对账单。",
-  privacyLine: "测算在你的浏览器里完成，不上传；免费版可随时导出。",
+  privacyLine: "免费测算在你的浏览器里完成；生成云端 AI 需求书时，填写内容会发送到本站服务器，留存至多 7 天；免费版可随时导出。",
   diffLabel: "三年差额：{more}比{less}多 {amount}",
   diffByInput: "按当前输入",
   workingLine: "正在对照两条路线的价格常量…",
@@ -185,7 +185,7 @@ const primary = {
   geoWorkingFetch: "正在抓取页面…（通常几秒）",
   geoWorkingCompute: "正在逐项计算…",
   geoPrivacy:
-    "粘贴的 HTML 在浏览器内解析打分，不上传；填网址时经本站 /api/geo-fetch 代取该页 HTML 与该域的 robots.txt、llms.txt 供浏览器分析，不存档。",
+    "粘贴的 HTML 在浏览器内解析打分；填网址时由本站服务器代取该页 HTML 与该域的 robots.txt、llms.txt 供浏览器分析，抓取内容即取即用、不落盘。",
   geoErrEmpty: "请填入页面网址，或把页面 HTML 粘贴进来。",
   geoErrShortUrl:
     "网址栏里是一段文字而不是网址。要体检线上页面请填完整网址（以 https:// 开头）；想体检这段文字本身，请把它粘贴到下面的 HTML 框。",
@@ -335,7 +335,7 @@ const translations: Record<string, Partial<UiStrings>> = {
     geoWorkingFetch: "Fetching the page… (usually a few seconds)",
     geoWorkingCompute: "Scoring each check…",
     geoPrivacy:
-      "Pasted HTML is parsed and scored in your browser and never uploaded. When you enter a URL, this site\u2019s /api/geo-fetch fetches that page\u2019s HTML plus the domain\u2019s robots.txt and llms.txt for your browser to analyze \u2014 nothing is stored.",
+      "Pasted HTML is parsed and scored in your browser. When you enter a URL, this site\u2019s /api/geo-fetch fetches that page\u2019s HTML plus the domain\u2019s robots.txt and llms.txt for your browser to analyze \u2014 the fetched content is used on the fly and never written to disk.",
     geoErrEmpty: "Enter a page URL, or paste the page\u2019s HTML below.",
     geoErrShortUrl:
       "The URL field contains text, not a web address. To audit a live page, enter its full URL (starting with https://). To audit this text itself, paste it into the HTML field below.",
