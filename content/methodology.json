@@ -13,7 +13,7 @@
         "columns": ["项目", "金额", "计入方式", "来源"],
         "lastCheckedAt": "2026-11-30",
         "rows": [
-          { "cells": ["平台订阅（SaaS 路线，Shopify Basic）", "US$348/年（US$29/月按年付）", "按年项，乘 3 计三年", "shopify.com/zh/pricing"], "sourceUrl": "https://www.shopify.com/zh/pricing", "observedAt": "2026-11-30" },
+          { "cells": ["平台订阅（SaaS 路线，Shopify Basic）", "US$29/月（按年付款）", "按 US$29×12 计入每年；乘 3 计三年", "shopify.com/zh/pricing"], "sourceUrl": "https://www.shopify.com/zh/pricing", "observedAt": "2026-11-30" },
           { "cells": ["域名（自建路线）", "US$16.98/年", "按年项，乘 3", "namecheap.com/domains"], "sourceUrl": "https://www.namecheap.com/domains/", "observedAt": "2026-11-30" },
           { "cells": ["主机（自建路线）", "US$180/年（US$15/月）", "按年项，乘 3", "hostinger.com（Premium 托管）"], "sourceUrl": "https://www.hostinger.com/", "observedAt": "2026-11-30" },
           { "cells": ["主题（自建路线，Flatsome）", "US$59 一次性", "一次性项，只计首年", "themeforest.net"], "sourceUrl": "https://themeforest.net/item/flatsome-multipurpose-responsive-woocommerce-theme", "observedAt": "2026-11-30" },
@@ -28,11 +28,7 @@
     {
       "id": "three-year",
       "title": "首年与三年总额怎么算",
-      "body": "一次性项只计首年：自建路线的主题（US$59）。按年项乘 3：平台订阅、域名、主机、技术维护。按销售额计的项（支付通道费）按年销售额逐年计算，所以随客单价与月订单数变化。测算器里两条路线用同一组经营数字，差别只剩成本结构。",
-      "items": [
-        { "title": "首年总额", "body": "按年项计一年 + 一次性项 + 第一年支付通道费。" },
-        { "title": "三年总额", "body": "按年项乘 3 + 一次性项（仍只计一次）+ 三年支付通道费。" }
-      ]
+      "body": "一次性项只计首年：自建路线的主题（US$59）。按年项乘 3：平台订阅、域名、主机、技术维护。按销售额计的项（支付通道费）按年销售额逐年计算，所以随客单价与月订单数变化。首年总额按年项计一年，三年总额按年项乘 3，一次性项在两种口径里都只计一次。测算器里两条路线用同一组经营数字，差别只剩成本结构。"
     },
     {
       "id": "updates",

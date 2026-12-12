@@ -75,6 +75,10 @@ export default function HomePage({ content, config }: NativeRouteProps) {
             <h2>常见问题</h2>
             <Faq items={content.faq ?? []} />
           </section>
+          <section id="closing" className="page-section closing-cta">
+            <p>两条路线哪条更省，取决于你自己的四个数字——当场算一遍就有结论。</p>
+            <a className="quiet" href="#tool">回到成本测算器，填数字算两条路线</a>
+          </section>
         </div>
       </main>
       <SiteFooter config={config} />

@@ -77,7 +77,10 @@ export default function PricingPage({ content, config }: NativeRouteProps) {
               <ul className="plan-list">
                 {(plansSection.items ?? []).map((it) => {
                   const paid = it.title.includes("专业版");
-                  const annual = it.title.includes("年付");
+                  // 两张专业版卡同名（月付/年付），标题里没有「年付」二字：
+                  // 年付卡的正文以「按年一次支付」开头，按正文判别，避免两张卡
+                  // 各自渲染同一条「支付即将开放」提示（页面上同一事实只说一次）。
+                  const annual = it.title.includes("年付") || it.body.includes("按年一次支付");
                   const { lead, sentence } = splitPriceSentence(it.body);
                   const [name, tag] = it.title.split(" · ");
                   return (

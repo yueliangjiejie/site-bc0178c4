@@ -342,13 +342,13 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
         </section>
 
         {(content.sections as unknown as SectionShape[]).map((s) => (
-          <section key={s.id} id={s.id} className="section builder-section">
+          <section key={s.id} id={s.id} className="page-section builder-section">
             <h2>{s.title}</h2>
             <Blocks section={s} />
           </section>
         ))}
         {content.faq?.length ? (
-          <section className="section builder-section">
+          <section className="page-section builder-section">
             <h2>常见问题</h2>
             <Faq items={content.faq} />
           </section>
