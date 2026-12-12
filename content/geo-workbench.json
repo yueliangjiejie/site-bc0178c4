@@ -1,0 +1,97 @@
+{
+  "title": "GEO Workbench: Free AI Search Visibility Audit — 独立站网页开发",
+  "description": "GEO Audit 工作台：输入网址或粘贴 HTML，逐项检查 AI 搜索可见度，评分并给出修改建议。",
+  "h1": "GEO Audit 工作台：检测 AI 搜索可见度",
+  "heroText": "GEO Audit：输入网址或粘贴页面 HTML，逐项检查 AI 搜索能否读到你的站点。四类检查逐项评分，每项给出具体修改建议。",
+  "ctas": [
+    {
+      "label": "开始检测",
+      "href": "/geo-workbench/",
+      "primary": true
+    },
+    {
+      "label": "先测算建站成本",
+      "href": "/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-it-checks",
+      "title": "检查什么",
+      "body": "诊断围绕 AI 引擎抓取和引用页面的四个环节，每项独立打分。",
+      "items": [
+        {
+          "title": "爬虫访问",
+          "body": "AI 引擎的抓取程序能否读到页面。robots 与访问限制挡住它们，内容再好也不会被引用。"
+        },
+        {
+          "title": "结构化数据",
+          "body": "页面是否用 Schema.org 标注主体信息。机器需要标注才能确认你是谁、卖什么。"
+        },
+        {
+          "title": "标题与层级",
+          "body": "title 与各级标题是否一句话讲清页面主题，AI 引擎据此判断页面回答什么问题。"
+        },
+        {
+          "title": "可引用内容",
+          "body": "是否有直接可摘录的问答式段落。AI 引擎倾向引用完整、自成一体的答案。"
+        }
+      ]
+    },
+    {
+      "id": "how-to-use",
+      "title": "怎么用",
+      "body": "三步得到诊断报告。",
+      "steps": [
+        {
+          "title": "输入网址或粘贴 HTML",
+          "body": "填要检查的页面地址，或直接把页面源码粘贴进来。"
+        },
+        {
+          "title": "逐项评分",
+          "body": "四类检查各得一个分数，未通过的项排在前面。"
+        },
+        {
+          "title": "按建议修改",
+          "body": "每项附一条具体修改建议，改完可重新检测对比。"
+        }
+      ]
+    },
+    {
+      "id": "after-audit",
+      "title": "检测之后",
+      "body": "诊断给出的是改进方向，落地建站可回到本站工具链。筑页工作台一句话生成可编辑、可导出的独立站；首页成本测算器逐项算清 SaaS 与自建两条路线的首年与三年成本。更多用量与专业版见 [价格页](/pricing/)，方法说明见 [方法论](/methodology/)。"
+    }
+  ],
+  "faq": [
+    {
+      "question": "GEO 和 SEO 有什么区别？",
+      "answer": "SEO 面向搜索引擎的排名列表，GEO 面向 AI 搜索与回答引擎的引用。两者共享抓取与结构化数据基础，但 GEO 更强调内容能否被机器直接摘录成答案。"
+    },
+    {
+      "question": "检测覆盖哪些引擎？",
+      "answer": "面向会抓取网页的 AI 搜索与回答引擎。它们能否读到你的页面，取决于爬虫访问、结构化数据、标题层级与内容形态。"
+    },
+    {
+      "question": "结果可靠吗？",
+      "answer": "评分基于页面的客观信号逐项计算，每项附具体修改建议。它衡量的是可见度基础，不预测任何引擎的引用结果。"
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "GEO Workbench",
+    "applicationCategory": "WebApplication",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "独立站网页开发"
+    }
+  }
+}

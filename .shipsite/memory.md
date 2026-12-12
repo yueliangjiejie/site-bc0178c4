@@ -8,6 +8,7 @@ One line per entry: `- date · what — why: reason (from where)`.
 An owner decision that relays your words reads `- date · intent — owner's words: "…" — examples, not rules: … — why: …`: your words kept verbatim, the intent in one sentence, and what you named only as an example.
 
 ## Owner decisions
+- 2026-12-12 · GEO 工具并入本站：定位海外英文用户，为海外用户做网站的 GEO 服务，采用工作台形式（dashboard/工作台形态），不单独优化 MoonAI 仓库代码。 — owner's words: "定位做海外英文用户版，为海外用户做网站的 GEO 服务，采用工作台的形式。" — why: 业主在「优化 MoonAI 还是本站做」之间选了本站方向，并给出定位与产品形态；此决定决定后续 PRD 与建页方向。 (from dijiang:turn_4b485ec8aea6422f921e)
 - 2026-12-12 · 本项目服务海外用户：所有分析与推荐（尤其域名）一律按海外/英文用户视角，不从中文角度分析 — owner's words: "这个项目是服务于海外用户，你不要从中文角度去分析。" — examples, not rules: 域名候选按海外用户阅读习惯评估; 面向海外用户的业务分析不用中文关键词贴合度 — why: 此前按中文关键词推荐了拼音域名 dulizhansite.com，业主明确纠正：受众在海外，评估视角要换成英文/海外用户 (from dijiang:turn_0e6c51c7e0f04c67b6ee)
 - 2026-12-12 · 所有工作只落在同一个项目、同一份源码、同一个验收入口（本站的预览与线上）；不产出第二个产品；与外部工具（如 Codex）协作时，通过同一个 GitHub 仓库共享同一份源码，验收只看本站入口。 — owner's words: "你们两边不能各做各的，应该是你和 codex 做同一个项目，得到最终结，而不是两个产品。这次目标定为同一个项目、同一份源码、同一个验收入口。" — why: 业主明确要求我与 Codex 收敛为一个项目、一份源码、一个验收入口，不能两边各做各的产出两个产品。 (from dijiang:turn_470d2f7424cf456896d6)
 
@@ -34,6 +35,7 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 - 2026-12-02 · 云端需求书真正跑通要等站长加 LLM_API_KEY（免费档必须被拦、要收钱还需 PAYMENT_* 密钥）：密钥到位前入口只能是「暂未接通 / 专业版 US$19 首月 US$9」的诚实状态，D02 与 real-use-example:cloud-proposal 过不了属于站长步骤，不是构建缺陷——不要为过检查去造模板文档、去掉付费拦截或改定价文案。 — why: prd.md 176 与 tool-specs.json cloud-proposal 明确要求密钥未配置时如实标注不可用、不输出模板假文档；mon-accept-2 要求免费档点击生成被拦。owner_waits 列出 LLM_API_KEY、PAYMENT_MERCHANT_ID 等仍未添加，所以这条能力上线前不可能真跑；把它记下来，下一轮才不会为了绿灯改产品承诺。 (from run_f7a2290d-f42)
 
 ## Lessons
+- 2026-12-12 · check_design 的 components 检查实际认 prose 里的英文「Components」控件关键词段落；只改 design_system.variant_defaults 的中文键不会触发它，控件状态必须同时写进 prose 的英文组件段与 visual_recipe.css。 — why: 本站 2026-12-13 设计轮：渲染实测控件对比度/hover/未就绪态被挡，修复写进 variant_defaults 中文键后检查不认，需在 prose 组件段用英文控件名（primary button, select, input, dropzone）逐条写状态。 (from run_273c5e43-7bf-design)
 - 2026-12-12 · 控件描边与 hover 的对比在渲染时按像素量：输入框静止描边至少 #8AA39B（≥3:1）且 hover 要明显加深，主按钮 hover 必须双重变色，not-ready 要有 :disabled 视觉规则；细线分隔（页眉、工具卡底缘）一律换成留白或色阶。 — why: 2026-12 首页渲染实测 5 条阻断：输入描边 1.5:1、按钮 hover 发丝级、not-ready 缺 disabled 规则、结果无入场动画、两根装饰细线，均已写回契约。 (from run_e46a68db-a86-design)
 - 2026-12-10 · check_design 的 components 判定认正文里的英文术语：「控件规格」段必须逐项写出 primary button、secondary button、upload area、text input、select (dropdown)、slider 及各状态，中文泛称不通过。 — why: 2026-12-03 本站设计轮：纯中文控件规格段被 components 检查连拒多次，改写英文术语项后全绿。 (from run_5ab3b139-912-design)
 - 2026-12-03 · 「不上传」只对免费档的测算成立；文件会发到服务器这一步，同一页上说到的每一处都要用同一句口径写清楚。 — why: QA sent it back on / (from copy agent)
