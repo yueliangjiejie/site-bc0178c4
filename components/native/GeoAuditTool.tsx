@@ -133,7 +133,7 @@ export default function GeoAuditTool({ t }: { t: UiStrings }) {
             detail?: string;
           };
           if (!d || !d.ok) {
-            const detail = d && d.detail ? String(d.detail) : "网络错误";
+            const detail = d && d.detail ? String(d.detail) : t.netError;
             setError(fmt(t.geoErrFetch, { detail }));
             setPhase("error");
             return;
@@ -157,7 +157,7 @@ export default function GeoAuditTool({ t }: { t: UiStrings }) {
           const label = report.finalUrl || String(d.url || rawUrl);
           finish(report, label, nonHtml ? fmt(t.geoNonHtml, { type: String(d.contentType) }) : "");
         } catch (err) {
-          const detail = (err as Error)?.name === "AbortError" ? "已取消" : "网络错误";
+          const detail = (err as Error)?.name === "AbortError" ? t.cancelled : t.netError;
           setError(fmt(t.geoErrFetch, { detail }));
           setPhase("error");
         }
@@ -322,9 +322,7 @@ export default function GeoAuditTool({ t }: { t: UiStrings }) {
 
         <div className="geo-out" data-tool-output data-filled={phase === "empty" ? "false" : "true"}>
           {phase === "empty" && (
-            <p className="geo-empty-hint">
-              {t.geoReportLabel}：四类检查各得一个分数，未通过项排在前面，每项附一条具体修改建议。
-            </p>
+            <p className="geo-empty-hint">{t.geoEmptyHint}</p>
           )}
           {phase === "loading" && (
             <p className="geo-status-line" role="status">
@@ -361,7 +359,7 @@ export default function GeoAuditTool({ t }: { t: UiStrings }) {
                 <div className="geo-total-side">
                   <p className="geo-target">{shown.label}</p>
                   {report.nonMeasurable.length > 0 && (
-                    <p className="geo-note">{fmt(t.geoTotalOnly, { groups: report.nonMeasurable.join("、") + " " })}</p>
+                    <p className="geo-note">{fmt(t.geoTotalOnly, { groups: report.nonMeasurable.join(t.listSep) + " " })}</p>
                   )}
                 </div>
               </div>
@@ -407,7 +405,7 @@ export default function GeoAuditTool({ t }: { t: UiStrings }) {
 
       <div className="geo-archive">
         <h3>
-          {t.geoArchiveTitle}（{archive.length}）
+          {t.geoArchiveTitle} ({archive.length})
         </h3>
         {archive.length === 0 ? (
           <p className="geo-note">{t.geoArchiveEmpty}</p>

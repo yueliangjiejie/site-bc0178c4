@@ -8,6 +8,10 @@ export type Route = {
   index: boolean;
   canonical: string;
   navLabel: string;
+  /** Page language override for single-language sites that carry one
+   * bilingual route (e.g. the English GEO workbench on a Chinese site).
+   * Renders <html lang>, chrome strings and og:locale in that language. */
+  language?: string;
   routeArchetype?: "home_tool" | "tool" | "article_guide" | "pricing" | "auth" | "account" | "billing" | "purchase_status" | "legal";
   coverageMode?: "direct_screen" | "inherited_template" | "redirect";
   representativeScreenId?: string | null;
@@ -147,9 +151,14 @@ export type SiteConfig = {
    * single-language site with no alternate markup at all. */
   locales?: SiteLocale[];
   routes: Route[];
-  nav: { label: string; href: string }[];
+  /** Chrome labels per language: `labelEn`/`titleEn` show when the page
+   * renders in English (route.language === "en"); the Chinese label stays
+   * the source of truth for the Chinese chrome. */
+  brandNameEn?: string;
+  footerNoteEn?: string | null;
+  nav: { label: string; labelEn?: string; href: string }[];
   /** Real parent → children dropdowns. Never a More dump. */
-  navGroups?: { label: string; items: { label: string; href: string }[] }[];
+  navGroups?: { label: string; labelEn?: string; items: { label: string; labelEn?: string; href: string }[] }[];
   /** @deprecated Always empty. Leftovers belong in footerGroups. */
   navMore?: { label: string; href: string }[];
   /** @deprecated Never written since 2026-11-21: the platform's curated icon
@@ -195,7 +204,7 @@ export type SiteConfig = {
   ogImage?: string | null;
   brandLogo?: string | null;
   assetPlan?: AssetPlanEntry[];
-  footerGroups?: { title: string; links: { label: string; href: string }[] }[];
+  footerGroups?: { title: string; titleEn?: string; links: { label: string; labelEn?: string; href: string }[] }[];
   footerNote?: string | null;
   /** The site's own domain mailbox (hello@domain), set at build once it is live; null before launch. */
   contactEmail?: string | null;

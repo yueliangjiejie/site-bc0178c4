@@ -18,7 +18,7 @@ export default function GeoWorkbenchPage({ content, config }: NativeRouteProps) 
 
   return (
     <>
-      <a className="skip-link" href="#main">跳到主内容</a>
+      <a className="skip-link" href="#main">{t.skipLink}</a>
       <SiteHeader config={config} />
       <main id="main">
         <div className="container geo-top">
@@ -93,7 +93,7 @@ export default function GeoWorkbenchPage({ content, config }: NativeRouteProps) 
           )}
 
           <section id="faq" className="page-section">
-            <h2>常见问题</h2>
+            <h2>{t.faqTitle}</h2>
             <Faq items={content.faq ?? []} />
           </section>
         </div>

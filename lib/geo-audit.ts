@@ -428,8 +428,8 @@ function crawlerGroup(
         label: t.ckBots,
         status: "fail",
         evidence: fmt(t.evBotsBlocked, {
-          blocked: blocked.join("、"),
-          allowed: allowed.length ? allowed.join("、") : "—",
+          blocked: blocked.join(t.listSep),
+          allowed: allowed.length ? allowed.join(t.listSep) : "—",
         }),
         fix: fmt(t.fixBots, {
           lines: blocked.map((b) => `User-agent: ${b}\nAllow: /`).join("\n"),
@@ -772,7 +772,7 @@ export function reportToMarkdown(report: GeoReport, t: UiStrings, targetLabel: s
   lines.push(`- ${t.geoTotal}: ${report.total === null ? "—" : `${report.total}/100`}`);
   lines.push(`- ${new Date(report.fetchedAt).toISOString()}`);
   if (report.finalUrl) lines.push(`- URL: ${report.finalUrl}`);
-  if (report.nonMeasurable.length) lines.push(`- ${t.geoStatusNa}: ${report.nonMeasurable.join("、")}`);
+  if (report.nonMeasurable.length) lines.push(`- ${t.geoStatusNa}: ${report.nonMeasurable.join(t.listSep)}`);
   lines.push("");
   for (const g of report.groups) {
     lines.push(`## ${g.label}${g.score === null ? "" : ` — ${g.score}/100`}`);

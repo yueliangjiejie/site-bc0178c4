@@ -6,649 +6,480 @@
   "language": "zh",
   "locales": [],
   "routes": [
-  {
-    "path": "/",
-    "contentKey": "home",
-    "title": "独立站网页开发",
-    "description": "独立站网页开发免费测算器：输入业务类型、客单价与预计月订单，当场对比 SaaS 建站与 WordPress 自建的首年与三年总成本，每项价格附来源网址与取数日期，免注册即可导出。",
-    "index": true,
-    "canonical": "/",
-    "navLabel": "首页",
-    "role": "home",
-    "routeArchetype": "home_tool",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/",
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": "f7ac6da9583c16066a338a82913bc0b0eb6be1f41c24f8164e5cd814970223b3",
-    "requiredStates": [
-      "empty",
-      "selected_or_uploaded",
-      "processing",
-      "success",
-      "validation_error",
-      "runtime_error",
-      "reset"
-    ],
-    "requiredActions": [
-      "select_or_upload",
-      "preview_source",
-      "start_or_confirm_processing",
-      "preview_result",
-      "download",
-      "replace_or_reset"
-    ],
-    "copyContractRef": "copy:255e26f56904f86e076af414bd3c319c09900e99833f7f5b58963ee0fcca6617",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-12"
-  },
-  {
-    "path": "/builder/",
-    "contentKey": "builder",
-    "title": "筑页建站工作台：一句话生成可编辑、可导出的独立站 — 独立站网页开发",
-    "description": "一句话描述你的生意，生成可编辑、可导出的独立站。免费版无需登录，每天 1 份文档。",
-    "index": true,
-    "canonical": "/builder/",
-    "navLabel": "开始建站",
-    "role": "tool",
-    "routeArchetype": "article_guide",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": null,
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": null,
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_context",
-      "follow_contextual_cta"
-    ],
-    "copyContractRef": "copy:31f51bf86c808b7d966d8a7d4321b4cdb67b6992b4ae123441bf58c7288c5547",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-12"
-  },
-  {
-    "path": "/geo-workbench/",
-    "contentKey": "geo-workbench",
-    "title": "GEO Workbench: Free AI Search Visibility Audit — 独立站网页开发",
-    "description": "GEO Audit 工作台：输入网址或粘贴 HTML，逐项检查 AI 搜索可见度，评分并给出修改建议。",
-    "index": true,
-    "canonical": "/geo-workbench/",
-    "navLabel": "GEO Audit",
-    "role": "tool",
-    "routeArchetype": "article_guide",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/geo-workbench/",
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": "05f403c48057ae6de0ba1fef386f1998453458cbe3691830c9572098ef35657e",
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_context",
-      "follow_contextual_cta"
-    ],
-    "copyContractRef": "copy:4aa4a3a3268f21f0b0536ce59c443b3dac247767e59bc2103dde36bfd8e1d340",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-12"
-  },
-  {
-    "path": "/pricing/",
-    "contentKey": "pricing",
-    "title": "独立站网页开发价格：建站成本估算工具免费版与专业版",
-    "description": "免费版即可测算 SaaS 与自建两条路线的建站费用，专业版每月生成更多 AI 文档。新客户首月 US$9，随时取消，Stripe 安全收款。",
-    "index": true,
-    "canonical": "/pricing/",
-    "navLabel": "价格",
-    "role": "pricing",
-    "routeArchetype": "pricing",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": "route:/pricing/",
-    "coverageMode": "direct_screen",
-    "representativeScreenId": null,
-    "designIrHash": "dbc9efbc99f12def2c41fd4276081a9c683f5e214852bc3de0dd92cf91f363e7",
-    "requiredStates": [
-      "plans_ready",
-      "checkout_unavailable_or_removed"
-    ],
-    "requiredActions": [
-      "inspect_plan_limits",
-      "select_plan_or_contact"
-    ],
-    "copyContractRef": "copy:b0d06d38ec53c3a8b6d5bebd0d17920e3f71d4d9291f301268c7187540875e20",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-12"
-  },
-  {
-    "path": "/payment-fees/",
-    "contentKey": "payment-fees",
-    "title": "独立站卡费率计算器：算清每笔成本 — 独立站网页开发",
-    "description": "独立站卡费率计算：按客单价、目标市场与月订单量，算出每笔卡费率与月度、首年成本，SaaS 与自建两条路线对照，每项明细附来源与取数日期。",
-    "index": true,
-    "canonical": "/payment-fees/",
-    "navLabel": "卡费率计算",
-    "role": "tool",
-    "routeArchetype": "article_guide",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": null,
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": null,
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_context",
-      "follow_contextual_cta"
-    ],
-    "copyContractRef": "copy:98fcb25dfea3648375701d943fe147cc9a12e411de3578d4a4adb5db5c26fe05",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-12"
-  },
-  {
-    "path": "/contact/",
-    "contentKey": "contact",
-    "title": "联系本站 — 独立站网页开发",
-    "description": "测算结果异常、功能建议或扣费疑问，都可通过本页表单留言给站长；说明所用工具、输入内容与期望结果，更便于核对。",
-    "index": true,
-    "canonical": "/contact/",
-    "navLabel": "联系",
-    "role": "contact",
-    "routeArchetype": "article_guide",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": null,
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": null,
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_context",
-      "follow_contextual_cta"
-    ],
-    "copyContractRef": "copy:6051c4e123496026ca0e55e84046432212bb7e4d5916d8aad7f805fc3f4a8aa5",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-12"
-  },
-  {
-    "path": "/privacy/",
-    "contentKey": "privacy",
-    "title": "隐私说明 — 独立站网页开发",
-    "description": "测算输入在浏览器内完成计算，生成需求书等 AI 文档时输入会发送到本站服务器；结果保存在你的设备上，可随时清除。",
-    "index": true,
-    "canonical": "/privacy/",
-    "navLabel": "隐私",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": null,
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": null,
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:5e8cd37732fe3a58970a86d8c473afdd34ed667b51965662cca604defbf25ce6",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-12"
-  },
-  {
-    "path": "/terms/",
-    "contentKey": "terms",
-    "title": "使用条款 — 独立站网页开发",
-    "description": "本站工具输出为估算而非正式报价；这里约定正确使用方式、生成内容的归属、独立运营声明与责任限制。",
-    "index": true,
-    "canonical": "/terms/",
-    "navLabel": "条款",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": null,
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": null,
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:259f240cd529b4c34dd0a408adf29e493c4fa93d158e1a50274b1103f139532a",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-12"
-  },
-  {
-    "path": "/refund/",
-    "contentKey": "refund",
-    "title": "退款与取消政策 — 独立站网页开发",
-    "description": "独立站网页开发的退款与取消政策：订阅可随时取消，退款申请通过联系页表单提交。",
-    "index": true,
-    "canonical": "/refund/",
-    "navLabel": "退款",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": null,
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": null,
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:b1ab50cc3aee93798fa82e6df41727a4b6830c36a867c9c870a450f48e712f38",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-12"
-  },
-  {
-    "path": "/cookies/",
-    "contentKey": "cookies",
-    "title": "独立站网页开发 Cookie 说明",
-    "description": "本站 Cookie 使用说明：仅必要 Cookie 与登录、支付所需的第三方 Cookie，如何控制与删除。",
-    "index": true,
-    "canonical": "/cookies/",
-    "navLabel": "Cookie 说明",
-    "role": "legal",
-    "routeArchetype": "legal",
-    "indexPolicy": "index",
-    "routeCompositionRequired": true,
-    "compositionIdOrTemplateFamily": null,
-    "coverageMode": "inherited_template",
-    "representativeScreenId": null,
-    "designIrHash": null,
-    "requiredStates": [
-      "ready"
-    ],
-    "requiredActions": [
-      "navigate_document",
-      "return_to_product"
-    ],
-    "copyContractRef": "copy:b93629565476be46f06b1f317894e5e076c99410df01362a4db1c7f5f01a04aa",
-    "verdict": "not_applicable",
-    "publicExposure": true,
-    "lastModified": "2026-12-12"
-  }
-],
+    {
+      "path": "/",
+      "contentKey": "home",
+      "title": "独立站网页开发",
+      "description": "独立站网页开发免费测算器：输入业务类型、客单价与预计月订单，当场对比 SaaS 建站与 WordPress 自建的首年与三年总成本，每项价格附来源网址与取数日期，免注册即可导出。",
+      "index": true,
+      "canonical": "/",
+      "navLabel": "首页",
+      "role": "home",
+      "routeArchetype": "home_tool",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "f7ac6da9583c16066a338a82913bc0b0eb6be1f41c24f8164e5cd814970223b3",
+      "requiredStates": [
+        "empty",
+        "selected_or_uploaded",
+        "processing",
+        "success",
+        "validation_error",
+        "runtime_error",
+        "reset"
+      ],
+      "requiredActions": [
+        "select_or_upload",
+        "preview_source",
+        "start_or_confirm_processing",
+        "preview_result",
+        "download",
+        "replace_or_reset"
+      ],
+      "copyContractRef": "copy:255e26f56904f86e076af414bd3c319c09900e99833f7f5b58963ee0fcca6617",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/builder/",
+      "contentKey": "builder",
+      "title": "筑页建站工作台：一句话生成可编辑、可导出的独立站 — 独立站网页开发",
+      "description": "一句话描述你的生意，生成可编辑、可导出的独立站。免费版无需登录，每天 1 份文档。",
+      "index": true,
+      "canonical": "/builder/",
+      "navLabel": "开始建站",
+      "role": "tool",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:31f51bf86c808b7d966d8a7d4321b4cdb67b6992b4ae123441bf58c7288c5547",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/geo-workbench/",
+      "contentKey": "geo-workbench",
+      "language": "en",
+      "title": "GEO Workbench: Free AI Search Visibility Audit — Independent Site Web Development",
+      "description": "GEO Audit workbench: enter a URL or paste page HTML to check AI search visibility item by item, scored, with a concrete fix for every failed check.",
+      "index": true,
+      "canonical": "/geo-workbench/",
+      "navLabel": "GEO Audit",
+      "role": "tool",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/geo-workbench/",
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": "05f403c48057ae6de0ba1fef386f1998453458cbe3691830c9572098ef35657e",
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:4aa4a3a3268f21f0b0536ce59c443b3dac247767e59bc2103dde36bfd8e1d340",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/pricing/",
+      "contentKey": "pricing",
+      "title": "独立站网页开发价格：建站成本估算工具免费版与专业版",
+      "description": "免费版即可测算 SaaS 与自建两条路线的建站费用，专业版每月生成更多 AI 文档。新客户首月 US$9，随时取消，Stripe 安全收款。",
+      "index": true,
+      "canonical": "/pricing/",
+      "navLabel": "价格",
+      "role": "pricing",
+      "routeArchetype": "pricing",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/pricing/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "dbc9efbc99f12def2c41fd4276081a9c683f5e214852bc3de0dd92cf91f363e7",
+      "requiredStates": [
+        "plans_ready",
+        "checkout_unavailable_or_removed"
+      ],
+      "requiredActions": [
+        "inspect_plan_limits",
+        "select_plan_or_contact"
+      ],
+      "copyContractRef": "copy:b0d06d38ec53c3a8b6d5bebd0d17920e3f71d4d9291f301268c7187540875e20",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/payment-fees/",
+      "contentKey": "payment-fees",
+      "title": "独立站卡费率计算器：算清每笔成本 — 独立站网页开发",
+      "description": "独立站卡费率计算：按客单价、目标市场与月订单量，算出每笔卡费率与月度、首年成本，SaaS 与自建两条路线对照，每项明细附来源与取数日期。",
+      "index": true,
+      "canonical": "/payment-fees/",
+      "navLabel": "卡费率计算",
+      "role": "tool",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:98fcb25dfea3648375701d943fe147cc9a12e411de3578d4a4adb5db5c26fe05",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/contact/",
+      "contentKey": "contact",
+      "title": "联系本站 — 独立站网页开发",
+      "description": "测算结果异常、功能建议或扣费疑问，都可通过本页表单留言给站长；说明所用工具、输入内容与期望结果，更便于核对。",
+      "index": true,
+      "canonical": "/contact/",
+      "navLabel": "联系",
+      "role": "contact",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:6051c4e123496026ca0e55e84046432212bb7e4d5916d8aad7f805fc3f4a8aa5",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/privacy/",
+      "contentKey": "privacy",
+      "title": "隐私说明 — 独立站网页开发",
+      "description": "测算输入在浏览器内完成计算，生成需求书等 AI 文档时输入会发送到本站服务器；结果保存在你的设备上，可随时清除。",
+      "index": true,
+      "canonical": "/privacy/",
+      "navLabel": "隐私",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:5e8cd37732fe3a58970a86d8c473afdd34ed667b51965662cca604defbf25ce6",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/terms/",
+      "contentKey": "terms",
+      "title": "使用条款 — 独立站网页开发",
+      "description": "本站工具输出为估算而非正式报价；这里约定正确使用方式、生成内容的归属、独立运营声明与责任限制。",
+      "index": true,
+      "canonical": "/terms/",
+      "navLabel": "条款",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:259f240cd529b4c34dd0a408adf29e493c4fa93d158e1a50274b1103f139532a",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/refund/",
+      "contentKey": "refund",
+      "title": "退款与取消政策 — 独立站网页开发",
+      "description": "独立站网页开发的退款与取消政策：订阅可随时取消，退款申请通过联系页表单提交。",
+      "index": true,
+      "canonical": "/refund/",
+      "navLabel": "退款",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:b1ab50cc3aee93798fa82e6df41727a4b6830c36a867c9c870a450f48e712f38",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/cookies/",
+      "contentKey": "cookies",
+      "title": "独立站网页开发 Cookie 说明",
+      "description": "本站 Cookie 使用说明：仅必要 Cookie 与登录、支付所需的第三方 Cookie，如何控制与删除。",
+      "index": true,
+      "canonical": "/cookies/",
+      "navLabel": "Cookie 说明",
+      "role": "legal",
+      "routeArchetype": "legal",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_document",
+        "return_to_product"
+      ],
+      "copyContractRef": "copy:b93629565476be46f06b1f317894e5e076c99410df01362a4db1c7f5f01a04aa",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/methodology/",
+      "contentKey": "methodology",
+      "title": "测算口径与方法 — 独立站网页开发",
+      "description": "独立站网页开发测算器的取数口径：每个价格常量的公开来源网址与取数日期，首年与三年总额的计算规则，以及报价变动时如何自行核对。",
+      "index": true,
+      "canonical": "/methodology/",
+      "navLabel": "测算口径",
+      "role": "tool",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:deb8a8df89abc934794b69cb55143b19e9f3db68f093fe9c6853377c9762654f",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/saas-vs-wordpress/",
+      "contentKey": "saas-vs-wordpress",
+      "title": "SaaS 与自建怎么选 — 独立站网页开发",
+      "description": "SaaS 建站与 WordPress 自建的六维度对照：起步速度、月固定成本、前期投入、数据掌控、迁移与技术要求，并用测算器按你自己的客单价和月订单数算出两栏总额。",
+      "index": true,
+      "canonical": "/saas-vs-wordpress/",
+      "navLabel": "SaaS 与自建",
+      "role": "tool",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": null,
+      "coverageMode": "inherited_template",
+      "representativeScreenId": null,
+      "designIrHash": null,
+      "requiredStates": [
+        "ready"
+      ],
+      "requiredActions": [
+        "navigate_context",
+        "follow_contextual_cta"
+      ],
+      "copyContractRef": "copy:751fd7fde8034114c22f92754a257d4e9091e4d6e4421e69650adbe1dd430fbe",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-12"
+    }
+  ],
   "nav": [
-  {
-    "label": "成本测算",
-    "href": "/"
-  },
-  {
-    "label": "价格",
-    "href": "/pricing/"
-  }
-],
+    {
+      "label": "成本测算",
+      "href": "/",
+      "labelEn": "Cost calculator"
+    },
+    {
+      "label": "价格",
+      "href": "/pricing/",
+      "labelEn": "Pricing"
+    }
+  ],
   "navGroups": [
-  {
-    "label": "指南",
-    "items": [
-      {
-        "label": "GEO Audit",
-        "href": "/geo-workbench/"
-      },
-      {
-        "label": "开始建站",
-        "href": "/builder/"
-      }
-    ]
-  }
-],
+    {
+      "label": "指南",
+      "items": [
+        {
+          "label": "测算口径",
+          "href": "/methodology/",
+          "labelEn": "Methodology"
+        },
+        {
+          "label": "GEO Audit",
+          "href": "/geo-workbench/",
+          "labelEn": "GEO Audit"
+        },
+        {
+          "label": "SaaS 与自建",
+          "href": "/saas-vs-wordpress/",
+          "labelEn": "SaaS vs WordPress"
+        },
+        {
+          "label": "开始建站",
+          "href": "/builder/",
+          "labelEn": "Start building"
+        }
+      ],
+      "labelEn": "Guides"
+    }
+  ],
   "navMore": [],
   "design": {
-  "background": "#f1f4f2",
-  "surface": "#ffffff",
-  "text": "#17262c",
-  "accent": "#0b5d4e",
-  "font": "system-ui, sans-serif"
-},
-  "visual": {
-  "layoutArchetype": "工作台：每页一张通栏主卡承载该页的主任务，说明性内容以左文右图或左文右卡的对称分栏跟在卡后",
-  "navigationModel": "页眉左字标、四链接成组紧随靠左，右端一枚描边按钮回首页工具；页脚三组补全全部路由；内页与工具之间靠页内链接与页脚往返",
-  "heroComposition": "一行紧凑工具标题直接压在工具卡上方，无导语、无徽章、无图片；短答案在工具卡下方",
-  "radiusFamily": "一个圆角族：卡片 14px、控件与按钮 8px、图片 12px，不做胶囊",
-  "buttonGeometry": "实心矩形，48px 高、8px 圆角、左右 24px 内边距；主按钮唯一深松绿填充，次动作是 1.5px 描边或带下划线",
-  "surfaceTreatment": "两级明度：冷青纸地上一张纯白工具卡，内页区块用比地面亮一阶的白卡；不描边不投影，阴影只给真悬浮的菜单与对话框",
-  "backgroundTexture": "无纹理：纸地保持平净，唯一的『质地』是代码绘制的来源戳与差额条",
-  "dataDisplay": "结果一律是账本：行标签左对齐、金额右对齐等宽字，每行一枚来源戳；对照用差额条，表格行间明度交替，≤900px 转带行标签",
-  "iconLanguage": "1.5px 描边线性小图标（24 栅格）：复制、下载、外链、勾；不给每张卡配图标",
-  "sectionSequence": [
-    "faq"
-  ],
-  "density": "comfortable",
-  "motion": "subtle",
-  "motionMotifs": [
-    "结果行逐行淡入上移 200ms",
-    "差额条宽度随数值展开 240ms",
-    "按钮按压加深一档底色"
-  ],
-  "typeScale": 1.45,
-  "headingWeight": 500,
-  "headingCase": "none",
-  "contentMeasure": 68,
-  "maxWidth": 1160,
-  "colors": {
     "background": "#f1f4f2",
     "surface": "#ffffff",
     "text": "#17262c",
     "accent": "#0b5d4e",
-    "secondary": "#8a6a1e",
-    "gradient": {
-      "angle": 180,
-      "from": "#d5e2de",
-      "to": "#acc7c1"
+    "font": "system-ui, sans-serif"
+  },
+  "visual": {
+    "layoutArchetype": "工作台：每页一张通栏主卡承载该页的主任务，说明性内容以左文右图或左文右卡的对称分栏跟在卡后",
+    "navigationModel": "页眉左字标、四链接成组紧随靠左，右端一枚描边按钮回首页工具；页脚三组补全全部路由；内页与工具之间靠页内链接与页脚往返",
+    "heroComposition": "一行紧凑工具标题直接压在工具卡上方，无导语、无徽章、无图片；短答案在工具卡下方",
+    "radiusFamily": "一个圆角族：卡片 14px、控件与按钮 8px、图片 12px，不做胶囊",
+    "buttonGeometry": "实心矩形，48px 高、8px 圆角、左右 24px 内边距；主按钮唯一深松绿填充，次动作是 1.5px 描边或带下划线",
+    "surfaceTreatment": "两级明度：冷青纸地上一张纯白工具卡，内页区块用比地面亮一阶的白卡；不描边不投影，阴影只给真悬浮的菜单与对话框",
+    "backgroundTexture": "无纹理：纸地保持平净，唯一的『质地』是代码绘制的来源戳与差额条",
+    "dataDisplay": "结果一律是账本：行标签左对齐、金额右对齐等宽字，每行一枚来源戳；对照用差额条，表格行间明度交替，≤900px 转带行标签",
+    "iconLanguage": "1.5px 描边线性小图标（24 栅格）：复制、下载、外链、勾；不给每张卡配图标",
+    "sectionSequence": [
+      "faq"
+    ],
+    "density": "comfortable",
+    "motion": "subtle",
+    "motionMotifs": [
+      "结果行逐行淡入上移 200ms",
+      "差额条宽度随数值展开 240ms",
+      "按钮按压加深一档底色"
+    ],
+    "typeScale": 1.45,
+    "headingWeight": 500,
+    "headingCase": "none",
+    "contentMeasure": 68,
+    "maxWidth": 1160,
+    "colors": {
+      "background": "#f1f4f2",
+      "surface": "#ffffff",
+      "text": "#17262c",
+      "accent": "#0b5d4e",
+      "secondary": "#8a6a1e",
+      "gradient": {
+        "angle": 180,
+        "from": "#d5e2de",
+        "to": "#acc7c1"
+      },
+      "font": "\"Noto Sans SC\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif",
+      "headingFont": "\"ZCOOL XiaoWei\",\"Noto Serif SC\",\"Songti SC\",serif"
     },
-    "font": "\"Noto Sans SC\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif",
-    "headingFont": "\"ZCOOL XiaoWei\",\"Noto Serif SC\",\"Songti SC\",serif"
-  },
-  "variantDefaults": {
-    "hero": "ZCOOL XiaoWei 500，clamp(30px,3.6vw,46px)，行高 1.3，左对齐一行；无导语无徽章",
-    "cards": "白卡：24px 内边距、无描边无投影、等高；推荐卡以主色 2px 描边与唯一实心按钮区分",
-    "faq": "单列问答：问句 600 加粗同字号，答句正文色，问答靠 24px 间距分隔，不画线不折叠",
-    "table": "真表格：行标签左对齐、数字列右对齐等宽；行间明度交替，≤900px 转带行标签的行卡",
-    "input": "数字/文本输入：白底、1.5px #5F7A6C 边、8px 圆角、48px 高、16px 字；hover 底色浮出 #",
-    "select": "自绘下拉（appearance:none）：白底、1.5px #5F7A6C 边（对白底 ≥3:1）、8px 圆角、48",
-    "slider": "6px 可见轨道、22px 深松绿圆 thumb 白描边，旁边随动数值文本",
-    "upload": "2px 虚线 #9FB4A9 可见边界、浅底、区内「选择文件」实心小按钮，拖过边界转主色",
-    "button": "主按钮：深松绿 #0B5D4E 实心、浅字 #F4FAF7、48px 高、8px 圆角，hover 加深、按压再深、未就",
-    "statusStrip": "工具卡内底缘一行 13px 次级色小字，与卡内容靠间距分隔，不画线",
-    "media": "照片一律 12px 圆角、saturate .9、brightness .96 融入冷青纸地；图注 13px 次级色、一",
-    "primary": "唯一实心主动作（PrimaryAction）：#0B5D4E 填充、#F4FAF7 字、48px 高、8px 圆角、左右"
-  },
-  "aestheticDirection": "来源账本（ledger, stamped）",
-  "customDialect": {
-    "space": {
-      "related": 1,
-      "group": 1,
-      "section": 1
+    "variantDefaults": {
+      "hero": "ZCOOL XiaoWei 500，clamp(30px,3.6vw,46px)，行高 1.3，左对齐一行；无导语无徽章",
+      "cards": "白卡：24px 内边距、无描边无投影、等高；推荐卡以主色 2px 描边与唯一实心按钮区分",
+      "faq": "单列问答：问句 600 加粗同字号，答句正文色，问答靠 24px 间距分隔，不画线不折叠",
+      "table": "真表格：行标签左对齐、数字列右对齐等宽；行间明度交替，≤900px 转带行标签的行卡",
+      "input": "数字/文本输入：白底、1.5px #5F7A6C 边、8px 圆角、48px 高、16px 字；hover 底色浮出 #",
+      "select": "自绘下拉（appearance:none）：白底、1.5px #5F7A6C 边（对白底 ≥3:1）、8px 圆角、48",
+      "slider": "6px 可见轨道、22px 深松绿圆 thumb 白描边，旁边随动数值文本",
+      "upload": "2px 虚线 #9FB4A9 可见边界、浅底、区内「选择文件」实心小按钮，拖过边界转主色",
+      "button": "主按钮：深松绿 #0B5D4E 实心、浅字 #F4FAF7、48px 高、8px 圆角，hover 加深、按压再深、未就",
+      "statusStrip": "工具卡内底缘一行 13px 次级色小字，与卡内容靠间距分隔，不画线",
+      "media": "照片一律 12px 圆角、saturate .9、brightness .96 融入冷青纸地；图注 13px 次级色、一",
+      "primary": "唯一实心主动作（PrimaryAction）：#0B5D4E 填充、#F4FAF7 字、48px 高、8px 圆角、左右"
     },
-    "displayFloorBoost": 1,
-    "textureOpacity": 0,
-    "motion": {
-      "duration": 1,
-      "distance": 1,
-      "ease": "cubic-bezier(0.3,0,0.2,1)"
-    }
-  },
-  "firstScreenBrief": "",
-  "brandVoice": {
-    "headline": "先把三年的账算清，再动工。",
-    "lede": "输入四个经营数字，当场对比 SaaS 建站与 WordPress 自建的首年与三年总成本，每条价格附来源。"
-  },
-  "signatureObject": "",
-  "subjectInventory": []
-},
-  "composition": {
-  "root": {
-    "type": "shell",
-    "children": [
-      {
-        "type": "nav"
+    "aestheticDirection": "来源账本（ledger, stamped）",
+    "customDialect": {
+      "space": {
+        "related": 1,
+        "group": 1,
+        "section": 1
       },
-      {
-        "type": "row",
-        "children": [
-          {
-            "type": "hero",
-            "variant": "一行紧凑工具标题压在账本卡上方，无导语无徽章",
-            "emphasis": "lead"
-          },
-          {
-            "type": "tool",
-            "variant": "通栏白色账本卡：左输入列、右结果列，算完展开两栏来源账本与差额条",
-            "capability": "cost-calculator",
-            "motion": "结果行逐行淡入上移 200ms，差额条宽度随数值展开"
-          },
-          {
-            "type": "statusStrip",
-            "variant": "账本卡内底缘一行 13px 次级色小字",
-            "source": "limits",
-            "label": "免登录可测算；导出需求书按份计量"
-          }
-        ]
-      },
-      {
-        "type": "row",
-        "children": [
-          {
-            "type": "group",
-            "span": 7,
-            "children": [
-              {
-                "type": "prose",
-                "source": "answer",
-                "emphasis": "lead"
-              }
-            ]
-          },
-          {
-            "type": "group",
-            "span": 5,
-            "children": [
-              {
-                "type": "media",
-                "variant": "小幅 4:3 木桌核算照片，降饱和融入冷青纸地，一行图注",
-                "source": "answer"
-              }
-            ]
-          }
-        ]
-      },
-      {
-        "type": "group",
-        "children": [
-          {
-            "type": "prose",
-            "source": "default-example",
-            "emphasis": "lead"
-          },
-          {
-            "type": "cards",
-            "variant": "示例输入与两条路线各列什么的四条横条卡，卡面比地面亮一阶，无描边无投影",
-            "source": "default-example"
-          }
-        ]
-      },
-      {
-        "type": "group",
-        "children": [
-          {
-            "type": "prose",
-            "source": "limits"
-          }
-        ]
-      },
-      {
-        "type": "group",
-        "children": [
-          {
-            "type": "prose",
-            "source": "start",
-            "emphasis": "lead"
-          },
-          {
-            "type": "actions",
-            "variant": "一枚主按钮样式的页内链接回本页工具，文字用工具自己的动词：现在就算一笔",
-            "source": "start"
-          }
-        ]
-      },
-      {
-        "type": "faq"
-      },
-      {
-        "type": "footer"
+      "displayFloorBoost": 1,
+      "textureOpacity": 0,
+      "motion": {
+        "duration": 1,
+        "distance": 1,
+        "ease": "cubic-bezier(0.3,0,0.2,1)"
       }
-    ]
-  }
-},
-  "routeCompositions": {
-  "/geo-workbench/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "hero",
-              "variant": "一行紧凑工具标题压在体检卡上方",
-              "emphasis": "lead"
-            },
-            {
-              "type": "tool",
-              "variant": "白色体检卡：网址输入与粘贴框并列、深松绿实心「开始检测」，结果区原位展开四类评分与修复建议",
-              "capability": "geo-audit",
-              "motion": "评分行逐行淡入，未通过项排前"
-            },
-            {
-              "type": "statusStrip",
-              "source": "how-to-use",
-              "label": "检测在浏览器内完成，报告留在你的设备上"
-            }
-          ]
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "group",
-              "span": 6,
-              "children": [
-                {
-                  "type": "prose",
-                  "source": "what-it-checks",
-                  "emphasis": "lead"
-                }
-              ]
-            },
-            {
-              "type": "group",
-              "span": 6,
-              "children": [
-                {
-                  "type": "cards",
-                  "variant": "四类检查各一条横条卡，无图标无描边",
-                  "source": "what-it-checks"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "group",
-          "children": [
-            {
-              "type": "steps",
-              "variant": "三步以正文同字号普通序号竖排，无徽章",
-              "source": "how-to-use"
-            }
-          ]
-        },
-        {
-          "type": "group",
-          "children": [
-            {
-              "type": "prose",
-              "source": "after-audit",
-              "emphasis": "lead"
-            },
-            {
-              "type": "actions",
-              "variant": "一枚安静的页内链接回本页工具，文字用工具自己的动词：再测一个页面",
-              "source": "after-audit"
-            }
-          ]
-        },
-        {
-          "type": "faq"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
+    },
+    "firstScreenBrief": "",
+    "brandVoice": {
+      "headline": "先把三年的账算清，再动工。",
+      "lede": "输入四个经营数字，当场对比 SaaS 建站与 WordPress 自建的首年与三年总成本，每条价格附来源。"
+    },
+    "signatureObject": "",
+    "subjectInventory": []
   },
-  "/pricing/": {
-    "root": {
-      "type": "shell",
-      "children": [
-        {
-          "type": "nav"
-        },
-        {
-          "type": "row",
-          "children": [
-            {
-              "type": "hero",
-              "variant": "一行标题加月付/年付切换，价格并排可见",
-              "emphasis": "lead"
-            }
-          ]
-        },
-        {
-          "type": "cards",
-          "variant": "三档方案卡并排：免费版更安静，专业版以主色描边与唯一实心按钮突出；首月优惠价做大字、原价划线并写「次月起 US$19/月",
-          "source": "plans"
-        },
-        {
-          "type": "table",
-          "variant": "真表格：对比项、免费版、专业版、工作室版，推荐列着色",
-          "source": "differences",
-          "mobilePresentation": "cards"
-        },
-        {
-          "type": "group",
-          "children": [
-            {
-              "type": "prose",
-              "source": "billing"
-            }
-          ]
-        },
-        {
-          "type": "faq",
-          "source": "faq"
-        },
-        {
-          "type": "footer"
-        }
-      ]
-    }
-  },
-  "/": {
+  "composition": {
     "root": {
       "type": "shell",
       "children": [
@@ -751,457 +582,738 @@
         }
       ]
     }
-  }
-},
+  },
+  "routeCompositions": {
+    "/geo-workbench/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "hero",
+                "variant": "一行紧凑工具标题压在体检卡上方",
+                "emphasis": "lead"
+              },
+              {
+                "type": "tool",
+                "variant": "白色体检卡：网址输入与粘贴框并列、深松绿实心「开始检测」，结果区原位展开四类评分与修复建议",
+                "capability": "geo-audit",
+                "motion": "评分行逐行淡入，未通过项排前"
+              },
+              {
+                "type": "statusStrip",
+                "source": "how-to-use",
+                "label": "检测在浏览器内完成，报告留在你的设备上"
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 6,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "what-it-checks",
+                    "emphasis": "lead"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 6,
+                "children": [
+                  {
+                    "type": "cards",
+                    "variant": "四类检查各一条横条卡，无图标无描边",
+                    "source": "what-it-checks"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "children": [
+              {
+                "type": "steps",
+                "variant": "三步以正文同字号普通序号竖排，无徽章",
+                "source": "how-to-use"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "children": [
+              {
+                "type": "prose",
+                "source": "after-audit",
+                "emphasis": "lead"
+              },
+              {
+                "type": "actions",
+                "variant": "一枚安静的页内链接回本页工具，文字用工具自己的动词：再测一个页面",
+                "source": "after-audit"
+              }
+            ]
+          },
+          {
+            "type": "faq"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/pricing/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "hero",
+                "variant": "一行标题加月付/年付切换，价格并排可见",
+                "emphasis": "lead"
+              }
+            ]
+          },
+          {
+            "type": "cards",
+            "variant": "三档方案卡并排：免费版更安静，专业版以主色描边与唯一实心按钮突出；首月优惠价做大字、原价划线并写「次月起 US$19/月",
+            "source": "plans"
+          },
+          {
+            "type": "table",
+            "variant": "真表格：对比项、免费版、专业版、工作室版，推荐列着色",
+            "source": "differences",
+            "mobilePresentation": "cards"
+          },
+          {
+            "type": "group",
+            "children": [
+              {
+                "type": "prose",
+                "source": "billing"
+              }
+            ]
+          },
+          {
+            "type": "faq",
+            "source": "faq"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    },
+    "/": {
+      "root": {
+        "type": "shell",
+        "children": [
+          {
+            "type": "nav"
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "hero",
+                "variant": "一行紧凑工具标题压在账本卡上方，无导语无徽章",
+                "emphasis": "lead"
+              },
+              {
+                "type": "tool",
+                "variant": "通栏白色账本卡：左输入列、右结果列，算完展开两栏来源账本与差额条",
+                "capability": "cost-calculator",
+                "motion": "结果行逐行淡入上移 200ms，差额条宽度随数值展开"
+              },
+              {
+                "type": "statusStrip",
+                "variant": "账本卡内底缘一行 13px 次级色小字",
+                "source": "limits",
+                "label": "免登录可测算；导出需求书按份计量"
+              }
+            ]
+          },
+          {
+            "type": "row",
+            "children": [
+              {
+                "type": "group",
+                "span": 7,
+                "children": [
+                  {
+                    "type": "prose",
+                    "source": "answer",
+                    "emphasis": "lead"
+                  }
+                ]
+              },
+              {
+                "type": "group",
+                "span": 5,
+                "children": [
+                  {
+                    "type": "media",
+                    "variant": "小幅 4:3 木桌核算照片，降饱和融入冷青纸地，一行图注",
+                    "source": "answer"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "children": [
+              {
+                "type": "prose",
+                "source": "default-example",
+                "emphasis": "lead"
+              },
+              {
+                "type": "cards",
+                "variant": "示例输入与两条路线各列什么的四条横条卡，卡面比地面亮一阶，无描边无投影",
+                "source": "default-example"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "children": [
+              {
+                "type": "prose",
+                "source": "limits"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "children": [
+              {
+                "type": "prose",
+                "source": "start",
+                "emphasis": "lead"
+              },
+              {
+                "type": "actions",
+                "variant": "一枚主按钮样式的页内链接回本页工具，文字用工具自己的动词：现在就算一笔",
+                "source": "start"
+              }
+            ]
+          },
+          {
+            "type": "faq"
+          },
+          {
+            "type": "footer"
+          }
+        ]
+      }
+    }
+  },
   "capabilities": [],
   "toolSpecs": [
-  {
-    "id": "cost-calculator",
-    "title": "SaaS 与自建建站成本测算器",
-    "jtbd": "根据访客填写的业务类型、目标市场、客单价、SKU 数量与预计月订单，在浏览器内同时算出 SaaS 与自建两条路线首年与三年的总成本及逐项明细，每项明细附来源网址与取数日期。",
-    "inputs": [
-      {
-        "id": "biz",
-        "kind": "select",
-        "label": "业务类型",
-        "required": true,
-        "options": [
-          {
-            "value": "b2b",
-            "label": "B2B 询盘站"
-          },
-          {
-            "value": "b2c",
-            "label": "B2C 零售/品牌站"
-          },
-          {
-            "value": "saas",
-            "label": "订阅制 SaaS 官网"
-          }
-        ]
-      },
-      {
-        "id": "mkt",
-        "kind": "select",
-        "label": "目标市场",
-        "required": true,
-        "options": [
-          {
-            "value": "eu-us",
-            "label": "欧美"
-          },
-          {
-            "value": "sea",
-            "label": "东南亚"
-          },
-          {
-            "value": "mena",
-            "label": "中东"
-          }
-        ]
-      },
-      {
-        "id": "aov",
-        "kind": "number",
-        "label": "平均客单价（美元）",
-        "required": true
-      },
-      {
-        "id": "sku",
-        "kind": "number",
-        "label": "SKU 数量",
-        "required": true
-      },
-      {
-        "id": "mo",
-        "kind": "number",
-        "label": "预计月订单",
-        "required": true
-      }
-    ],
-    "output": {
-      "label": "两条路线的成本账本",
-      "description": "SaaS 与自建各一栏的首年与三年总额，下面是逐项明细账本：平台订阅、域名、主机、主题、卡费率等单独立项，每行右端一枚「来源 · 取数日期」小戳并链接来源网址；底部一条差额条标出哪条路线更省，附上线步骤清单与导出/复制控件"
-    },
-    "acceptance": [
-      {
-        "id": "basic",
-        "given": {
-          "biz": "b2c",
-          "mkt": "eu-us",
-          "aov": "40",
-          "sku": "6",
-          "mo": "150"
+    {
+      "id": "cost-calculator",
+      "title": "SaaS 与自建建站成本测算器",
+      "jtbd": "根据访客填写的业务类型、目标市场、客单价、SKU 数量与预计月订单，在浏览器内同时算出 SaaS 与自建两条路线首年与三年的总成本及逐项明细，每项明细附来源网址与取数日期。",
+      "inputs": [
+        {
+          "id": "biz",
+          "kind": "select",
+          "label": "业务类型",
+          "required": true,
+          "options": [
+            {
+              "value": "b2b",
+              "label": "B2B 询盘站"
+            },
+            {
+              "value": "b2c",
+              "label": "B2C 零售/品牌站"
+            },
+            {
+              "value": "saas",
+              "label": "订阅制 SaaS 官网"
+            }
+          ]
         },
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "SaaS"
-          },
-          {
-            "kind": "contains",
-            "value": "自建"
-          },
-          {
-            "kind": "contains",
-            "value": "首年"
-          },
-          {
-            "kind": "contains",
-            "value": "三年"
-          },
-          {
-            "kind": "contains",
-            "value": "取数"
-          }
-        ]
-      },
-      {
-        "id": "source-lines",
-        "given": {
-          "biz": "b2c",
-          "mkt": "eu-us",
-          "aov": "40",
-          "sku": "6",
-          "mo": "150"
+        {
+          "id": "mkt",
+          "kind": "select",
+          "label": "目标市场",
+          "required": true,
+          "options": [
+            {
+              "value": "eu-us",
+              "label": "欧美"
+            },
+            {
+              "value": "sea",
+              "label": "东南亚"
+            },
+            {
+              "value": "mena",
+              "label": "中东"
+            }
+          ]
         },
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "https://"
-          },
-          {
-            "kind": "contains",
-            "value": "2026"
-          }
-        ]
-      },
-      {
-        "id": "missing-aov",
-        "given": {
-          "biz": "b2c",
-          "mkt": "eu-us",
-          "aov": "",
-          "sku": "6",
-          "mo": "150"
+        {
+          "id": "aov",
+          "kind": "number",
+          "label": "平均客单价（美元）",
+          "required": true
         },
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "客单价"
-          }
-        ],
-        "expectedState": "error"
-      }
-    ],
-    "execution": "client",
-    "privacy": "in-browser",
-    "privacyNote": "测算输入与计算全部在访客浏览器内完成，不上传；价格常量取自站内带来源网址与取数日期的常量表"
-  },
-  {
-    "id": "proposal-builder",
-    "title": "中文需求书生成",
-    "jtbd": "把当前测算结果扩写成一份可直接发给服务商或开发方的中文需求书，包含站点范围、功能清单、技术要求、预算区间与上线步骤，并保留每条价格常量的来源与取数日期。",
-    "inputs": [
-      {
-        "id": "extra",
-        "kind": "text",
-        "label": "补充要求（可选）",
-        "placeholder": "例如：需要多币种、支持批发价目",
-        "multiline": true,
-        "typical": {
-          "kind": "text",
-          "profile": "一两句补充要求，50 字以内"
+        {
+          "id": "sku",
+          "kind": "number",
+          "label": "SKU 数量",
+          "required": true
+        },
+        {
+          "id": "mo",
+          "kind": "number",
+          "label": "预计月订单",
+          "required": true
         }
-      }
-    ],
-    "output": {
-      "label": "中文需求书文档",
-      "description": "分节的需求书文本（站点范围/功能清单/技术要求/预算区间/上线步骤），可复制与下载 .txt；价格常量的来源与取数日期原样保留"
-    },
-    "acceptance": [
-      {
-        "id": "gen",
-        "given": {
-          "extra": "需要支持多币种结算"
+      ],
+      "output": {
+        "label": "两条路线的成本账本",
+        "description": "SaaS 与自建各一栏的首年与三年总额，下面是逐项明细账本：平台订阅、域名、主机、主题、卡费率等单独立项，每行右端一枚「来源 · 取数日期」小戳并链接来源网址；底部一条差额条标出哪条路线更省，附上线步骤清单与导出/复制控件"
+      },
+      "acceptance": [
+        {
+          "id": "basic",
+          "given": {
+            "biz": "b2c",
+            "mkt": "eu-us",
+            "aov": "40",
+            "sku": "6",
+            "mo": "150"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "SaaS"
+            },
+            {
+              "kind": "contains",
+              "value": "自建"
+            },
+            {
+              "kind": "contains",
+              "value": "首年"
+            },
+            {
+              "kind": "contains",
+              "value": "三年"
+            },
+            {
+              "kind": "contains",
+              "value": "取数"
+            }
+          ]
         },
-        "expect": [
-          {
-            "kind": "non-empty"
-          }
-        ],
-        "setup": [
-          {
-            "toolId": "cost-calculator",
-            "acceptanceId": "basic"
-          }
-        ]
-      }
-    ],
-    "execution": "server",
-    "privacy": "upload-ephemeral",
-    "privacyNote": "本次摘要与请求时间发送到本站服务器，由本站配置的文本模型提供商处理，只用于本次文档、不长期保存；模型密钥未接通时如实显示「暂未接通」并给重试与先导出测算两条路，绝不输出模板假文档"
-  },
-  {
-    "id": "geo-audit",
-    "title": "GEO Audit 工作台",
-    "jtbd": "Audit a URL or pasted HTML in the browser for AI-engine visibility — crawler access files, structured data, titles and headings, quotable-content signals — each check scored with a concrete fix; all data stays on the visitor's device.",
-    "inputs": [
-      {
-        "id": "target-url",
-        "kind": "text",
-        "label": "页面网址",
-        "placeholder": "https://example.com",
-        "typical": {
-          "kind": "text",
-          "profile": "一个可公开访问的英文站点页面地址"
+        {
+          "id": "source-lines",
+          "given": {
+            "biz": "b2c",
+            "mkt": "eu-us",
+            "aov": "40",
+            "sku": "6",
+            "mo": "150"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "https://"
+            },
+            {
+              "kind": "contains",
+              "value": "2026"
+            }
+          ]
+        },
+        {
+          "id": "missing-aov",
+          "given": {
+            "biz": "b2c",
+            "mkt": "eu-us",
+            "aov": "",
+            "sku": "6",
+            "mo": "150"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "客单价"
+            }
+          ],
+          "expectedState": "error"
         }
-      },
-      {
-        "id": "page-html",
-        "kind": "text",
-        "label": "或粘贴页面 HTML",
-        "placeholder": "把页面源码整段粘贴进来",
-        "multiline": true
-      }
-    ],
-    "output": {
-      "label": "GEO 体检报告",
-      "description": "爬虫访问、结构化数据、标题与层级、可引用内容四类检查各得一个分数，未通过项排在前面，每项附一条具体修改建议；报告可导出留存，数据留在访客设备"
+      ],
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "测算输入与计算全部在访客浏览器内完成，不上传；价格常量取自站内带来源网址与取数日期的常量表"
     },
-    "acceptance": [
-      {
-        "id": "html-audit",
-        "given": {
-          "page-html": "<!doctype html><html><head><title>Handmade Candles for EU Families</title></head><body><h1>Handmade Candles</h1><script type=\"application/ld+json\">{\"@type\":\"Product\"}</script><p>We ship soy candles across Europe in 3 days.</p></body></html>"
-        },
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "爬虫访问"
-          },
-          {
-            "kind": "contains",
-            "value": "结构化数据"
-          },
-          {
-            "kind": "contains",
-            "value": "标题"
-          },
-          {
-            "kind": "contains",
-            "value": "可引用"
+    {
+      "id": "proposal-builder",
+      "title": "中文需求书生成",
+      "jtbd": "把当前测算结果扩写成一份可直接发给服务商或开发方的中文需求书，包含站点范围、功能清单、技术要求、预算区间与上线步骤，并保留每条价格常量的来源与取数日期。",
+      "inputs": [
+        {
+          "id": "extra",
+          "kind": "text",
+          "label": "补充要求（可选）",
+          "placeholder": "例如：需要多币种、支持批发价目",
+          "multiline": true,
+          "typical": {
+            "kind": "text",
+            "profile": "一两句补充要求，50 字以内"
           }
-        ]
+        }
+      ],
+      "output": {
+        "label": "中文需求书文档",
+        "description": "分节的需求书文本（站点范围/功能清单/技术要求/预算区间/上线步骤），可复制与下载 .txt；价格常量的来源与取数日期原样保留"
       },
-      {
-        "id": "no-input",
-        "given": {
-          "target-url": "",
-          "page-html": ""
-        },
-        "expect": [
-          {
-            "kind": "contains",
-            "value": "网址"
+      "acceptance": [
+        {
+          "id": "gen",
+          "given": {
+            "extra": "需要支持多币种结算"
+          },
+          "expect": [
+            {
+              "kind": "non-empty"
+            }
+          ],
+          "setup": [
+            {
+              "toolId": "cost-calculator",
+              "acceptanceId": "basic"
+            }
+          ]
+        }
+      ],
+      "execution": "server",
+      "privacy": "upload-ephemeral",
+      "privacyNote": "本次摘要与请求时间发送到本站服务器，由本站配置的文本模型提供商处理，只用于本次文档、不长期保存；模型密钥未接通时如实显示「暂未接通」并给重试与先导出测算两条路，绝不输出模板假文档"
+    },
+    {
+      "id": "geo-audit",
+      "title": "GEO Audit 工作台",
+      "jtbd": "Audit a URL or pasted HTML in the browser for AI-engine visibility — crawler access files, structured data, titles and headings, quotable-content signals — each check scored with a concrete fix; all data stays on the visitor's device.",
+      "inputs": [
+        {
+          "id": "target-url",
+          "kind": "text",
+          "label": "页面网址",
+          "placeholder": "https://example.com",
+          "typical": {
+            "kind": "text",
+            "profile": "一个可公开访问的英文站点页面地址"
           }
-        ],
-        "expectedState": "error"
-      }
+        },
+        {
+          "id": "page-html",
+          "kind": "text",
+          "label": "或粘贴页面 HTML",
+          "placeholder": "把页面源码整段粘贴进来",
+          "multiline": true
+        }
+      ],
+      "output": {
+        "label": "GEO 体检报告",
+        "description": "爬虫访问、结构化数据、标题与层级、可引用内容四类检查各得一个分数，未通过项排在前面，每项附一条具体修改建议；报告可导出留存，数据留在访客设备"
+      },
+      "acceptance": [
+        {
+          "id": "html-audit",
+          "given": {
+            "page-html": "<!doctype html><html><head><title>Handmade Candles for EU Families</title></head><body><h1>Handmade Candles</h1><script type=\"application/ld+json\">{\"@type\":\"Product\"}</script><p>We ship soy candles across Europe in 3 days.</p></body></html>"
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "爬虫访问"
+            },
+            {
+              "kind": "contains",
+              "value": "结构化数据"
+            },
+            {
+              "kind": "contains",
+              "value": "标题"
+            },
+            {
+              "kind": "contains",
+              "value": "可引用"
+            }
+          ]
+        },
+        {
+          "id": "no-input",
+          "given": {
+            "target-url": "",
+            "page-html": ""
+          },
+          "expect": [
+            {
+              "kind": "contains",
+              "value": "网址"
+            }
+          ],
+          "expectedState": "error"
+        }
+      ],
+      "execution": "client",
+      "privacy": "in-browser",
+      "privacyNote": "粘贴的 HTML 在浏览器内解析打分，不上传；填网址时经本站 /api/geo-fetch 只取回该页 HTML 供浏览器分析，不存档"
+    }
+  ],
+  "runtimeRequirements": {
+    "requiresCapability": true,
+    "requiredCapabilityOperations": [],
+    "toolPromises": [
+      "Audit a URL or pasted HTML in the browser for AI-engine visibility — crawler access files, structured data, titles and headings, quotable-content signals — each check scored with a concrete fix; all data stays on the visitor's device.",
+      "根据访客填写的业务类型、目标市场、客单价、SKU 数量与预计月订单，在浏览器内同时算出 SaaS 与自建两条路线首年与三年的总成本及逐项明细，每项明细附来源网址与取数日期。",
+      "把当前测算结果扩写成一份可直接发给服务商或开发方的中文需求书，包含站点范围、功能清单、技术要求、预算区间与上线步骤，并保留每条价格常量的来源与取数日期。"
     ],
-    "execution": "client",
-    "privacy": "in-browser",
-    "privacyNote": "粘贴的 HTML 在浏览器内解析打分，不上传；填网址时经本站 /api/geo-fetch 只取回该页 HTML 供浏览器分析，不存档"
-  }
-],
-  "runtimeRequirements": {"requiresCapability":true,"requiredCapabilityOperations":[],"toolPromises":["Audit a URL or pasted HTML in the browser for AI-engine visibility — crawler access files, structured data, titles and headings, quotable-content signals — each check scored with a concrete fix; all data stays on the visitor's device.","根据访客填写的业务类型、目标市场、客单价、SKU 数量与预计月订单，在浏览器内同时算出 SaaS 与自建两条路线首年与三年的总成本及逐项明细，每项明细附来源网址与取数日期。","把当前测算结果扩写成一份可直接发给服务商或开发方的中文需求书，包含站点范围、功能清单、技术要求、预算区间与上线步骤，并保留每条价格常量的来源与取数日期。"],"requiresAuth":true,"requiresBilling":false},
+    "requiresAuth": true,
+    "requiresBilling": false
+  },
   "publicSalesAllowed": false,
-  "freeFirstLaunch": {"reason":"no_domain","deferred":["own_domain","google_sign_in"]},
-  "runtimePrivacy": {"analytics":"aggregate","requiresConsent":false},
+  "runtimePrivacy": {
+    "analytics": "aggregate",
+    "requiresConsent": false
+  },
   "demandSelectionHash": "ae24be4a00b4af07ae61c69f4a60f1777bc04b19c2ef17270f51d7b2f49dc149",
   "assetPlan": [
-  {
-    "path": "/images/hero-desk-quotes.png",
-    "subject": "",
-    "purpose": "",
-    "alt": "section media",
-    "source": "https://images.pexels.com/photos/5921494/pexels-photo-5921494.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-    "sourcePage": "https://www.pexels.com/photo/a-close-up-shot-of-a-person-using-a-calculator-5921494/",
-    "license": "pexels-license",
-    "attribution": "RDNE Stock project via Pexels",
-    "kind": "decorative",
-    "role": "section-media",
-    "route": "/",
-    "sectionId": "answer",
-    "recordKey": null,
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null,
-    "treatment": "12px 圆角、saturate .9、brightness .96 融入冷青纸地，图注 13px 次级色一行，置于 answer 正文右栏"
-  },
-  {
-    "path": "/images/fees-card-terminal.jpg",
-    "subject": "",
-    "purpose": "",
-    "alt": "section media",
-    "source": "https://images.pexels.com/photos/5239877/pexels-photo-5239877.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-    "sourcePage": "https://www.pexels.com/photo/person-holding-a-black-device-with-keypad-5239877/",
-    "license": "pexels-license",
-    "attribution": "kaboompics via Pexels",
-    "kind": "decorative",
-    "role": "section-media",
-    "route": "/payment-fees/",
-    "sectionId": "how-it-computes",
-    "recordKey": null,
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null,
-    "treatment": "同族照片处理：12px 圆角、降饱和融入冷青纸地，配一行 13px 图注"
-  },
-  {
-    "path": "/images/entities/fee-base-stripe.svg",
-    "subject": "",
-    "purpose": "",
-    "alt": "entity icon",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "fee-base-stripe",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/fee-intl-card.svg",
-    "subject": "",
-    "purpose": "",
-    "alt": "entity icon",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "fee-intl-card",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/fee-fx.svg",
-    "subject": "",
-    "purpose": "",
-    "alt": "entity icon",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "fee-fx",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  },
-  {
-    "path": "/images/entities/fee-total-example.svg",
-    "subject": "",
-    "purpose": "",
-    "alt": "entity icon",
-    "source": "ai-generated-original",
-    "sourcePage": null,
-    "license": "ai-generated-original",
-    "attribution": "",
-    "kind": "decorative",
-    "role": "entity-icon",
-    "route": null,
-    "sectionId": null,
-    "recordKey": "fee-total-example",
-    "generatedSvg": null,
-    "generationPrompt": null,
-    "fallbackQuery": null
-  }
-],
+    {
+      "path": "/images/hero-desk-quotes.png",
+      "subject": "",
+      "purpose": "",
+      "alt": "section media",
+      "source": "https://images.pexels.com/photos/5921494/pexels-photo-5921494.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/a-close-up-shot-of-a-person-using-a-calculator-5921494/",
+      "license": "pexels-license",
+      "attribution": "RDNE Stock project via Pexels",
+      "kind": "decorative",
+      "role": "section-media",
+      "route": "/",
+      "sectionId": "answer",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "12px 圆角、saturate .9、brightness .96 融入冷青纸地，图注 13px 次级色一行，置于 answer 正文右栏"
+    },
+    {
+      "path": "/images/fees-card-terminal.jpg",
+      "subject": "",
+      "purpose": "",
+      "alt": "section media",
+      "source": "https://images.pexels.com/photos/5239877/pexels-photo-5239877.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+      "sourcePage": "https://www.pexels.com/photo/person-holding-a-black-device-with-keypad-5239877/",
+      "license": "pexels-license",
+      "attribution": "kaboompics via Pexels",
+      "kind": "decorative",
+      "role": "section-media",
+      "route": "/payment-fees/",
+      "sectionId": "how-it-computes",
+      "recordKey": null,
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null,
+      "treatment": "同族照片处理：12px 圆角、降饱和融入冷青纸地，配一行 13px 图注"
+    },
+    {
+      "path": "/images/entities/fee-base-stripe.svg",
+      "subject": "",
+      "purpose": "",
+      "alt": "entity icon",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "fee-base-stripe",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/fee-intl-card.svg",
+      "subject": "",
+      "purpose": "",
+      "alt": "entity icon",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "fee-intl-card",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/fee-fx.svg",
+      "subject": "",
+      "purpose": "",
+      "alt": "entity icon",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "fee-fx",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    },
+    {
+      "path": "/images/entities/fee-total-example.svg",
+      "subject": "",
+      "purpose": "",
+      "alt": "entity icon",
+      "source": "ai-generated-original",
+      "sourcePage": null,
+      "license": "ai-generated-original",
+      "attribution": "",
+      "kind": "decorative",
+      "role": "entity-icon",
+      "route": null,
+      "sectionId": null,
+      "recordKey": "fee-total-example",
+      "generatedSvg": null,
+      "generationPrompt": null,
+      "fallbackQuery": null
+    }
+  ],
   "recipeCss": ":root{--background:#F1F4F2;--surface:#FFFFFF;--surface-alt:#E5ECE8;--text:#17262C;--muted:#5B6B66;--accent:#0B5D4E;--accent-deep:#094C40;--accent-press:#08453A;--accent-ink:#F4FAF7;--secondary:#8A6A1E;--line:#C7D2CC;--edge:#5F7A6C;--edge-strong:#3C5548;--danger:#A33A2E;--radius:8px;--radius-card:14px;}html{background:var(--background);color:var(--text);font-family:\"Noto Sans SC\",\"PingFang SC\",\"Microsoft YaHei\",sans-serif;font-size:16px;line-height:1.75;}body{margin:0;overflow-wrap:break-word;}h1,h2,h3{font-family:\"ZCOOL XiaoWei\",\"Noto Serif SC\",\"Songti SC\",serif;font-weight:500;line-height:1.3;letter-spacing:0;margin:0;text-wrap:balance;}p{text-wrap:pretty;}.wrap{max-width:1160px;margin:0 auto;padding:0 24px;} .ss-header{background:var(--surface);}.ss-header-row{display:flex;align-items:center;gap:28px;height:64px;}.brand{display:flex;align-items:center;gap:10px;font-family:\"ZCOOL XiaoWei\",\"Noto Serif SC\",serif;font-size:19px;color:var(--text);text-decoration:none;}.brand svg{display:block;}.ss-nav{display:flex;gap:22px;margin-left:8px;}.ss-nav a{color:var(--text);text-decoration:none;font-size:16px;padding:8px 2px;border-bottom:2px solid transparent;}.ss-nav a:hover{border-bottom-color:var(--accent);background:#EDF4F0;}a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px;}.header-cta{margin-left:auto;} .ss-hero{padding:40px 0 8px;}.ss-hero-head h1{max-width:30em;font-size:clamp(28px,3.2vw,42px);}.ss-hero-tool{margin-top:22px;}.ss-tool{background:var(--surface);border-radius:var(--radius-card);padding:32px;}.ss-tool-body{display:grid;grid-template-columns:360px 1fr;gap:40px;}.ss-fields{display:grid;gap:16px;}.ss-field{display:grid;gap:6px;}.ss-field-label{font-size:16px;font-weight:500;} input[type=text],input[type=number],input[type=search],input[type=email],input[type=url],input[type=tel],.ss-select select{appearance:none;-webkit-appearance:none;width:100%;height:48px;border:1.5px solid var(--edge);border-radius:var(--radius);background:#fff;color:var(--text);font:inherit;font-size:16px;padding:0 14px;overflow-wrap:anywhere;transition:background-color 160ms ease,border-color 160ms ease;}input:hover,.ss-select select:hover{background:#EDF4F0;border-color:var(--edge-strong);}.ss-select{position:relative;display:block;}.ss-select::after{content:\"\";position:absolute;right:16px;top:50%;width:9px;height:9px;border-right:2px solid var(--text);border-bottom:2px solid var(--text);transform:translateY(-70%) rotate(45deg);pointer-events:none;}.ss-select select{padding-right:38px;}.ss-field.is-error input,.ss-field.is-error .ss-select select{border:2px solid var(--danger);background:#FBF1EF;} button.ss-primary,a.ss-primary{appearance:none;border:0;border-radius:var(--radius);background:var(--accent);color:var(--accent-ink);font:inherit;font-weight:500;font-size:16px;height:52px;padding:0 24px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;transition:background-color 160ms ease;}button.ss-primary:hover,a.ss-primary:hover{background:var(--accent-deep);}button.ss-primary:active,a.ss-primary:active{background:var(--accent-press);}button.ss-primary[aria-disabled=true],button.ss-primary:disabled,a.ss-primary[aria-disabled=true]{opacity:.55;cursor:not-allowed;background:var(--accent);}button.ss-secondary{background:transparent;border:1.5px solid var(--edge-strong);color:var(--text);border-radius:var(--radius);height:48px;padding:0 20px;font:inherit;font-size:16px;cursor:pointer;}button.ss-secondary:hover{background:#EDF4F0;border-color:var(--accent);} .ss-result{border-radius:var(--radius);background:#F7FAF8;padding:24px;min-height:320px;display:flex;flex-direction:column;gap:16px;}html[data-state=ready] .ss-result{background:transparent;border:2px dashed var(--line);justify-content:center;align-items:center;color:var(--muted);text-align:center;font-size:16px;}.ledger{display:grid;gap:6px;}.ledger-head{display:grid;grid-template-columns:1fr auto;align-items:baseline;}.ledger-total{font-family:\"ZCOOL XiaoWei\",\"Noto Serif SC\",serif;font-size:30px;}.ledger-rows{display:grid;gap:4px;font-size:14px;}.ledger-row{display:flex;justify-content:space-between;gap:12px;color:var(--text);}.ledger-row span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;}.src-stamp{color:var(--secondary);font-size:13px;text-align:right;overflow-wrap:anywhere;}.src-stamp a{color:var(--secondary);}.diffbar{height:10px;border-radius:5px;background:#DCE7E2;position:relative;overflow:hidden;}.diffbar i{position:absolute;inset:0;right:auto;width:0;background:var(--accent);transition:width 240ms ease-out;}html[data-state=result] .diffbar i{width:38%;}.workline{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:16px;}.progress{flex:1;height:8px;border-radius:4px;background:#DCE7E2;overflow:hidden;}.progress i{display:block;height:100%;width:60%;background:var(--accent);animation:fill 1.2s ease-out infinite alternate;}@keyframes fill{from{transform:translateX(-30%)}to{transform:translateX(30%)}}@media (prefers-reduced-motion:reduce){.progress i{animation:none;width:100%;}.diffbar i{transition:none;}} .ss-footer{background:var(--surface-alt);padding:48px 0 32px;}.foot-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;}.foot-cols h3{font-size:16px;font-family:inherit;font-weight:700;margin:0 0 12px;}.foot-cols ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;}.foot-cols a{color:var(--text);text-decoration:none;font-size:15px;}.foot-cols a:hover{text-decoration:underline;}.foot-note{color:var(--muted);font-size:13px;margin:32px 0 0;max-width:70ch;} @media (max-width:900px){.ss-tool-body{grid-template-columns:1fr;gap:24px;}.ss-tool{padding:20px;}.foot-cols{grid-template-columns:1fr 1fr;}.ledger-row span:last-child{white-space:normal;}}@media (max-width:600px){.foot-cols{grid-template-columns:1fr;}.ss-nav{gap:14px;}.ledger-total{font-size:26px;}}",
   "qualityContractVersion": "site-factory-v2.1@2.1.0",
   "runtimeCapabilityTruth": {
-  "executableCapabilityIds": [
-    "cost-calculator",
-    "proposal-builder",
-    "geo-audit"
+    "executableCapabilityIds": [
+      "cost-calculator",
+      "proposal-builder",
+      "geo-audit"
+    ],
+    "authE2E": false,
+    "billingE2E": false,
+    "backendMode": "WORKER_REQUIRED"
+  },
+  "fontLinks": [
+    "https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&display=swap",
+    "https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&display=swap"
   ],
-  "authE2E": false,
-  "billingE2E": false,
-  "backendMode": "WORKER_REQUIRED"
-},
-  "fontLinks": ["https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&display=swap","https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&display=swap"],
   "ogImage": "/images/hero-desk-quotes.png",
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [
-  {
-    "title": "工具",
-    "links": [
-      {
-        "label": "成本测算",
-        "href": "/"
-      },
-      {
-        "label": "卡费率计算",
-        "href": "/payment-fees/"
-      },
-      {
-        "label": "GEO Audit",
-        "href": "/geo-workbench/"
-      },
-      {
-        "label": "开始建站",
-        "href": "/builder/"
-      }
+    {
+      "title": "工具",
+      "links": [
+        {
+          "label": "成本测算",
+          "href": "/",
+          "labelEn": "Cost calculator"
+        },
+        {
+          "label": "卡费率计算",
+          "href": "/payment-fees/",
+          "labelEn": "Card fee calculator"
+        },
+        {
+          "label": "GEO Audit",
+          "href": "/geo-workbench/",
+          "labelEn": "GEO Audit"
+        },
+        {
+          "label": "开始建站",
+          "href": "/builder/",
+          "labelEn": "Start building"
+        }
+      ],
+      "titleEn": "Tools"
+    },
+    {
+      "title": "支持",
+      "links": [
+        {
+          "label": "价格",
+          "href": "/pricing/",
+          "labelEn": "Pricing"
+        },
+        {
+          "label": "联系",
+          "href": "/contact/",
+          "labelEn": "Contact"
+        }
+      ],
+      "titleEn": "Support"
+    },
+    {
+      "title": "规则",
+      "links": [
+        {
+          "label": "隐私",
+          "href": "/privacy/",
+          "labelEn": "Privacy"
+        },
+        {
+          "label": "条款",
+          "href": "/terms/",
+          "labelEn": "Terms"
+        },
+        {
+          "label": "退款",
+          "href": "/refund/",
+          "labelEn": "Refunds"
+        },
+        {
+          "label": "Cookie 说明",
+          "href": "/cookies/",
+          "labelEn": "Cookies"
+        }
+      ],
+      "titleEn": "Policies"
+    }
+  ],
+  "footerNote": "本站为独立运营的测算工具，与 Shopify、Shoplazza、SHOPLINE、WordPress 及任何建站服务商均无隶属或合作关系；测算结果是估算参考，不构成任何一家的正式报价。",
+  "freeFirstLaunch": {
+    "reason": "no_domain",
+    "deferred": [
+      "own_domain",
+      "google_sign_in"
     ]
   },
-  {
-    "title": "支持",
-    "links": [
-      {
-        "label": "价格",
-        "href": "/pricing/"
-      },
-      {
-        "label": "联系",
-        "href": "/contact/"
-      }
-    ]
+  "analyticsTags": {
+    "ga4": "G-N1ERGSEKG7"
   },
-  {
-    "title": "规则",
-    "links": [
-      {
-        "label": "隐私",
-        "href": "/privacy/"
-      },
-      {
-        "label": "条款",
-        "href": "/terms/"
-      },
-      {
-        "label": "退款",
-        "href": "/refund/"
-      },
-      {
-        "label": "Cookie 说明",
-        "href": "/cookies/"
-      }
-    ]
-  }
-],
-  "footerNote": "本站为独立运营的测算工具，与 Shopify、Shoplazza、SHOPLINE、WordPress 及任何建站服务商均无隶属或合作关系；测算结果是估算参考，不构成任何一家的正式报价。"
+  "brandNameEn": "Independent Site Web Development",
+  "footerNoteEn": "This site runs independent estimation tools only. It is not affiliated with or endorsed by Shopify, Shoplazza, SHOPLINE, WordPress or any site-building vendor; results are estimates, not quotes from any vendor."
 }

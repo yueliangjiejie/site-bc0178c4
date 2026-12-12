@@ -11,13 +11,25 @@ import "./site-chrome.css";
 // 本站上线期免费先行，页眉右侧没有账号区。
 const FALLBACK_NAME = "独立站网页开发";
 
-function BrandMark() {
-  return <span className="brand-mark" aria-hidden="true">账</span>;
+// Chrome 文案的英文开关：route.language === "en" 时（GEO 工作台页），
+// 导航、页脚、品牌名取 config 里的 *En 字段，品牌图形换成 "G"。
+function chromeName(config: SiteConfig): string {
+  if (config.language === "en") return config.brandNameEn ?? config.brandName ?? FALLBACK_NAME;
+  return config.brandName ?? FALLBACK_NAME;
+}
+function labelOf(l: { label?: string; labelEn?: string; title?: string; titleEn?: string }, en: boolean): string {
+  if (en) return l.labelEn ?? l.titleEn ?? l.label ?? l.title ?? "";
+  return l.label ?? l.title ?? "";
+}
+
+function BrandMark({ glyph }: { glyph: string }) {
+  return <span className="brand-mark" aria-hidden="true">{glyph}</span>;
 }
 
 export function SiteHeader({ config, currentPath }: { config: SiteConfig; currentPath?: string }) {
+  const en = config.language === "en";
   const pathname = usePathname() ?? currentPath;
-  const name = config.brandName ?? FALLBACK_NAME;
+  const name = chromeName(config);
   const links = config.nav ?? [];
   const groups = config.navGroups ?? [];
   const t = uiStringsFor(config.language);
@@ -31,23 +43,23 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
             // eslint-disable-next-line @next/next/no-img-element
             <img src={config.brandLogo} alt="" width={26} height={26} />
           ) : (
-            <BrandMark />
+            <BrandMark glyph={en ? "G" : "账"} />
           )}
           <span>{name}</span>
         </Link>
         <nav className="nav-links" aria-label={t.navAria}>
           {withContact.map((l) => (
             <Link key={l.href} href={l.href} aria-current={cur(l.href)}>
-              {l.label}
+              {labelOf(l, en)}
             </Link>
           ))}
           {groups.map((g) => (
             <details key={g.label} className="nav-group">
-              <summary>{g.label}</summary>
+              <summary>{labelOf(g, en)}</summary>
               <div className="menu-panel">
                 {g.items.map((l) => (
                   <Link key={l.href} href={l.href} aria-current={cur(l.href)}>
-                    {l.label}
+                    {labelOf(l, en)}
                   </Link>
                 ))}
               </div>
@@ -60,15 +72,15 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
           <div className="menu-panel">
             {withContact.map((l) => (
               <Link key={l.href} href={l.href} aria-current={cur(l.href)}>
-                {l.label}
+                {labelOf(l, en)}
               </Link>
             ))}
             {groups.map((g) => (
               <Fragment key={g.label}>
-                <span className="menu-group-label">{g.label}</span>
+                <span className="menu-group-label">{labelOf(g, en)}</span>
                 {g.items.map((l) => (
                   <Link key={l.href} href={l.href} aria-current={cur(l.href)}>
-                    {l.label}
+                    {labelOf(l, en)}
                   </Link>
                 ))}
               </Fragment>
@@ -82,7 +94,8 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
 }
 
 export function SiteFooter({ config }: { config: SiteConfig }) {
-  const name = config.brandName ?? FALLBACK_NAME;
+  const en = config.language === "en";
+  const name = chromeName(config);
   const groups = config.footerGroups ?? [];
   const t = uiStringsFor(config.language);
   return (
@@ -94,11 +107,11 @@ export function SiteFooter({ config }: { config: SiteConfig }) {
         </div>
         {groups.map((g) => (
           <div key={g.title}>
-            <h3>{g.title}</h3>
+            <h3>{labelOf(g, en)}</h3>
             <ul>
               {g.links.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href}>{l.label}</Link>
+                  <Link href={l.href}>{labelOf(l, en)}</Link>
                 </li>
               ))}
             </ul>
@@ -106,7 +119,7 @@ export function SiteFooter({ config }: { config: SiteConfig }) {
         ))}
       </div>
       <div className="container footer-note">
-        <p>{config.footerNote}</p>
+        <p>{en && config.footerNoteEn ? config.footerNoteEn : config.footerNote}</p>
       </div>
     </footer>
   );

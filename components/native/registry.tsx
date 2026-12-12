@@ -5,6 +5,7 @@ import type { Route, SiteConfig } from "../../lib/site-config";
 import type { PageContent } from "../../lib/content";
 
 import HomePage from "./HomePage";
+import ArticlePage from "./ArticlePage";
 import BuilderPage from "./BuilderPage";
 import ContactPage from "./ContactPage";
 import CookiesPage from "./CookiesPage";
@@ -31,8 +32,10 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/contact/": ContactPage,
   "/cookies/": CookiesPage,
   "/geo-workbench/": GeoWorkbenchPage,
+  "/methodology/": ArticlePage,
   "/payment-fees/": PaymentFeesPage,
   "/pricing/": PricingPage,
+  "/saas-vs-wordpress/": ArticlePage,
   "/privacy/": PrivacyPage,
   "/refund/": RefundPage,
   "/terms/": TermsPage,
