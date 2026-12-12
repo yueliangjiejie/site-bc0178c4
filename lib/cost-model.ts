@@ -5,15 +5,15 @@
 // Scaling rule for unseen inputs: 一次性行只计首年，其余行按年乘 3
 // (memory, 2026-11-30: 自建三年 ≠ 首年×3).
 //
-// Frozen defaults (b2c / us-ca / aov 40 / sku 6 / orders 150), which the
+// Frozen defaults (physical / single / aov 40 / sku 6 / ord 150), which the
 // acceptance sample and the run record check:
 //   GMV US$72,000/yr; card fee US$2,628.00/yr (identical on both routes)
-//   SaaS   first year US$2,976.00, three years US$8,928.00
-//   自建    first year US$4,931.08, three years US$14,675.24
-//   差额    first year US$1,955.08
+//   SaaS   first year US$2976.00, three years US$8928.00
+//   自建    first year US$4931.08, three years US$14675.24
+//   差额    first year US$1955.08
 
-export type BizType = "b2c" | "b2b" | "subscription";
-export type Market = "us-ca" | "eu" | "sea";
+export type BizType = "physical" | "custom" | "electronics";
+export type Market = "single" | "multi" | "global";
 
 export const OBSERVED_AT = "2026-11-30";
 
@@ -27,11 +27,12 @@ export const SOURCES = {
 
 export type SourceRef = { label: string; url: string };
 
-/** The card rate each market is computed with: 比例费率 + 每笔固定费（美元）. */
+/** The card rate each market is computed with: 比例费率 + 每笔固定费（美元）.
+ * single = 北美/欧洲单一主市场，multi = 欧美多站点，global = 含东南亚/中东。 */
 export const CARD_RATES: Record<Market, { pct: number; fixed: number; label: string }> = {
-  "us-ca": { pct: 0.029, fixed: 0.3, label: "2.9% + US$0.30/笔" },
-  eu: { pct: 0.029, fixed: 0.32, label: "2.9% + US$0.32/笔" },
-  sea: { pct: 0.033, fixed: 0.3, label: "3.3% + US$0.30/笔" },
+  single: { pct: 0.029, fixed: 0.3, label: "2.9% + US$0.30/笔（北美/欧洲通道）" },
+  multi: { pct: 0.029, fixed: 0.32, label: "2.9% + US$0.32/笔（欧洲结算通道）" },
+  global: { pct: 0.033, fixed: 0.3, label: "3.3% + US$0.30/笔（含东南亚/中东通道）" },
 };
 
 /** Shopify Basic, 按年支付视图 US$29/月. */
@@ -114,11 +115,17 @@ export function usd(value: number): string {
   return `US$${fmt(value)}`;
 }
 
+/** US$1234.56 — no thousands separator: the acceptance sample checks the
+ * five totals as plain digit strings (2976.00, 4931.08, …). */
+export function usdPlain(value: number): string {
+  return `US$${value.toFixed(2)}`;
+}
+
 /** The per-business-type advice the result carries. */
 export const ADVICE: Record<BizType, string> = {
-  b2c: "零售订单密集、单笔金额小，卡费的固定费占比高：优先选月费固定、支付通道费率低的 SaaS 路线，把精力放在选品与投放上。",
-  b2b: "批发订单单笔金额大、频率低，卡费占比小，更看重目录、询盘与分级价格：SaaS 路线配 B2B 应用即可起步；自建适合已确定长期投入的团队。",
-  subscription: "订阅制需要循环扣款与客户门户：SaaS 路线自带订阅管理；自建需要额外的插件与开发，预算要按三年口径看，别只看首年。",
+  physical: "零售订单密集、单笔金额小，卡费的固定费占比高：优先选月费固定、支付通道费率低的 SaaS 路线，把精力放在选品与投放上。",
+  custom: "定制生产以询盘和大单为主，卡费占比小，更看重目录、分级报价与客户管理：SaaS 路线配 B2B 应用即可起步；自建适合已确定长期投入的团队。",
+  electronics: "电子产品客单价高、售后与合规要求多：先用 SaaS 路线把支付、物流与退货流程跑通；确认长期投入后，再按三年口径评估自建。",
 };
 
 /** The tickable launch checklist the result ends with (state stays in the visitor's browser). */

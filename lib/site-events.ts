@@ -75,18 +75,22 @@ let jobActive = false;
 let jobNextReported = false;
 let jobMs = 0;
 
-export function trackTaskStart(retry = false, extra: EventProps = {}): void {
+// tool：这次任务的工具名（cost-compare / card-fee / requirement-doc），
+// 仪表盘按工具归组；其余 props 原样透传。
+export function trackTaskStart(tool = "", extra: EventProps = {}): void {
   jobActive = true;
   jobNextReported = false;
   const props: EventProps = { attempt_id: attempt(), ...extra };
-  if (retry) props.retry = true;
+  if (tool) props.tool = tool;
   track("task_start", props);
 }
 
-export function trackTaskComplete(extra: EventProps = {}): void {
+export function trackTaskComplete(tool = "", extra: EventProps = {}): void {
   jobActive = true;
   jobNextReported = false;
-  track("task_complete", { attempt_id: attempt(), ...extra });
+  const props: EventProps = { attempt_id: attempt(), ...extra };
+  if (tool) props.tool = tool;
+  track("task_complete", props);
 }
 
 export function trackTaskError(reason: string): void {

@@ -2,18 +2,23 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import "../native/site-extra.css";
 
-// 内联文案里的 [文字](链接) 渲染为站内链接；其余文字原样输出。
+// 本站唯一的内联文案渲染器（各页共用这一个助手）：[文字](链接) 渲染为链接
+// （站内走 Link，外链 nofollow 新开页），**加粗** 渲染为 <strong>；其余原样输出。
 export function Mdx({ text }: { text: string }): ReactNode {
-  const parts = text.split(/(\[[^\]]+\]\([^)]+\))/g);
+  const parts = text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/g);
   return (
     <>
       {parts.map((p, i) => {
-        const m = p.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
-        return m ? (
-          <Link key={i} href={m[2]} className="body-link">{m[1]}</Link>
-        ) : (
-          <span key={i}>{p}</span>
-        );
+        const bold = p.match(/^\*\*([^*]+)\*\*$/);
+        if (bold) return <strong key={i}>{bold[1]}</strong>;
+        const m = p.match(/^\[([^\]]+)\]\(([^)\s]+)\)$/);
+        if (!m) return <span key={i}>{p}</span>;
+        if (/^https?:\/\//.test(m[2])) {
+          return (
+            <a key={i} href={m[2]} className="body-link" target="_blank" rel="nofollow noopener">{m[1]}</a>
+          );
+        }
+        return <Link key={i} href={m[2]} className="body-link">{m[1]}</Link>;
       })}
     </>
   );

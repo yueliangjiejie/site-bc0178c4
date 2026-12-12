@@ -3,70 +3,71 @@
 import { useState } from "react";
 import type { NativeRouteProps } from "./registry";
 import { uiStringsFor } from "@/lib/ui-strings";
-import { computeCost, usd } from "@/lib/cost-model";
+import { usd, type CostInput, type CostResult } from "@/lib/cost-model";
 import BuildCostTool from "./BuildCostTool";
 import CloudProposal from "./CloudProposal";
-import { Mdx, Blocks, Faq, type SectionShape } from "@/components/site/prose";
+import ResultsProof from "./ResultsProof";
+import { Blocks, Faq, Mdx, type SectionShape } from "@/components/site/prose";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import "./site-extra.css";
 
-// 首页：对账单首屏 —— 左标题右工具；测算结果落到 #result，云端需求书接在其后。
+// 首页（approved comp, 2026-12）：h1 是工具卡上方唯一的一行文案，首屏就是
+// 测算器本体；heroText 是工具的引言，放在工具下面。测算结果落到工具卡里，
+// 需求书工具接在其后；页面结尾用测算自己的动词回到工具。
+
 export default function HomePage({ content, config }: NativeRouteProps) {
   const t = uiStringsFor(config.language);
   const [summary, setSummary] = useState<string | null>(null);
 
-  type ResultInput = { bizType: string; market: string; aov: string; sku: string; orders: string };
-  function handleResult(input: ResultInput) {
-    const aov = Number(input.aov) || 0;
-    const sku = Number(input.sku) || 0;
-    const orders = Number(input.orders) || 0;
-    const bizType = (["b2c", "b2b", "subscription"] as const).includes(input.bizType as "b2c")
-      ? (input.bizType as "b2c" | "b2b" | "subscription")
-      : "b2c";
-    const market = (["us-ca", "eu", "sea"] as const).includes(input.market as "us-ca")
-      ? (input.market as "us-ca" | "eu" | "sea")
-      : "us-ca";
-    const r = computeCost({ bizType, market, aov, sku, orders });
-    const biz: Record<string, string> = { b2c: t.optB2c, b2b: t.optB2b, subscription: t.optSubscription };
-    const mkt: Record<string, string> = { "us-ca": t.optUsCa, eu: t.optEu, sea: t.optSea };
+  // BuildCostTool 的 onResult 把这次真实输入与结果原样交回来；摘要行只用
+  // 这一份数据，不再自己算一遍（口径全站只有一处）。
+  function handleResult(input: CostInput, result: CostResult) {
+    const biz: Record<string, string> = {
+      physical: t.optPhysical,
+      custom: t.optCustom,
+      electronics: t.optElectronics,
+    };
+    const mkt: Record<string, string> = {
+      single: t.optSingle,
+      multi: t.optMulti,
+      global: t.optGlobal,
+    };
     const lines = [
       `站点范围：${biz[input.bizType] ?? input.bizType}，目标市场：${mkt[input.market] ?? input.market}`,
-      `客单价 US$${aov}；SKU 数量 ${sku}；预计月订单 ${orders}；年销售额约 ${usd(r.gmv)}`,
-      `SaaS 建站路线：首年 ${usd(r.saasFirst)}，三年 ${usd(r.saasThree)}`,
-      `自建路线：首年 ${usd(r.selfFirst)}，三年 ${usd(r.selfThree)}`,
+      `客单价 US$${input.aov}；SKU 数量 ${input.sku}；预计月订单 ${input.orders}；年销售额约 ${usd(result.gmv)}`,
+      `SaaS 建站路线：首年 ${usd(result.saasFirst)}，三年 ${usd(result.saasThree)}`,
+      `自建路线：首年 ${usd(result.selfFirst)}，三年 ${usd(result.selfThree)}`,
     ];
     setSummary(lines.join("\n"));
   }
 
   const sections = (content.sections ?? []) as unknown as SectionShape[];
+  // 页面节奏（design rhythm）：example 段落是全页唯一的异色带，其余段落同底色。
+  const altBands = new Set(["default-example"]);
   return (
     <>
-      <a className="skip-link" href="#main">跳到主内容</a>
+      <a className="skip-link" href="#main">{t.skipToMain}</a>
       <SiteHeader config={config} />
       <main id="main">
         <div className="container home-top">
-          <div className="home-hero">
-            <h1>{content.h1}</h1>
-            <p className="lede">{renderCopy(content.heroText)}</p>
-            <p className="home-meta">测算只在你自己的浏览器里算、不上传；只有点「生成需求书」时，这次测算摘要才会发到本站服务器。</p>
-            <div className="home-ctas">
-              {content.ctas?.map((c) =>
-                c.primary ? (
-                  <a key={c.href} className="btn btn-primary" href={c.href}>{c.label}</a>
-                ) : (
-                  <a key={c.href} className="quiet" href={c.href}>{c.label}</a>
-                )
-              )}
-            </div>
-          </div>
+          <h1 className="home-title">{content.h1}</h1>
           <div className="home-tool" id="tool">
             <BuildCostTool t={t} onResult={handleResult} />
             <CloudProposal strings={t} summary={summary} summaryReady={summary !== null} />
           </div>
+          <div className="home-under">
+            <p className="lede home-lede"><Mdx text={content.heroText ?? ""} /></p>
+            <p className="home-strip">免费测算，无需登录。</p>
+            <ResultsProof />
+          </div>
         </div>
         <div className="container sections">
           {sections.map((s) => (
-            <section key={s.id} id={s.id} className="page-section">
+            <section
+              key={s.id}
+              id={s.id}
+              className={altBands.has(s.id) ? "page-section page-section-alt" : "page-section"}
+            >
               <h2>{s.title}</h2>
               <Blocks section={s} />
             </section>
@@ -75,27 +76,16 @@ export default function HomePage({ content, config }: NativeRouteProps) {
             <h2>常见问题</h2>
             <Faq items={content.faq ?? []} />
           </section>
+          {content.ctas?.length ? (
+            <div className="home-ctas page-end">
+              {content.ctas.map((c) => (
+                <a key={c.href} className={c.primary ? "btn btn-primary" : "quiet"} href={c.href}>{c.label}</a>
+              ))}
+            </div>
+          ) : null}
         </div>
       </main>
       <SiteFooter config={config} />
     </>
   );
-}
-
-
-function renderCopy(value: string) {
-  const text = String(value ?? "");
-  const chunks = text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)\s]+\))/g);
-  return chunks.map((chunk, index) => {
-    const bold = /^\*\*([^*]+)\*\*$/.exec(chunk);
-    if (bold) return <strong key={index}>{bold[1]}</strong>;
-    const link = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(chunk);
-    if (!link) return chunk;
-    const label = link[1];
-    const href = link[2];
-    if (href.startsWith("https://")) {
-      return <a key={index} href={href} data-prose-link="" rel="nofollow noopener" target="_blank">{label}</a>;
-    }
-    return <a key={index} href={href} data-prose-link="">{label}</a>;
-  });
 }

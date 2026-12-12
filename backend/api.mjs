@@ -61,35 +61,68 @@ const PLANS = {
     name: "免费",
     price_usd: 0,
     billing_period: null,
-    limits: { cloud_proposals_per_month: 0, saved_plans: 0, card_fee_presets: 25 },
+    limits: { cloud_proposals_per_day_anonymous: 1, cloud_proposals_per_month: 30 },
   },
   pro: {
     id: "pro",
     name: "专业版（月付）",
-    price_usd: 19,
-    intro_price_usd: 9,
-    intro_periods: 1,
+    price_usd: 11.05,
     billing_period: "month",
-    limits: { cloud_proposals_per_month: 20, saved_plans: 100, card_fee_presets: null },
+    limits: { cloud_proposals_per_month: 100 },
   },
-  pro_yearly: {
-    id: "pro_yearly",
+  "pro-annual": {
+    id: "pro-annual",
     name: "专业版（年付）",
-    price_usd: 190,
+    price_usd: 110.5,
     billing_period: "year",
-    limits: { cloud_proposals_per_month: 20, saved_plans: 100, card_fee_presets: null },
+    limits: { cloud_proposals_per_month: 100 },
+  },
+  studio: {
+    id: "studio",
+    name: "工作室版（月付）",
+    price_usd: 30.6,
+    billing_period: "month",
+    limits: { cloud_proposals_per_month: 330 },
+  },
+  "studio-annual": {
+    id: "studio-annual",
+    name: "工作室版（年付）",
+    price_usd: 306,
+    billing_period: "year",
+    limits: { cloud_proposals_per_month: 330 },
+  },
+  "pack-10": {
+    id: "pack-10",
+    name: "需求书 50 份次卡",
+    price_usd: 25.06,
+    billing_period: null,
+    limits: { cloud_proposals_credits: 50 },
   },
 };
 
 // The pricing contract's own tier ids, so a checkout link written with either
-// spelling reaches the same tier.
-const PLAN_ALIASES = { pro: "pro", pro_monthly: "pro", pro_yearly: "pro_yearly", "pro-annual": "pro_yearly", pro_annual: "pro_yearly" };
+// spelling reaches the same tier. Entitlement rows carrying an old contract's
+// id (pro_yearly from the previous pricing) map onto the new ids.
+const PLAN_ALIASES = {
+  pro: "pro",
+  pro_monthly: "pro",
+  "pro-annual": "pro-annual",
+  pro_annual: "pro-annual",
+  pro_yearly: "pro-annual",
+  studio: "studio",
+  studio_monthly: "studio",
+  "studio-annual": "studio-annual",
+  studio_annual: "studio-annual",
+  studio_yearly: "studio-annual",
+  "pack-10": "pack-10",
+  pack10: "pack-10",
+};
 
 const OFFERS = {
   intro_first_period: {
     tier_ids: ["pro"],
-    price_usd: 9,
-    regular_price_usd: 19,
+    price_usd: 5.49,
+    regular_price_usd: 11.05,
     periods: 1,
     first_time_customers_only: true,
   },
@@ -174,18 +207,125 @@ async function usedThisMonth(env, session) {
   }
 }
 
+// ------------------------------------------------------- generation quota
+// The contract meters one thing: generated documents (云端需求书). Anonymous
+// callers get 1 a day (counted on a per-visitor key), signed-in free 30 a
+// month, pro 100, studio 330; pack-10 buyers hold 50 credits that never
+// expire, spent after the month's plan credits are gone. The site-wide free
+// pool has its own daily cap (paid tiers sit outside it).
+const SITE_DAILY_FREE_CAP = 60;
+
+function utcDay(at = new Date()) {
+  return at.toISOString().slice(0, 10);
+}
+function nextUtcMidnight(at = new Date()) {
+  return new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth(), at.getUTCDate() + 1)).toISOString();
+}
+function nextUtcMonth(at = new Date()) {
+  return new Date(Date.UTC(at.getUTCFullYear(), at.getUTCMonth() + 1, 1)).toISOString();
+}
+
+// The anonymous caller's daily key: the cp_guest cookie when it is present,
+// else the client IP the edge reports.
+function guestKey(request) {
+  const cookies = parseCookies(request);
+  const given = String(cookies.cp_guest ?? "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64);
+  if (given) return given;
+  return "ip_" + String(request.headers.get("cf-connecting-ip") ?? "unknown");
+}
+function guestCookie(key) {
+  return `cp_guest=${key}; Path=/; Secure; SameSite=Lax; Max-Age=31536000`;
+}
+
+async function usedTodayByKey(env, key) {
+  if (!hasDb(env)) return 0;
+  try {
+    const row = await env.DB.prepare("SELECT used FROM anon_usage WHERE client_key = ? AND day = ? LIMIT 1")
+      .bind(key, utcDay())
+      .first();
+    return Number(row?.used ?? 0);
+  } catch {
+    return 0;
+  }
+}
+async function usedTodayBySub(env, sub) {
+  if (!sub || !hasDb(env)) return 0;
+  try {
+    const row = await env.DB.prepare("SELECT COUNT(*) AS n FROM cloud_proposals WHERE user_sub = ? AND created_at >= ?")
+      .bind(sub, utcDay() + "T00:00:00.000Z")
+      .first();
+    return Number(row?.n ?? 0);
+  } catch {
+    return 0;
+  }
+}
+async function bumpAnonUsage(env, key) {
+  try {
+    await env.DB.prepare(
+      "INSERT INTO anon_usage (client_key, day, used) VALUES (?, ?, 1) ON CONFLICT(client_key, day) DO UPDATE SET used = used + 1",
+    )
+      .bind(key, utcDay())
+      .run();
+  } catch {
+    // Counting is best-effort; the document is already in hand.
+  }
+}
+async function siteFreeUsedToday(env) {
+  if (!hasDb(env)) return 0;
+  try {
+    const row = await env.DB.prepare("SELECT used FROM site_usage WHERE day = ? LIMIT 1").bind(utcDay()).first();
+    return Number(row?.used ?? 0);
+  } catch {
+    return 0;
+  }
+}
+async function bumpSiteFreeUsage(env) {
+  try {
+    await env.DB.prepare("INSERT INTO site_usage (day, used) VALUES (?, 1) ON CONFLICT(day) DO UPDATE SET used = used + 1")
+      .bind(utcDay())
+      .run();
+  } catch {
+    // best-effort; the pool re-reads tomorrow anyway
+  }
+}
+async function packBalance(env, sub) {
+  if (!sub || !hasDb(env)) return 0;
+  try {
+    const row = await env.DB.prepare("SELECT balance FROM pack_credits WHERE user_sub = ? LIMIT 1").bind(sub).first();
+    return Math.max(0, Number(row?.balance ?? 0));
+  } catch {
+    return 0;
+  }
+}
+async function spendPackCredit(env, sub) {
+  try {
+    await env.DB.prepare("UPDATE pack_credits SET balance = balance - 1, updated_at = ? WHERE user_sub = ? AND balance > 0")
+      .bind(new Date().toISOString(), sub)
+      .run();
+  } catch {
+    // best-effort
+  }
+}
+
 async function planPayload(request, env) {
   const session = await readSession(request, env);
   const entitlement = await entitlementFor(env, session);
   const planId = entitlement ? String(entitlement.plan) : "free";
   const tier = PLANS[PLAN_ALIASES[planId] ?? "free"] ?? PLANS.free;
+  const monthUse = await usedThisMonth(env, session);
+  const used = session
+    ? { ...monthUse, cloud_proposals_today: await usedTodayBySub(env, session.sub) }
+    : {
+        cloud_proposals_per_month: monthUse.cloud_proposals_per_month,
+        cloud_proposals_today: await usedTodayByKey(env, guestKey(request)),
+      };
   return {
     paid: Boolean(entitlement),
     plan: entitlement ? tier.id : null,
     signedIn: Boolean(session),
     user: session ? { sub: session.sub, email: session.email } : null,
     limits: tier.limits,
-    used: await usedThisMonth(env, session),
+    used,
     plans: PLANS,
     offers: OFFERS,
   };
@@ -590,12 +730,78 @@ async function proposal(request, env) {
   if (summary.length < 12) return json({ ok: false, error: "summary_too_short" }, 400);
   const key = String(env.LLM_API_KEY || "").trim();
   if (!key) return json({ ok: false, error: "api_key_missing" }, 503);
-  // 云端需求书是专业版权益（合同 mon-accept-2）：免费访客不生成，测算结果不受影响。
+  if (!hasDb(env)) return json({ ok: false, error: "quota_unavailable" }, 503);
+
+  // The allowance is checked before the model runs; a generation is counted
+  // only after the document is in hand, so a failed model call burns nothing.
   const session = await readSession(request, env);
   const entitlement = await entitlementFor(env, session);
-  if (!entitlement) return json({ ok: false, error: "plan_required" }, 402);
-  const usage = await usedThisMonth(env, session);
-  if ((usage.cloud_proposals_per_month ?? 0) >= 20) return json({ ok: false, error: "quota_exceeded" }, 429);
+  const tier = entitlement ? PLANS[PLAN_ALIASES[String(entitlement.plan)] ?? ""] ?? null : null;
+  const callerKey = session ? null : guestKey(request);
+  const now = new Date();
+  let allowance; // { plan, period, limit, used, remaining, resets_at }
+  let packLeft = 0;
+  if (session) {
+    const monthUse = (await usedThisMonth(env, session)).cloud_proposals_per_month ?? 0;
+    if (tier && tier.limits.cloud_proposals_credits != null) {
+      // A pack-only entitlement: the balance is the whole allowance.
+      packLeft = await packBalance(env, session.sub);
+      allowance = { plan: tier.id, period: "month", limit: packLeft, used: 0, remaining: packLeft, resets_at: nextUtcMonth(now) };
+    } else if (tier) {
+      const limit = tier.limits.cloud_proposals_per_month;
+      allowance = { plan: tier.id, period: "month", limit, used: monthUse, remaining: Math.max(0, limit - monthUse), resets_at: nextUtcMonth(now) };
+      if (allowance.remaining <= 0) packLeft = await packBalance(env, session.sub);
+    } else {
+      const limit = PLANS.free.limits.cloud_proposals_per_month;
+      allowance = { plan: "free", period: "month", limit, used: monthUse, remaining: Math.max(0, limit - monthUse), resets_at: nextUtcMonth(now) };
+      if (allowance.remaining <= 0) packLeft = await packBalance(env, session.sub);
+    }
+  } else {
+    const used = await usedTodayByKey(env, callerKey);
+    const limit = PLANS.free.limits.cloud_proposals_per_day_anonymous;
+    allowance = { plan: "anonymous", period: "day", limit, used, remaining: Math.max(0, limit - used), resets_at: nextUtcMidnight(now) };
+  }
+  // Pack credits are spent when the plan's own credits are gone, or by a
+  // pack-only holder; month credits go first otherwise.
+  const spendFromPack = Boolean(session) && packLeft > 0 && (allowance.remaining <= 0 || allowance.plan === "pack-10");
+  if (allowance.remaining <= 0 && !spendFromPack) {
+    if (!session) {
+      // 401: the anonymous day is used up. Signing in moves the caller onto
+      // the free plan's monthly allowance, so the sign-in offer is the free
+      // tier's numbers.
+      return json(
+        {
+          ok: false,
+          error: "login_required",
+          allowance: { ...allowance, used: allowance.limit, remaining: 0 },
+          sign_in: { tier: "free", limit: PLANS.free.limits.cloud_proposals_per_month, period: "month" },
+        },
+        401,
+      );
+    }
+    // 402: the caller's own allowance is gone. The upgrade names the next tier
+    // by contract price and limit; null when nothing higher exists.
+    const upgrade =
+      allowance.plan === "pro" || allowance.plan === "pro-annual"
+        ? { tier: "studio", name: PLANS.studio.name, price_usd: PLANS.studio.price_usd, limit: PLANS.studio.limits.cloud_proposals_per_month, period: "month" }
+        : { tier: "pro", name: PLANS.pro.name, price_usd: PLANS.pro.price_usd, limit: PLANS.pro.limits.cloud_proposals_per_month, period: "month" };
+    return json({ ok: false, error: "quota_exhausted", allowance: { ...allowance, remaining: 0 }, upgrade }, 402);
+  }
+  // The site-wide free pool (anonymous + signed-in free) has a daily cap.
+  if (!tier) {
+    const siteUsed = await siteFreeUsedToday(env);
+    if (siteUsed >= SITE_DAILY_FREE_CAP) {
+      return json(
+        {
+          ok: false,
+          error: "site_daily_cap",
+          resets_at: nextUtcMidnight(now),
+          upgrade: { tier: "pro", name: PLANS.pro.name, price_usd: PLANS.pro.price_usd, limit: PLANS.pro.limits.cloud_proposals_per_month, period: "month" },
+        },
+        429,
+      );
+    }
+  }
 
   const at = new Date().toISOString().slice(0, 10);
   // The owner's text model, on the plan's own provider (Gemini), through its
@@ -625,9 +831,17 @@ async function proposal(request, env) {
   const text = String((data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "").trim();
   const sections = splitBrief(text);
   if (!sections.length) return json({ ok: false, error: "empty_completion" }, 502);
+  const markdown = sections.map((s) => `## ${s.title}\n${s.body}`).join("\n\n");
   // The saved row is what the monthly quota counts, and what /api/.../proposals
   // lists for the buyer later.
-  if (hasDb(env)) {
+  const headers = new Headers({
+    "content-type": "application/json",
+    "cache-control": "no-store",
+    "X-Allowance-Plan": allowance.plan,
+    "X-Allowance-Period": allowance.period,
+    "X-Allowance-Limit": String(allowance.limit),
+  });
+  if (session) {
     try {
       await env.DB.prepare(
         "INSERT INTO cloud_proposals (id, user_sub, brief, answer, created_at) VALUES (?, ?, ?, ?, ?)",
@@ -643,8 +857,21 @@ async function proposal(request, env) {
     } catch {
       // Saving the copy is best-effort; the document is already in hand.
     }
+    if (spendFromPack) {
+      await spendPackCredit(env, session.sub);
+      packLeft = Math.max(0, packLeft - 1);
+      headers.set("X-Allowance-Remaining", String(packLeft));
+      headers.set("X-Allowance-Pack", String(packLeft));
+    } else {
+      headers.set("X-Allowance-Remaining", String(Math.max(0, allowance.remaining - 1)));
+    }
+  } else {
+    await bumpAnonUsage(env, callerKey);
+    headers.set("X-Allowance-Remaining", String(Math.max(0, allowance.remaining - 1)));
+    headers.append("Set-Cookie", guestCookie(callerKey));
   }
-  return json({ ok: true, engine: "model", model, at, sections });
+  if (!tier) await bumpSiteFreeUsage(env);
+  return new Response(JSON.stringify({ ok: true, engine: "model", model, at, sections, markdown }), { headers });
 }
 
 async function proposalsRoute(request, env, rest) {

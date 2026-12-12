@@ -1,202 +1,305 @@
 "use client";
 
-// 云端需求书（tool cloud-proposal）。免费档 0 份/月（合同 mon-accept-2）：点
-// 「生成需求书」停下 → 本站自制的限制卡写明免费 0 份、专业版 20 份/月、
-// 「专业版 US$19/月，新客户首月 US$9」，按钮链到价格页。本站上线期免费先行：
-// 页面上没有任何结账入口，付费说明只指向价格页，所以这里不用标准 Paywall 卡
-// （那些卡的按钮按契约必须直达 /api/pay/checkout 结账）。模型密钥未接通 →
-// 只显示「暂未接通」并给出重试/先导出测算两条路，绝不输出模板假文档。真正的
-// 需求书由运营者配置的文本模型按摘要生成，接口返回 {sections} 五节，可复制、
-// 可下载。
+// requirement-doc — turns the calculator's summary into a Chinese requirements
+// document a seller can hand to a vendor. Server-side (POST /api/proposal):
+// the pricing contract fixes what each caller may generate — anonymous one a
+// day (401 login_required), signed-in free thirty a month (402
+// quota_exhausted), Pro a hundred, Studio three-thirty, pack credits last.
+// Every state is named on the root (data-state / data-tool-blocker) and its
+// card is built from the response body's own numbers, never hard-coded; an
+// unconfigured model key shows 暂未接通 with a retry, never a template
+// document (memory, 2026-12-02).
 
-import { useRef, useState } from "react";
-import type { UiStrings } from "@/lib/ui-strings";
-import { trackTaskStart, trackTaskComplete, trackTaskError, trackExport } from "@/lib/site-events";
+import { useState } from "react";
 
-type Section = { title: string; body: string };
-type ProposalResponse = { ok?: boolean; sections?: Section[]; error?: string };
-
-type Phase = "idle" | "paywall" | "working" | "done" | "not-connected" | "quota" | "error";
+import { track, trackExport, trackTaskStart, trackTaskComplete } from "@/lib/site-events";
+import { type UiStrings } from "@/lib/ui-strings";
+import { Mdx } from "@/components/site/prose";
 
 export type CloudProposalProps = {
+  /** uiStringsFor(<language>) — passed by the page, never imported. */
   strings: UiStrings;
   /** 当前测算摘要（BuildCostTool 的 onResult 给出）；为空时按钮不可用。 */
   summary: string | null;
-  summaryReady: boolean;
+  summaryReady?: boolean;
 };
 
-export default function CloudProposal({ strings: t, summary, summaryReady }: CloudProposalProps) {
-  const [phase, setPhase] = useState<Phase>("idle");
+/* 销售暂停期间（site-config publicSalesAllowed=false）页面不出现结账控件：
+ * 各限制卡链到价格页；接入支付后换回 @/components/Paywall 的对应卡，
+ * offer.href 用 /api/pay/checkout?plan=pro。 */
+
+type Phase = "idle" | "working" | "done" | "limit" | "blocked" | "error";
+type LimitKind = "anon" | "quota" | "cap";
+type Allowance = { plan: string; period: string; limit: number; remaining: number; pack?: number };
+type LimitBody = {
+  allowance?: { limit?: number; used?: number; plan?: string };
+  sign_in?: { limit?: number };
+  upgrade?: { tier?: string; name?: string; price_usd?: number; limit?: number };
+  resets_at?: string;
+};
+
+/** {slot} 模板填充——文案在 ui-strings，数字来自响应体。 */
+function fill(tpl: string, vars: Record<string, string | number>): string {
+  return tpl.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? ""));
+}
+
+function readAllowance(headers: Headers): Allowance | null {
+  const remaining = headers.get("X-Allowance-Remaining");
+  const limit = headers.get("X-Allowance-Limit");
+  if (remaining === null || limit === null) return null;
+  const pack = headers.get("X-Allowance-Pack");
+  return {
+    plan: headers.get("X-Allowance-Plan") ?? "",
+    period: headers.get("X-Allowance-Period") ?? "month",
+    limit: Number(limit),
+    remaining: Number(remaining),
+    pack: pack === null ? undefined : Number(pack),
+  };
+}
+
+export default function CloudProposal({ strings: t, summary, summaryReady = false }: CloudProposalProps) {
   const [notes, setNotes] = useState("");
-  const [sections, setSections] = useState<Section[]>([]);
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [doc, setDoc] = useState<string | null>(null);
+  const [allowance, setAllowance] = useState<Allowance | null>(null);
+  const [limitKind, setLimitKind] = useState<LimitKind>("quota");
+  const [limitBody, setLimitBody] = useState<LimitBody>({});
+  const [quotaBroken, setQuotaBroken] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [notReady, setNotReady] = useState(false);
-  const resultRef = useRef<HTMLDivElement | null>(null);
 
-  const doc = sections.length ? sections.map((s) => `${s.title}\n${s.body}`).join("\n\n") : "";
+  const working = phase === "working";
 
-  async function generate() {
-    if (!summaryReady || !summary) {
-      setNotReady(true);
-      return;
-    }
+  async function run() {
+    if (!summary || working) return;
     setPhase("working");
-    setNotReady(false);
-    trackTaskStart(phase === "done");
+    trackTaskStart("requirement-doc");
     try {
       const res = await fetch("/api/proposal", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ summary, notes }),
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ summary, notes, source: "home" }),
       });
-      const data = (await res.json()) as ProposalResponse;
-      if (res.status === 402 && data.error === "plan_required") {
-        trackTaskError("plan_required");
-        setPhase("paywall");
-        return;
-      }
-      if (res.status === 503 && data.error === "api_key_missing") {
-        trackTaskError("llm_not_connected");
-        setPhase("not-connected");
-        return;
-      }
-      if (res.status === 429 && data.error === "quota_exceeded") {
-        trackTaskError("quota_exceeded");
-        setPhase("quota");
-        return;
-      }
-      if (data.ok && data.sections?.length) {
-        setSections(data.sections);
-        setPhase("done");
-        trackTaskComplete();
-        requestAnimationFrame(() => {
-          resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      if (res.ok) {
+        const data = (await res.json()) as { markdown?: string; sections?: { title: string; body: string }[] };
+        const md = data.markdown ?? (data.sections?.length ? data.sections.map((s) => `## ${s.title}\n${s.body}`).join("\n\n") : "");
+        if (md) {
+          setDoc(md);
+          setAllowance(readAllowance(res.headers));
+          setPhase("done");
+          trackTaskComplete("requirement-doc", {});
+          return;
+        }
+      } else if (res.status === 401 || res.status === 402 || res.status === 429) {
+        const body = (await res.json().catch(() => ({}))) as LimitBody & { error?: string };
+        const kind: LimitKind = res.status === 401 ? "anon" : res.status === 429 ? "cap" : "quota";
+        setLimitKind(kind);
+        setLimitBody(body);
+        setPhase("limit");
+        track("paywall_shown", {
+          moment: "limit",
+          offer: kind === "anon" ? "signin-free" : String(body.upgrade?.tier ?? "pro"),
         });
         return;
+      } else {
+        const data = (await res.json().catch(() => ({}))) as { error?: string };
+        if (res.status === 503 && data.error === "api_key_missing") {
+          setPhase("blocked");
+          return;
+        }
+        if (res.status === 503 && data.error === "quota_unavailable") {
+          setQuotaBroken(true);
+          setPhase("error");
+          return;
+        }
       }
-      trackTaskError("generate_failed");
+      setQuotaBroken(false);
       setPhase("error");
     } catch {
-      trackTaskError("network");
+      setQuotaBroken(false);
       setPhase("error");
     }
   }
 
-  function download() {
-    trackExport("txt");
-    const blob = new Blob([`${t.exportTitle}\n\n${doc}`], { type: "text/plain;charset=utf-8" });
+  async function copyDoc() {
+    if (!doc) return;
+    try {
+      await navigator.clipboard.writeText(doc);
+      setCopied(true);
+    } catch { /* clipboard unavailable — the download button still works */ }
+  }
+
+  function downloadDoc() {
+    if (!doc) return;
+    trackExport("proposal-txt");
+    const blob = new Blob([doc], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "需求书.txt";
+    a.download = "建站需求书.txt";
     a.click();
     URL.revokeObjectURL(url);
   }
 
-  const buttonLabel = phase === "working" ? t.proposalWorking : t.btnProposal;
+  async function copySummary() {
+    if (!summary) return;
+    try {
+      await navigator.clipboard.writeText(summary);
+      setCopied(true);
+    } catch { /* clipboard unavailable */ }
+  }
+
+  const stateAttr =
+    phase === "done" ? "result"
+    : phase === "working" ? "working"
+    : phase === "blocked" ? "blocked"
+    : phase === "limit" ? (limitKind === "anon" ? "error" : "limit")
+    : phase === "error" ? "error"
+    : "idle";
+  const blocker = phase === "blocked" ? "api_key_missing" : phase === "limit" ? limitKind : undefined;
+  const anonLimit = limitBody.allowance?.limit ?? 1;
+  const signinLimit = limitBody.sign_in?.limit ?? 30;
+  const upgrade = limitBody.upgrade;
 
   return (
-    <div className="proposal" data-tool-output={phase === "done" ? "proposal" : undefined}>
-      <p className="proposal-note">{t.proposalNote}</p>
-      {phase !== "paywall" && phase !== "quota" ? (
-        <>
-          <label htmlFor="proposal-notes">{t.fNotes}</label>
-          <input
-            id="proposal-notes"
-            className="field"
-            type="text"
-            value={notes}
-            placeholder={t.phNotes}
-            onChange={(e) => setNotes(e.target.value)}
-          />
-          <button
-            type="button"
-            className="btn btn-primary proposal-go"
-            onClick={generate}
-            aria-disabled={summaryReady && phase !== "working" ? undefined : "true"}
-            aria-busy={phase === "working" || undefined}
-          >
-            {summaryReady ? buttonLabel : t.btnNotReady}
-          </button>
-          {notReady ? (
-            <p className="field-hint" role="status">{t.btnNotReady}</p>
-          ) : null}
-        </>
-      ) : null}
+    <div
+      className="proposal"
+      data-tool="requirement-doc"
+      data-capability="requirement-doc"
+      data-operation="tool-spec"
+      data-state={stateAttr}
+      data-tool-blocker={blocker}
+    >
+      <div className="proposal-head">
+        <h3>{t.proposalTitle}</h3>
+        <p className="fnote">{t.proposalNote}</p>
+      </div>
 
-      {phase === "paywall" || phase === "quota" ? (
-        <aside
+      <label className="field">
+        <span>{t.fNotes}</span>
+        <textarea
+          data-tool-input="notes"
+          rows={3}
+          placeholder={t.phNotes}
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+        />
+      </label>
+
+      <div className="capability-actions">
+        <button
+          type="button"
+          className="btn btn-primary"
+          data-jtbd-action="generate-proposal"
+          aria-disabled={!summaryReady || working ? "true" : undefined}
+          aria-busy={working ? "true" : undefined}
+          onClick={run}
+        >
+          {working ? t.proposalWorking : t.btnProposal}
+        </button>
+        {working ? <p className="fnote" role="status">{t.proposalWorking}</p> : null}
+      </div>
+
+      {phase === "limit" && limitKind === "anon" ? (
+        <div
           className="paywall-card"
-          aria-label={phase === "quota" ? t.proposalQuotaOut : t.proposalPaywallTitle}
+          role="alert"
           data-shipsite-paywall=""
           data-shipsite-moment="limit"
-          data-shipsite-offer="intro_first_period"
+          data-shipsite-offer="signin-free"
         >
-          <h3 className="paywall-title">{phase === "quota" ? t.proposalQuotaOut : t.proposalPaywallTitle}</h3>
-          <dl className="paywall-compare">
-            <div className="paywall-row">
-              <dt>{t.limitFreeLabel}</dt>
-              <dd>{`0 ${t.unitProposals}`}</dd>
-            </div>
-            <div className="paywall-row">
-              <dt>{t.limitPaidLabel}</dt>
-              <dd>{`20 ${t.unitProposals}`}</dd>
-            </div>
-          </dl>
-          <p className="paywall-price">{t.proposalPaywallPrice}</p>
-          <a
-            href="/pricing/"
-            className="btn btn-secondary btn-block paywall-go"
-            data-shipsite-cta=""
-            data-shipsite-moment="limit"
-            data-shipsite-offer="intro_first_period"
+          <p className="paywall-title">{t.anonLimitTitle}</p>
+          <p className="paywall-price">{fill(t.anonLimitBody, { limit: anonLimit, signinLimit })}</p>
+          <button
+            type="button"
+            className="btn btn-primary paywall-btn"
+            data-jtbd-action="sign-in"
+            onClick={() => { window.location.assign("/api/auth/google/start?next=%2F"); }}
           >
-            {t.offerButton}
-          </a>
-          <p className="fnote">{t.offerTerms}</p>
-          <p className="fnote">{t.proposalWorkaround}</p>
-        </aside>
-      ) : null}
-
-      {phase === "not-connected" ? (
-        <div className="not-connected" role="status">
-          <p><strong>{t.proposalNotConnected}</strong> {t.proposalNotConnectedBody}</p>
-          <div className="proposal-actions">
-            <button type="button" className="btn btn-secondary" onClick={generate}>{t.btnRetry}</button>
-            <a href="#result" className="proposal-quiet-link">{t.proposalExport}</a>
-          </div>
+            {fill(t.anonLimitAction, { signinLimit })}
+          </button>
+          <p className="fnote paywall-workaround">
+            {t.limitWorkaround}
+            {" "}
+            <a className="body-link" href="/pricing/">{t.viewPricing}</a>
+          </p>
         </div>
       ) : null}
 
-      {phase === "working" ? (
-        <p className="working-line" role="status" aria-live="polite">{t.proposalWorking}</p>
+      {phase === "limit" && limitKind === "quota" ? (
+        <div
+          className="paywall-card"
+          role="alert"
+          data-shipsite-paywall=""
+          data-shipsite-moment="limit"
+          data-shipsite-offer={upgrade?.tier ?? "pro"}
+        >
+          <p className="paywall-title">{t.quotaTitle}</p>
+          <p className="paywall-price">{fill(t.quotaBody, { used: limitBody.allowance?.used ?? 30, limit: limitBody.allowance?.limit ?? 30 })}</p>
+          {upgrade ? <p className="paywall-upgrade">{fill(t.upgradeLine, { name: upgrade.name ?? "专业版", price: `US$${upgrade.price_usd ?? 11.05}`, limit: upgrade.limit ?? 100 })}</p> : null}
+          {upgrade?.tier === "pro" ? <p className="fnote">{t.offerTerms}</p> : null}
+          <a className="btn btn-primary paywall-btn" href="/pricing/">{t.viewPricing}</a>
+          <p className="fnote paywall-workaround">{t.quotaWorkaround}</p>
+        </div>
+      ) : null}
+
+      {phase === "limit" && limitKind === "cap" ? (
+        <div
+          className="paywall-card"
+          role="alert"
+          data-shipsite-paywall=""
+          data-shipsite-moment="limit"
+          data-shipsite-offer={upgrade?.tier ?? "pro"}
+        >
+          <p className="paywall-title">{t.capTitle}</p>
+          <p className="paywall-price">{t.capBody}</p>
+          {upgrade ? <p className="paywall-upgrade">{fill(t.upgradeLine, { name: upgrade.name ?? "专业版", price: `US$${upgrade.price_usd ?? 11.05}`, limit: upgrade.limit ?? 100 })}</p> : null}
+          <a className="btn btn-primary paywall-btn" href="/pricing/">{t.viewPricing}</a>
+          <p className="fnote paywall-workaround">{t.quotaWorkaround}</p>
+        </div>
+      ) : null}
+
+      {phase === "blocked" ? (
+        <div className="proposal-blocked" role="status">
+          <p><strong>{t.proposalNotConnected}</strong> — {t.proposalNotConnectedBody}</p>
+          <div className="check-actions">
+            <button type="button" className="btn btn-primary" onClick={run}>{t.btnRetry}</button>
+            <button type="button" className="btn btn-secondary" onClick={copySummary}>{copied ? t.copied : t.docBlockedSecond}</button>
+          </div>
+        </div>
       ) : null}
 
       {phase === "error" ? (
-        <p className="field-error" role="alert">{t.proposalFail}</p>
+        <p className="field-error" role="alert">
+          {quotaBroken ? t.quotaUnavailable : t.proposalFail}
+          <button type="button" className="btn btn-secondary btn-inline" onClick={run}>{t.btnRetry}</button>
+        </p>
       ) : null}
 
-      {phase === "done" ? (
-        <div className="proposal-result" ref={resultRef}>
-          <h3>{t.proposalDone}</h3>
-          <pre className="proposal-doc">{doc}</pre>
-          <div className="proposal-actions">
-            <button type="button" className="btn btn-secondary" onClick={download}>{t.proposalExport}</button>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => {
-                navigator.clipboard
-                  .writeText(`${t.exportTitle}\n\n${doc}`)
-                  .then(() => setCopied(true))
-                  .catch(() => setCopied(false));
-              }}
-            >
-              {copied ? t.proposalCopied : t.proposalCopy}
-            </button>
+      {phase === "done" && doc ? (
+        <div className="doc" data-tool-output="doc" data-state="answered" aria-live="polite">
+          <p className="proposal-done" role="status">{t.proposalDone}</p>
+          {doc.split("\n").map((line, i) => {
+            const l = line.trim();
+            if (!l) return null;
+            if (l.startsWith("## ")) return <h3 key={i} className="doc-h"><Mdx text={l.slice(3)} /></h3>;
+            if (l.startsWith("### ")) return <h4 key={i} className="doc-sub"><Mdx text={l.slice(4)} /></h4>;
+            return <p key={i}><Mdx text={l} /></p>;
+          })}
+          {allowance ? (
+            <p className="fnote allowance-line" data-tool-quota={allowance.remaining}>
+              {fill(allowance.period === "day" ? t.allowanceToday : t.allowanceMonth, allowance)}
+              {allowance.pack ? fill(t.allowancePack, { pack: allowance.pack }) : ""}
+              {allowance.plan === "anonymous" ? ` ${t.allowanceAnonHint}` : ""}
+            </p>
+          ) : null}
+          <div className="check-actions">
+            <button type="button" className="btn btn-secondary" onClick={copyDoc}>{copied ? t.proposalCopied : t.proposalCopy}</button>
+            <button type="button" className="btn btn-secondary" onClick={downloadDoc}>{t.proposalExport}</button>
           </div>
         </div>
       ) : null}
+
+      <p className="fnote proposal-foot">{t.quotaFoot} {t.privacyDoc}</p>
     </div>
   );
 }
