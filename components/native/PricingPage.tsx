@@ -17,7 +17,7 @@ import "./site-extra.css";
 // 写小字。价格句原样排版，只调字号与划线，不改字。
 // 上线初期未接支付（site-config publicSalesAllowed=false，销售暂停）：
 // 页面上不放任何结账控件，各付费档标「即将推出」；接入支付后在这里恢复
-// 成 data-shipsite-checkout 直达各档结账。
+// 成直达各档结账的控件（购买按钮），恢复前各档只标「即将推出」。
 
 type PlanItem = { title: string; body: string };
 
