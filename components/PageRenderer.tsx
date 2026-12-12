@@ -250,8 +250,8 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
   // hreflang cluster for this page: empty on single-language sites and on
   // pages no locale translated, so those emit no alternate markup at all.
   const alternates = hreflangAlternates(route.path);
-  const pageLanguage = locale?.code ?? (config.language || "en");
-  const ogLocale = locale ? ogLocaleFor(locale.code, locale.ogLocale) : ogLocaleFor(config.language || "en");
+  const pageLanguage = locale?.code ?? route.language ?? (config.language || "en");
+  const ogLocale = locale ? ogLocaleFor(locale.code, locale.ogLocale) : ogLocaleFor(pageLanguage);
   const ogLocaleAlternates = [...new Set(alternates
     .filter((alt) => alt.hrefLang !== "x-default")
     .map((alt) => {
@@ -259,9 +259,15 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
       return entry ? ogLocaleFor(entry.code, entry.ogLocale) : ogLocaleFor(alt.hrefLang);
     })
     .filter((value) => value !== ogLocale))];
-  // Locale pages get the primary nav projected into their language; nothing
-  // else about the composition contract changes per locale.
-  const renderConfig = locale ? { ...config, nav: localeNav(locale), navGroups: localeNavGroups(locale), navMore: localeNavMore(locale) } : config;
+  // Locale pages get the primary nav projected into their language; a route
+  // carrying its own `language` (the English GEO workbench on this Chinese
+  // site) gets the site chrome strings of that language; nothing else about
+  // the composition contract changes.
+  const renderConfig = locale
+    ? { ...config, nav: localeNav(locale), navGroups: localeNavGroups(locale), navMore: localeNavMore(locale) }
+    : route.language
+      ? { ...config, language: route.language }
+      : config;
   const preview = isPreviewDeployment();
   const deployedVersionId = process.env.NEXT_PUBLIC_SHIPSITE_VERSION_ID ?? "unversioned";
   // No analytics, ads, sign-in or checkout script, preview notice or skip

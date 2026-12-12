@@ -76,6 +76,11 @@
 .step-list li::marker { color: var(--accent2); font-weight: 600; }
 .point-title { font-size: 16px; margin: 0 0 4px; font-weight: 600; }
 .point-list p, .step-list p { margin: 0; line-height: 1.75; color: var(--ink2); }
+/* 宽屏上把「标题+长句」的点列表排成两栏：标签在左、说明在右，每项可扫读。 */
+@media (min-width: 720px) {
+  .point-list li { display: grid; grid-template-columns: minmax(10rem, 15rem) 1fr; column-gap: 16px; align-items: start; }
+  .point-list li .point-title { margin: 0; }
+}
 .body-link { color: var(--blue2); text-decoration: underline; }
 .body-link:hover { color: var(--accent2); }
 .table-wrap { margin: 16px 0 8px; overflow-x: auto; }

@@ -1,16 +1,21 @@
 {
-  "title": "GEO Workbench: Free AI Search Visibility Audit — 独立站网页开发",
-  "description": "GEO Audit 工作台：输入网址或粘贴 HTML，逐项检查 AI 搜索可见度，评分并给出修改建议。",
-  "h1": "GEO Audit 工作台：检测 AI 搜索可见度",
-  "heroText": "GEO Audit：输入网址或粘贴页面 HTML，逐项检查 AI 搜索能否读到你的站点。四类检查逐项评分，每项给出具体修改建议。",
+  "title": "GEO Workbench: Free AI Search Visibility Audit",
+  "description": "Free GEO audit workbench: enter a URL or paste HTML to check how well AI search engines can read your site — a score per category with a concrete fix for every failed check.",
+  "h1": "GEO Workbench: Audit Your AI Search Visibility",
+  "heroText": "GEO Audit: enter a URL or paste a page's HTML to check, item by item, whether AI search engines can read your site. Four categories are scored independently, each failed check comes with one concrete fix.",
   "ctas": [
     {
-      "label": "开始检测",
+      "label": "Run the audit",
       "href": "/geo-workbench/",
       "primary": true
     },
     {
-      "label": "先测算建站成本",
+      "label": "Request a GEO consultation",
+      "href": "/contact/",
+      "primary": false
+    },
+    {
+      "label": "Estimate your site costs first",
       "href": "/",
       "primary": false
     }
@@ -18,64 +23,64 @@
   "sections": [
     {
       "id": "what-it-checks",
-      "title": "检查什么",
-      "body": "诊断围绕 AI 引擎抓取和引用页面的四个环节，每项独立打分。",
+      "title": "What it checks",
+      "body": "The audit follows the four steps an AI engine takes when it crawls, reads and quotes a page — each is scored independently.",
       "items": [
         {
-          "title": "爬虫访问",
-          "body": "AI 引擎的抓取程序能否读到页面。robots 与访问限制挡住它们，内容再好也不会被引用。"
+          "title": "Crawler access",
+          "body": "Can the AI engines' crawlers read the page? If robots rules or access limits keep them out, even great content never gets quoted. See [robotstxt.org](https://www.robotstxt.org) for how robots.txt works and [llmstxt.org](https://llmstxt.org) for the llms.txt convention."
         },
         {
-          "title": "结构化数据",
-          "body": "页面是否用 Schema.org 标注主体信息。机器需要标注才能确认你是谁、卖什么。"
+          "title": "Structured data",
+          "body": "Does the page mark up its entity with Schema.org? Machines need that markup to confirm who you are and what you sell; [Google's structured-data documentation](https://developers.google.com/search/docs/appearance/structured-data) explains the vocabulary."
         },
         {
-          "title": "标题与层级",
-          "body": "title 与各级标题是否一句话讲清页面主题，AI 引擎据此判断页面回答什么问题。"
+          "title": "Title & headings",
+          "body": "Do the title and the heading outline state the page's topic in one sentence? AI engines use them to decide which question a page answers."
         },
         {
-          "title": "可引用内容",
-          "body": "是否有直接可摘录的问答式段落。AI 引擎倾向引用完整、自成一体的答案。"
+          "title": "Quotable content",
+          "body": "Are there complete, self-contained question-and-answer passages? AI engines prefer to quote answers that stand on their own."
         }
       ]
     },
     {
       "id": "how-to-use",
-      "title": "怎么用",
-      "body": "三步得到诊断报告。",
+      "title": "How to use it",
+      "body": "Three steps to a diagnosis report.",
       "steps": [
         {
-          "title": "输入网址或粘贴 HTML",
-          "body": "填要检查的页面地址，或直接把页面源码粘贴进来。"
+          "title": "Enter a URL or paste HTML",
+          "body": "Type the address of the page you want audited, or paste its source directly."
         },
         {
-          "title": "逐项评分",
-          "body": "四类检查各得一个分数，未通过的项排在前面。"
+          "title": "Item-by-item scoring",
+          "body": "Each of the four categories gets a score, with failed checks listed first."
         },
         {
-          "title": "按建议修改",
-          "body": "每项附一条具体修改建议，改完可重新检测对比。"
+          "title": "Apply the fixes",
+          "body": "Every failed check comes with one concrete fix — change it and re-audit to compare."
         }
       ]
     },
     {
       "id": "after-audit",
-      "title": "检测之后",
-      "body": "诊断给出的是改进方向，落地建站可回到本站工具链。筑页工作台一句话生成可编辑、可导出的独立站；首页成本测算器逐项算清 SaaS 与自建两条路线的首年与三年成本。更多用量与专业版见 [价格页](/pricing/)，方法说明见 [方法论（公开仓库 MoonAI）](https://github.com/yueliangjiejie/ai-geo-marketing-service)。"
+      "title": "After the audit",
+      "body": "The report tells you what to improve; acting on it can go back through this site's toolchain. The builder turns a one-line brand and requirement description into an editable, exportable site, and the homepage cost calculator works out first-year and three-year costs for the SaaS and self-hosted routes line by line. Usage and paid tiers are on the [pricing page](/pricing/) (in Chinese); the scoring method is documented in the public [MoonAI repository](https://github.com/yueliangjiejie/ai-geo-marketing-service). For GEO work done for your site by our team, [request a GEO consultation](/contact/)."
     }
   ],
   "faq": [
     {
-      "question": "GEO 和 SEO 有什么区别？",
-      "answer": "SEO 面向搜索引擎的排名列表，GEO 面向 AI 搜索与回答引擎的引用。两者共享抓取与结构化数据基础，但 GEO 更强调内容能否被机器直接摘录成答案。"
+      "question": "How is GEO different from SEO?",
+      "answer": "SEO targets the ranked lists of search engines; GEO targets being quoted by AI search and answer engines. Both rest on crawling and structured data, but GEO puts more weight on whether content can be lifted verbatim into an answer."
     },
     {
-      "question": "检测覆盖哪些引擎？",
-      "answer": "面向会抓取网页的 AI 搜索与回答引擎。它们能否读到你的页面，取决于爬虫访问、结构化数据、标题层级与内容形态。"
+      "question": "Which engines does the audit cover?",
+      "answer": "The AI search and answer engines that crawl the web. Whether they can read your page depends on crawler access, structured data, heading structure and the shape of your content."
     },
     {
-      "question": "结果可靠吗？",
-      "answer": "评分基于页面的客观信号逐项计算，每项附具体修改建议。它衡量的是可见度基础，不预测任何引擎的引用结果。"
+      "question": "Can I trust the score?",
+      "answer": "Every score is computed from objective signals on the page, and every failed check comes with a concrete fix. It measures the foundations of visibility — it does not predict how any engine will quote you. Checks that cannot be measured (for example live files in paste mode) are marked \u201cNot measured\u201d and do not count toward the score."
     }
   ],
   "schema": {
@@ -91,7 +96,7 @@
     },
     "publisher": {
       "@type": "Organization",
-      "name": "独立站网页开发"
+      "name": "GEO Workbench"
     }
   }
 }

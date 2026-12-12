@@ -1,0 +1,53 @@
+{
+  "title": "测算口径与方法",
+  "description": "独立站网页开发测算器的取数口径：每个价格常量的公开来源网址与取数日期，首年与三年总额的计算规则，以及报价变动时如何自行核对。",
+  "h1": "测算口径与方法",
+  "heroText": "首页[成本测算器](/)的每个价格常量都来自服务商的公开报价页，附来源网址与取数日期。本页集中说明三件事：数字从哪来、三年总额怎么算、报价变了怎么核对。",
+  "sections": [
+    {
+      "id": "constants",
+      "title": "每个价格常量的来源",
+      "body": "下表是测算器逐项明细里用到的全部固定价格，取数日期 2026-11-30。来源一列直达公开报价页，报价变动时以来源页当期价格为准。",
+      "table": {
+        "caption": "测算器价格常量与公开来源",
+        "columns": ["项目", "金额", "计入方式", "来源"],
+        "lastCheckedAt": "2026-11-30",
+        "rows": [
+          { "cells": ["平台订阅（SaaS 路线，Shopify Basic）", "US$348/年（US$29/月按年付）", "按年项，乘 3 计三年", "shopify.com/zh/pricing"], "sourceUrl": "https://www.shopify.com/zh/pricing", "observedAt": "2026-11-30" },
+          { "cells": ["域名（自建路线）", "US$16.98/年", "按年项，乘 3", "namecheap.com/domains"], "sourceUrl": "https://www.namecheap.com/domains/", "observedAt": "2026-11-30" },
+          { "cells": ["主机（自建路线）", "US$180/年（US$15/月）", "按年项，乘 3", "hostinger.com（Premium 托管）"], "sourceUrl": "https://www.hostinger.com/", "observedAt": "2026-11-30" },
+          { "cells": ["主题（自建路线，Flatsome）", "US$59 一次性", "一次性项，只计首年", "themeforest.net"], "sourceUrl": "https://themeforest.net/item/flatsome-multipurpose-responsive-woocommerce-theme", "observedAt": "2026-11-30" },
+          { "cells": ["技术维护基础（自建路线）", "US$1,447.10/年", "按年项，乘 3", "szlogic.net（WordPress 技术维护）"], "sourceUrl": "https://szlogic.net/", "observedAt": "2026-11-30" },
+          { "cells": ["技术维护每 SKU（自建路线）", "+US$100/SKU/年", "按 SKU 数叠加后乘 3", "szlogic.net（WordPress 技术维护）"], "sourceUrl": "https://szlogic.net/", "observedAt": "2026-11-30" },
+          { "cells": ["支付通道卡费率（美国/加拿大）", "2.9% + US$0.30/笔", "按销售额逐年计", "shopify.com/zh/pricing"], "sourceUrl": "https://www.shopify.com/zh/pricing", "observedAt": "2026-11-30" },
+          { "cells": ["支付通道卡费率（欧洲）", "2.9% + US$0.32/笔", "按销售额逐年计", "shopify.com/zh/pricing"], "sourceUrl": "https://www.shopify.com/zh/pricing", "observedAt": "2026-11-30" },
+          { "cells": ["支付通道卡费率（东南亚）", "3.3% + US$0.30/笔", "按销售额逐年计", "shopify.com/zh/pricing"], "sourceUrl": "https://www.shopify.com/zh/pricing", "observedAt": "2026-11-30" }
+        ]
+      }
+    },
+    {
+      "id": "three-year",
+      "title": "首年与三年总额怎么算",
+      "body": "一次性项只计首年：自建路线的主题（US$59）。按年项乘 3：平台订阅、域名、主机、技术维护。按销售额计的项（支付通道费）按年销售额逐年计算，所以随客单价与月订单数变化。测算器里两条路线用同一组经营数字，差别只剩成本结构。",
+      "items": [
+        { "title": "首年总额", "body": "按年项计一年 + 一次性项 + 第一年支付通道费。" },
+        { "title": "三年总额", "body": "按年项乘 3 + 一次性项（仍只计一次）+ 三年支付通道费。" }
+      ]
+    },
+    {
+      "id": "updates",
+      "title": "报价变了怎么办",
+      "body": "来源页的价格以你访问当期为准；如果来源价与本页取数不一致，请以来源页为准，本页会在下次取数时更新。档位与订阅价格见[价格页](/pricing/)；想直接对照两条路线，去[成本测算器](/)按自己的数字算。"
+    }
+  ],
+  "faq": [
+    {
+      "question": "为什么同一项在两条路线里金额不同？",
+      "answer": "SaaS 路线付平台订阅，自建路线付主机、域名、主题与维护，支付通道费两边同口径。输入不变时，差别只来自成本结构，这正是测算器要对照的。"
+    },
+    {
+      "question": "数字过时了还能信吗？",
+      "answer": "每条明细都附来源网址与取数日期，点开来源页就能核对当期报价；来源与本页取数不一致时，以来源页为准。"
+    }
+  ]
+}
