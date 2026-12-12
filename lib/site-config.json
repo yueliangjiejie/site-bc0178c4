@@ -45,6 +45,43 @@
       "lastModified": "2026-12-10"
     },
     {
+      "path": "/builder/",
+      "contentKey": "builder",
+      "title": "筑页建站工作台：一句话生成可编辑、可导出的独立站 — 独立站网页开发",
+      "description": "无需登录：一句话描述品牌与需求或选行业示例，筑页当场生成真实响应式的独立站草稿；左侧编辑品牌、服务、配色与主图，右侧沙箱实时预览桌面与手机效果，可保存多份本机草稿，也能下载可独立运行的 index.html。",
+      "index": true,
+      "canonical": "/builder/",
+      "navLabel": "开始建站",
+      "role": "tool",
+      "routeArchetype": "article_guide",
+      "indexPolicy": "index",
+      "routeCompositionRequired": true,
+      "compositionIdOrTemplateFamily": "route:/builder/",
+      "coverageMode": "direct_screen",
+      "representativeScreenId": null,
+      "designIrHash": "9f8078d80d2ad0edd2842c540f0495220501b5b21c8df8bd197e40b3f64c4b71",
+      "requiredStates": [
+        "empty",
+        "editing",
+        "preview_desktop",
+        "preview_mobile",
+        "saved_draft",
+        "export_success"
+      ],
+      "requiredActions": [
+        "input_sentence_or_preset",
+        "edit_fields",
+        "preview_result",
+        "toggle_device",
+        "save_draft",
+        "download"
+      ],
+      "copyContractRef": "copy:9f8078d80d2ad0edd2842c540f0495220501b5b21c8df8bd197e40b3f64c4b71",
+      "verdict": "not_applicable",
+      "publicExposure": true,
+      "lastModified": "2026-12-12"
+    },
+    {
       "path": "/pricing/",
       "contentKey": "pricing",
       "title": "独立站网页开发价格：建站成本估算工具免费版与专业版",
@@ -246,6 +283,10 @@
     {
       "label": "首页",
       "href": "/"
+    },
+    {
+      "label": "开始建站",
+      "href": "/builder/"
     },
     {
       "label": "价格",

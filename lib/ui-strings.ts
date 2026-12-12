@@ -68,12 +68,12 @@ const primary = {
   exportTitle: "独立站建站成本测算与上线清单",
   exportTotals: "成本合计",
   exportSource: "来源",
-  proposalButton: "生成需求书（专业版）",
+  proposalButton: "生成需求书 — 专业版首月 US$9，之后 US$19/月",
   proposalNote: "把当前测算结果扩写成能直接发出去的中文需求书，专业版每月含 20 份。",
   errorInvalid: "请填写大于 0 的数字。",
 
   // 专业版入门口径（合同 offer intro_first_period）与限制卡的措辞
-  offerButton: "查看专业版方案",
+  offerButton: "专业版 — 首月 US$9，之后 US$19/月",
   proposalCopied: "已复制",
   offerTerms: "新客户首月 US$9，之后 US$19/月",
   unitProposals: "份需求书/月",

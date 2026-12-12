@@ -5,7 +5,7 @@
   "heroText": "独立站网页开发是一个独立的成本测算工具站，由站长个人运行，与 Shopify、WordPress、Ueeshop 或任何建站平台及服务商均无隶属、合作或授权关系。使用本站的工具即表示接受本页条款。",
   "ctas": [
     {
-      "label": "查看价格与套餐",
+      "label": "专业版 — 首月 US$9，之后 US$19/月",
       "href": "/pricing/",
       "primary": false
     }

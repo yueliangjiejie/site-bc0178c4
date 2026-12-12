@@ -10,8 +10,13 @@
       "primary": true
     },
     {
-      "label": "看价格与套餐",
+      "label": "专业版 — 首月 US$9，之后 US$19/月",
       "href": "/pricing/",
+      "primary": false
+    },
+    {
+      "label": "开始建站",
+      "href": "/builder/",
       "primary": false
     }
   ],
