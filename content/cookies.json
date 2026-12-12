@@ -1,27 +1,25 @@
 {
-  "title": "独立站网页开发 Cookie 说明",
-  "description": "本站 Cookie 使用说明：仅必要 Cookie 与登录、支付所需的第三方 Cookie，如何控制与删除。",
-  "h1": "独立站网页开发 Cookie 说明",
-  "heroText": "本站尽量少用 Cookie：只在登录会话与付款流程必需时使用，不设广告跟踪。",
+  "title": "Cookie 政策 — 独立站网页开发",
+  "description": "独立站网页开发 的Cookie 政策：数据实践、承诺与联系方式。",
+  "h1": "Cookie 政策",
+  "heroText": "本页说明 独立站网页开发 的Cookie 政策。最后更新见页脚版权年份；实践如有变更会先更新本页。",
   "ctas": [],
   "sections": [
     {
-      "id": "what-we-use",
-      "title": "我们用什么",
-      "body": "必要 Cookie 用来保持登录状态与处理付款请求。使用 Google 登录或进入结账时，对应服务商会在其域内设置自己的 Cookie，规则见其各自政策。"
+      "id": "cookies",
+      "title": "Cookie 与追踪",
+      "body": "本站不使用非必要 Cookie，因此无需 Cookie 同意横幅。如未来引入分析或广告 Cookie，将先行更新本政策并按所述机制征求同意。 为了解哪些页面对访客有用，正式站会以汇总方式统计页面浏览和点击次数。统计不使用 Cookie、不使用访客或会话标识、不读取或写入你设备上的任何存储，各次记录互不关联，也无法关联到你本人；浏览器发送“请勿跟踪”或“全球隐私控制”信号时不会被统计。"
     },
     {
-      "id": "control",
-      "title": "如何控制",
-      "body": "在浏览器设置里可随时清除或屏蔽 Cookie；清除登录 Cookie 后重新登录即可。删除账号或数据，请通过 [联系页](/contact/) 表单提出，隐私规则见 [隐私说明](/privacy/)，服务条款见 [使用条款](/terms/)。"
+      "id": "non-affiliation",
+      "title": "非官方声明",
+      "body": "本站是独立的非官方资料站，与其所介绍的产品或商标持有者无从属、赞助或背书关系。所有商标归其各自持有者所有。"
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "publisher": {
-      "@type": "Organization",
-      "name": "独立站网页开发"
-    }
+    "name": "Cookie 政策",
+    "dateModified": "2026-12-12"
   }
 }

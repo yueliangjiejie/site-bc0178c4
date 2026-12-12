@@ -8,6 +8,7 @@ import HomePage from "./HomePage";
 import BuilderPage from "./BuilderPage";
 import ContactPage from "./ContactPage";
 import CookiesPage from "./CookiesPage";
+import GeoWorkbenchPage from "./GeoWorkbenchPage";
 import PaymentFeesPage from "./PaymentFeesPage";
 import PricingPage from "./PricingPage";
 import PrivacyPage from "./PrivacyPage";
@@ -29,6 +30,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/builder/": BuilderPage,
   "/contact/": ContactPage,
   "/cookies/": CookiesPage,
+  "/geo-workbench/": GeoWorkbenchPage,
   "/payment-fees/": PaymentFeesPage,
   "/pricing/": PricingPage,
   "/privacy/": PrivacyPage,

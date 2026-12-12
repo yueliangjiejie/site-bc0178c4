@@ -1,5 +1,6 @@
 "use client";
 
+import { Fragment } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { SiteConfig } from "@/lib/site-config";
@@ -18,6 +19,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
   const pathname = usePathname() ?? currentPath;
   const name = config.brandName ?? FALLBACK_NAME;
   const links = config.nav ?? [];
+  const groups = config.navGroups ?? [];
   const t = uiStringsFor(config.language);
   const withContact = [...links, { label: t.navContact, href: "/contact/" }];
   const cur = (href: string) => (pathname === href || (href !== "/" && pathname.startsWith(href)) ? "page" : undefined);
@@ -39,6 +41,18 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
               {l.label}
             </Link>
           ))}
+          {groups.map((g) => (
+            <details key={g.label} className="nav-group">
+              <summary>{g.label}</summary>
+              <div className="menu-panel">
+                {g.items.map((l) => (
+                  <Link key={l.href} href={l.href} aria-current={cur(l.href)}>
+                    {l.label}
+                  </Link>
+                ))}
+              </div>
+            </details>
+          ))}
         </nav>
         <Link href="/#tool" className="btn btn-secondary nav-cta">{t.navBackToTool}</Link>
         <details className="nav-menu">
@@ -48,6 +62,16 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
               <Link key={l.href} href={l.href} aria-current={cur(l.href)}>
                 {l.label}
               </Link>
+            ))}
+            {groups.map((g) => (
+              <Fragment key={g.label}>
+                <span className="menu-group-label">{g.label}</span>
+                {g.items.map((l) => (
+                  <Link key={l.href} href={l.href} aria-current={cur(l.href)}>
+                    {l.label}
+                  </Link>
+                ))}
+              </Fragment>
             ))}
             <Link href="/#tool">{t.navBackToTool}</Link>
           </div>

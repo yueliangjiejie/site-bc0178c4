@@ -1,36 +1,36 @@
 @import "tailwindcss";
 
-/* 本站设计系统：浅绿灰纸面 + 深绿主色 + 一处蓝辅色（财务/来源）。
+/* 本站设计系统：冷青纸地 + 深松绿主色 + 一处青铜辅色（来源戳/账本）。
    字体：ZCOOL XiaoWei 做标题，Noto Sans SC 做正文。 */
 :root {
-  --background: #F1F4F1;
+  --background: #F1F4F2;
   --surface: #FFFFFF;
-  --surface-alt: #E7EDE8;
-  --text: #17251E;
-  --text-muted: #4C5F55;
-  --line: #CBD6CE;
-  --accent: #0E7A5C;
-  --accent-hover: #0B634B;
-  --accent-press: #09523E;
-  --on-accent: #FFFFFF;
-  --accent-soft: #DCEBE4;
-  --accent-line: #9CC4B4;
-  --secondary: #1D5C8A;
-  --secondary-ink: #14456A;
-  --secondary-soft: #DDE8F1;
-  --secondary-line: #A9C2D6;
-  --ok: #0E7A5C;
-  --ok-ink: #0A5A44;
-  --ok-soft: #DCEBE4;
-  --ok-line: #9CC4B4;
-  --warn: #8A5A1D;
-  --warn-ink: #6B4514;
-  --warn-soft: #F2E7D6;
+  --surface-alt: #E5ECE8;
+  --text: #17262C;
+  --text-muted: #5B6B66;
+  --line: #C7D2CC;
+  --accent: #0B5D4E;
+  --accent-hover: #094C40;
+  --accent-press: #08453A;
+  --on-accent: #F4FAF7;
+  --accent-soft: #EDF4F0;
+  --accent-line: #5F7A6C;
+  --secondary: #8A6A1E;
+  --secondary-ink: #6B5216;
+  --secondary-soft: #F0E9D8;
+  --secondary-line: #C9B98A;
+  --ok: #0B5D4E;
+  --ok-ink: #08453A;
+  --ok-soft: #E3EEE8;
+  --ok-line: #9FB4A9;
+  --warn: #8A6A1E;
+  --warn-ink: #6B5216;
+  --warn-soft: #F2EAD9;
   --warn-line: #D3B98E;
-  --bad: #A13333;
+  --bad: #A33A2E;
   --bad-ink: #7E2626;
-  --bad-soft: #F3DEDE;
-  --bad-line: #D6A3A3;
+  --bad-soft: #FBF1EF;
+  --bad-line: #D9A79F;
   --space-related: 8px;
   --space-group: 24px;
   --space-section: 64px;
@@ -52,7 +52,6 @@
   --color-muted: var(--text-muted);
   --color-line: var(--line);
   --color-accent: var(--accent);
-  --color-accent-ink: var(--accent-ink);
   --color-on-accent: var(--on-accent);
   --color-accent-soft: var(--accent-soft);
   --color-accent-line: var(--accent-line);
@@ -109,7 +108,7 @@ h1 { font-size: var(--type-display); margin: 0 0 16px; }
 h2 { font-size: var(--type-title); margin: 0 0 16px; }
 h3 { font-size: var(--type-heading); margin: 0 0 12px; }
 p { margin: 0 0 16px; }
-a { color: var(--secondary); text-decoration: underline; text-underline-offset: 2px; }
+a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 a:hover { color: var(--secondary-ink); }
 table { border-collapse: collapse; width: 100%; }
 th, td { text-align: left; padding: 10px 14px; vertical-align: top; }
@@ -142,18 +141,18 @@ img, svg, video { max-width: 100%; height: auto; }
 .btn-primary:hover { background: var(--accent-hover); }
 .btn-primary:active { background: var(--accent-press); }
 .btn-primary[aria-disabled="true"] {
-  background: var(--accent);
-  color: var(--on-accent);
-  opacity: 0.45;
+  background: var(--accent-soft);
+  border-color: var(--accent-soft);
+  color: #4A6B60;
   cursor: not-allowed;
 }
 .btn-secondary {
   background: var(--surface);
-  color: var(--accent-ink);
+  color: var(--accent);
   border-color: var(--accent-line);
 }
-.btn-secondary:hover { background: var(--accent-soft); }
-.btn-secondary:active { background: var(--surface-alt); }
+.btn-secondary:hover { background: var(--accent-soft); border-color: var(--accent); }
+.btn-secondary:active { background: var(--surface-alt); color: var(--accent-hover); }
 .field {
   width: 100%;
   min-height: 44px;
@@ -169,7 +168,7 @@ img, svg, video { max-width: 100%; height: auto; }
 .field:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
 select.field {
   appearance: none;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%2317251E' stroke-width='2'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' fill='none' stroke='%2317262C' stroke-width='2'/></svg>");
   background-repeat: no-repeat;
   background-position: right 12px center;
   padding-right: 34px;
