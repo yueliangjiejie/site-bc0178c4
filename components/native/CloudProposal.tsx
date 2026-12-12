@@ -152,7 +152,7 @@ export default function CloudProposal({
         <button
           ref={startRef}
           type="button"
-          className={calcReady ? "btn-primary btn-proposal" : "btn-primary btn-proposal not-ready"}
+          className={calcReady ? "btn btn-primary btn-proposal" : "btn btn-primary btn-proposal not-ready"}
           aria-disabled={!calcReady || busy ? "true" : undefined}
           aria-busy={busy ? "true" : undefined}
           onClick={generate}
