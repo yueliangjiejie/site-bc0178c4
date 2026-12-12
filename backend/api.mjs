@@ -61,7 +61,9 @@ const PLANS = {
     name: "免费",
     price_usd: 0,
     billing_period: null,
-    limits: { cloud_proposals_per_month: 0, saved_plans: 0, card_fee_presets: 25 },
+    // 合同 §4.1：登录免费档每月 30 份云端文档；免登录访客每天 1 份。
+    limits: { cloud_proposals_per_month: 30, anonymous_daily: 1, saved_plans: 0, card_fee_presets: 25 },
+    checkout: "disabled",
   },
   pro: {
     id: "pro",
@@ -70,24 +72,59 @@ const PLANS = {
     intro_price_usd: 9,
     intro_periods: 1,
     billing_period: "month",
-    limits: { cloud_proposals_per_month: 20, saved_plans: 100, card_fee_presets: null },
+    limits: { cloud_proposals_per_month: 60, saved_plans: 100, card_fee_presets: null },
+    checkout: "enabled",
   },
-  pro_yearly: {
-    id: "pro_yearly",
+  "pro-annual": {
+    id: "pro-annual",
     name: "专业版（年付）",
     price_usd: 190,
+    intro_price_usd: 9,
+    intro_periods: 1,
     billing_period: "year",
-    limits: { cloud_proposals_per_month: 20, saved_plans: 100, card_fee_presets: null },
+    annual_of: "pro",
+    limits: { cloud_proposals_per_month: 60, saved_plans: 100, card_fee_presets: null },
+    checkout: "enabled",
+  },
+  studio: {
+    id: "studio",
+    name: "工作室版（月付）",
+    price_usd: 49,
+    billing_period: "month",
+    limits: { cloud_proposals_per_month: 150, saved_plans: null, card_fee_presets: null },
+    checkout: "enabled",
+  },
+  "studio-annual": {
+    id: "studio-annual",
+    name: "工作室版（年付）",
+    price_usd: 490,
+    billing_period: "year",
+    annual_of: "studio",
+    limits: { cloud_proposals_per_month: 150, saved_plans: null, card_fee_presets: null },
+    checkout: "enabled",
   },
 };
 
 // The pricing contract's own tier ids, so a checkout link written with either
 // spelling reaches the same tier.
-const PLAN_ALIASES = { pro: "pro", pro_monthly: "pro", pro_yearly: "pro_yearly", "pro-annual": "pro_yearly", pro_annual: "pro_yearly" };
+const PLAN_ALIASES = {
+  pro: "pro",
+  pro_monthly: "pro",
+  "pro-monthly": "pro",
+  pro_yearly: "pro-annual",
+  pro_annual: "pro-annual",
+  "pro-annual": "pro-annual",
+  studio: "studio",
+  studio_monthly: "studio",
+  "studio-monthly": "studio",
+  studio_yearly: "studio-annual",
+  studio_annual: "studio-annual",
+  "studio-annual": "studio-annual",
+};
 
 const OFFERS = {
   intro_first_period: {
-    tier_ids: ["pro"],
+    tier_ids: ["pro", "pro-annual"],
     price_usd: 9,
     regular_price_usd: 19,
     periods: 1,
@@ -583,68 +620,256 @@ function splitBrief(text) {
   return sections.filter((s) => s.body.trim().length > 0);
 }
 
-async function proposal(request, env) {
-  let body = {};
-  try { body = await request.json(); } catch { body = {}; }
-  const summary = String(body?.summary ?? body?.brief ?? "").trim();
-  if (summary.length < 12) return json({ ok: false, error: "summary_too_short" }, 400);
-  const key = String(env.LLM_API_KEY || "").trim();
-  if (!key) return json({ ok: false, error: "api_key_missing" }, 503);
-  // 云端需求书是专业版权益（合同 mon-accept-2）：免费访客不生成，测算结果不受影响。
-  const session = await readSession(request, env);
-  const entitlement = await entitlementFor(env, session);
-  if (!entitlement) return json({ ok: false, error: "plan_required" }, 402);
-  const usage = await usedThisMonth(env, session);
-  if ((usage.cloud_proposals_per_month ?? 0) >= 20) return json({ ok: false, error: "quota_exceeded" }, 429);
+// ---------- 云端扩写需求书（/api/expand，plan/backend-contract.md） ----------
+//
+// 计量产品：免登录每天 1 份（anon cookie shipsite_anon），登录后免费档每月 30 份、
+// 专业版 60 份/月、工作室版 150 份/月。额度判定在密钥判定之前——合同验收是
+// 「免登录当天第 2 次」答 429，与密钥是否接通无关。密钥缺失答 503
+// openrouter_not_connected；缺少测算输入答 400 calc_required。生成失败就如实
+// 返回失败，绝不输出模板假文档（memory 2026-12-02）。
+const ANON_COOKIE = "shipsite_anon";
 
-  const at = new Date().toISOString().slice(0, 10);
-  // The owner's text model, on the plan's own provider (Gemini), through its
-  // OpenAI-compatible chat endpoint: LLM_BASE_URL may point at another
-  // compatible host the owner runs, and LLM_MODEL picks the model.
-  const base = String(env.LLM_BASE_URL || "https://generativelanguage.googleapis.com/v1beta/openai").replace(/\/+$/, "");
-  const model = String(env.LLM_MODEL || "gemini-3.5-flash-lite");
-  let upstream;
+function anonIdFrom(request) {
+  const value = parseCookies(request)[ANON_COOKIE];
+  return value && /^[\w-]{8,64}$/.test(value) ? value : null;
+}
+
+function anonCookieHeader(value) {
+  return `${ANON_COOKIE}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=31536000`;
+}
+
+function monthPeriod(now = new Date()) {
+  return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
+}
+
+function dayPeriod(now = new Date()) {
+  return monthPeriod(now) + "-" + String(now.getUTCDate()).padStart(2, "0");
+}
+
+function randomAnonId() {
+  return crypto.randomUUID().replace(/-/g, "").slice(0, 24);
+}
+
+async function usageCount(env, accountId, visitorId, period) {
+  if (!hasDb(env)) return 0;
   try {
-    upstream = await fetch(base + "/chat/completions", {
+    const row = await env.DB.prepare(
+      "SELECT used FROM usage_counters WHERE account_id = ? AND visitor_id = ? AND period = ? LIMIT 1",
+    )
+      .bind(accountId ?? "", visitorId ?? "", period)
+      .first();
+    return Number(row?.used ?? 0);
+  } catch {
+    return 0;
+  }
+}
+
+async function usageBump(env, accountId, visitorId, period) {
+  if (!hasDb(env)) return;
+  await env.DB.prepare(
+    "INSERT INTO usage_counters (visitor_id, account_id, period, used, updated_at) VALUES (?, ?, ?, 1, ?) " +
+      "ON CONFLICT (visitor_id, account_id, period) DO UPDATE SET used = usage_counters.used + 1, updated_at = excluded.updated_at",
+  )
+    .bind(visitorId ?? "", accountId ?? "", period, new Date().toISOString())
+    .run();
+}
+
+function planForEntitlement(env, entitlement) {
+  return entitlement ? PLANS[PLAN_ALIASES[String(entitlement.plan)] ?? "free"] ?? PLANS.free : PLANS.free;
+}
+
+function expandBrief(payload) {
+  const calc = payload?.calc;
+  if (!calc || typeof calc !== "object") return null;
+  const biz = String(calc.biz ?? "").trim();
+  const mkt = String(calc.mkt ?? "").trim();
+  const aov = Number(calc.aov);
+  const sku = Number(calc.sku);
+  const mo = Number(calc.mo);
+  const lines = Array.isArray(calc.lines)
+    ? calc.lines.map((line) => String(line).trim()).filter(Boolean).slice(0, 80)
+    : [];
+  const fields = [];
+  if (biz) fields.push(`业务类型：${biz}`);
+  if (mkt) fields.push(`目标市场：${mkt}`);
+  if (Number.isFinite(aov) && aov > 0) fields.push(`客单价：US$${aov}`);
+  if (Number.isFinite(sku) && sku > 0) fields.push(`SKU 数量：${sku}`);
+  if (Number.isFinite(mo) && mo > 0) fields.push(`预计月订单：${mo}`);
+  if (!fields.length && !lines.length) return null;
+  let brief = "成本测算输入：\n" + fields.join("；") + "\n";
+  if (lines.length) {
+    brief +=
+      "测算明细（预算区间必须逐条保留这些数字，并原样保留每条后面的来源网址与取数日期）：\n" + lines.join("\n") + "\n";
+  }
+  const extra = String(payload?.extra ?? "").trim();
+  if (extra) brief += `补充要求：\n${extra}\n`;
+  return brief;
+}
+
+const EXPAND_SYSTEM =
+  "你是独立站（跨境电商品牌站）建站需求书撰写助手，把成本测算输入与补充要求扩写成一份可以直接发给" +
+  "建站服务商或开发方的中文需求书。文档必须依次包含五个小节，小节标题一行一个，顺序不变：" +
+  "站点范围、功能清单、技术要求、预算区间与来源、上线步骤。" +
+  "预算区间一节必须逐条保留测算明细里的数字，并且每条数字都要带着它的来源网址与取数日期，不得改动、省略或另造来源。" +
+  "除这五个小节外不要输出任何寒暄、解释、标题或 Markdown 围栏。";
+
+async function expand(request, env) {
+  if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
+  let payload = {};
+  try {
+    payload = await request.json();
+  } catch {
+    return json({ ok: false, error: "invalid_json" }, 400);
+  }
+  let brief = expandBrief(payload);
+  if (!brief) {
+    // 兼容旧客户端：只传 {summary, notes} 也收。
+    const summary = typeof payload?.summary === "string" ? payload.summary.trim() : "";
+    const notes = typeof payload?.notes === "string" ? payload.notes.trim() : "";
+    if (summary.length < 12) return json({ ok: false, error: "calc_required" }, 400);
+    brief = `成本测算摘要：\n${summary}\n${notes ? `补充要求：\n${notes}\n` : ""}`;
+  }
+  const session = await readSession(request, env);
+  const tier = planForEntitlement(env, await entitlementFor(env, session));
+  const headers = {};
+  let visitorId = null;
+  let period;
+  let limit;
+  let used;
+  let periodKind;
+  let offer;
+  if (session) {
+    period = monthPeriod();
+    limit = tier.limits.cloud_proposals_per_month;
+    used = await usageCount(env, session.sub, "", period);
+    periodKind = "monthly";
+    offer =
+      tier.id === "studio" || tier.id === "studio-annual"
+        ? null
+        : tier.id === "pro" || tier.id === "pro-annual"
+          ? "studio"
+          : "pro";
+  } else {
+    visitorId = anonIdFrom(request) ?? randomAnonId();
+    headers["Set-Cookie"] = anonCookieHeader(visitorId);
+    period = `anon:${dayPeriod()}`;
+    limit = PLANS.free.limits.anonymous_daily;
+    used = await usageCount(env, "", visitorId, period);
+    periodKind = "daily_anonymous";
+    offer = "pro";
+  }
+  if (used >= limit) {
+    return json(
+      {
+        ok: false,
+        error: "quota_exceeded",
+        limit: `${limit}/${session ? "month" : "day"}`,
+        used,
+        period: periodKind,
+        offer,
+      },
+      429,
+      headers,
+    );
+  }
+  const key = String(env.OPENROUTER_API_KEY || env.LLM_API_KEY || "").trim();
+  if (!key) return json({ ok: false, error: "openrouter_not_connected" }, 503, headers);
+  const base = String(env.LLM_BASE_URL || "https://openrouter.ai/api/v1").replace(/\/+$/, "");
+  const model = String(env.LLM_MODEL || "google/gemini-2.0-flash-001");
+  let text = "";
+  try {
+    const upstream = await fetch(base + "/chat/completions", {
       method: "POST",
       headers: { "content-type": "application/json", authorization: "Bearer " + key },
       body: JSON.stringify({
         model,
-        temperature: 0.2,
+        temperature: 0.4,
+        max_tokens: 4000,
         messages: [
-          { role: "system", content: PROPOSAL_SYSTEM },
-          { role: "user", content: withNotes(summary, body) },
+          { role: "system", content: EXPAND_SYSTEM },
+          { role: "user", content: brief },
         ],
       }),
     });
-  } catch (err) {
-    return json({ ok: false, error: "model_unreachable" }, 502);
+    if (!upstream.ok) return json({ ok: false, error: "model_failed", status: upstream.status }, 502, headers);
+    const data = await upstream.json().catch(() => null);
+    text = String(data?.choices?.[0]?.message?.content ?? "").trim();
+  } catch {
+    return json({ ok: false, error: "model_unreachable" }, 502, headers);
   }
-  if (!upstream.ok) return json({ ok: false, error: "model_failed", status: upstream.status }, 502);
-  const data = await upstream.json().catch(() => null);
-  const text = String((data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || "").trim();
-  const sections = splitBrief(text);
-  if (!sections.length) return json({ ok: false, error: "empty_completion" }, 502);
-  // The saved row is what the monthly quota counts, and what /api/.../proposals
-  // lists for the buyer later.
-  if (hasDb(env)) {
-    try {
-      await env.DB.prepare(
-        "INSERT INTO cloud_proposals (id, user_sub, brief, answer, created_at) VALUES (?, ?, ?, ?, ?)",
-      )
-        .bind(
-          `cp_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`,
-          session.sub,
-          summary.slice(0, 4000),
-          JSON.stringify(sections).slice(0, 120000),
-          new Date().toISOString(),
-        )
-        .run();
-    } catch {
-      // Saving the copy is best-effort; the document is already in hand.
-    }
+  if (text.length < 200) return json({ ok: false, error: "model_failed" }, 502, headers);
+  if (!hasDb(env)) return json({ ok: false, error: "storage_unavailable" }, 503, headers);
+  const documentId = `doc_${crypto.randomUUID().replace(/-/g, "").slice(0, 20)}`;
+  const at = new Date().toISOString();
+  try {
+    await env.DB.prepare("INSERT INTO documents (id, account_id, visitor_id, text, created_at) VALUES (?, ?, ?, ?, ?)")
+      .bind(documentId, session ? session.sub : null, visitorId, text, at)
+      .run();
+    await usageBump(env, session ? session.sub : "", visitorId ?? "", period);
+  } catch {
+    return json({ ok: false, error: "storage_unavailable" }, 503, headers);
   }
-  return json({ ok: true, engine: "model", model, at, sections });
+  return json(
+    {
+      ok: true,
+      document_id: documentId,
+      text,
+      engine: "openrouter",
+      model,
+      at,
+      used: used + 1,
+      limit: `${limit}/${session ? "month" : "day"}`,
+      period: periodKind,
+    },
+    200,
+    headers,
+  );
+}
+
+// GET /api/expand/usage：只读探测，不设 Cookie、不计数（合同 probe_safe）。
+async function expandUsage(request, env) {
+  const session = await readSession(request, env);
+  if (session) {
+    const tier = planForEntitlement(env, await entitlementFor(env, session));
+    const period = monthPeriod();
+    return json({
+      ok: true,
+      signed_in: true,
+      tier: tier.id,
+      used: await usageCount(env, session.sub, "", period),
+      limit: tier.limits.cloud_proposals_per_month,
+      period: "monthly",
+      anonymous_daily: PLANS.free.limits.anonymous_daily,
+    });
+  }
+  const visitorId = anonIdFrom(request);
+  return json({
+    ok: true,
+    signed_in: false,
+    tier: "free",
+    used: visitorId ? await usageCount(env, "", visitorId, `anon:${dayPeriod()}`) : 0,
+    limit: PLANS.free.limits.anonymous_daily,
+    period: "daily_anonymous",
+    anonymous_daily: PLANS.free.limits.anonymous_daily,
+  });
+}
+
+// GET /api/expand/:id：登录后属主取回自己的文档（合同 auth_required, owner-only）。
+async function expandDocument(request, env, id) {
+  const session = await readSession(request, env);
+  if (!session) return json({ ok: false, error: "sign_in_required" }, 401);
+  if (!hasDb(env)) return json({ ok: false, error: "storage_unavailable" }, 503);
+  let row = null;
+  try {
+    row = await env.DB.prepare("SELECT id, account_id, text, created_at FROM documents WHERE id = ? LIMIT 1")
+      .bind(String(id))
+      .first();
+  } catch {
+    return json({ ok: false, error: "storage_unavailable" }, 503);
+  }
+  if (!row) return json({ ok: false, error: "not_found" }, 404);
+  if (String(row.account_id ?? "") !== session.sub) return json({ ok: false, error: "forbidden" }, 403);
+  return json({ ok: true, id: row.id, text: row.text, created_at: row.created_at });
 }
 
 async function proposalsRoute(request, env, rest) {
@@ -697,12 +922,105 @@ async function savedPlansRoute(request, env, rest) {
   return json({ ok: true, plans: rows?.results ?? [] });
 }
 
+// ---------- GEO Audit 取页接口（/api/geo-fetch） ----------
+// 代取目标页 HTML 与同域 robots.txt / llms.txt 交给浏览器打分（PRD F1）；
+// 不存档、不转发。无参数直接打开时给一页人话说明，不是原始 JSON。
+const GEO_UA =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36";
+
+function geoFetchExplainer() {
+  return html(
+    `<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GEO Audit 取页接口</title></head><body style="font-family:system-ui,sans-serif;background:#EDF2EE;color:#17262C;margin:0;display:grid;place-items:center;min-height:100vh"><main style="max-width:420px;background:#fff;border:1px solid #C9D6CE;border-radius:12px;padding:28px"><h1 style="font-size:20px;margin-top:0">GEO Audit 取页接口</h1><p style="line-height:1.6">这个地址是 GEO Audit 工作台的取页接口，直接打开没有可看的结果。</p><p><a href="/geo-workbench/">回到 GEO Audit 工作台</a></p></main></body></html>`,
+  );
+}
+
+function isForbiddenHost(hostname) {
+  const h = String(hostname).toLowerCase().replace(/^\[|\]$/g, "");
+  if (h === "localhost" || h.endsWith(".local") || h.endsWith(".internal") || h === "0.0.0.0") return true;
+  if (/^(127|10)\./.test(h)) return true;
+  if (/^192\.168\./.test(h)) return true;
+  if (/^169\.254\./.test(h)) return true;
+  if (/^172\.(1[6-9]|2\d|3[01])\./.test(h)) return true;
+  if (h === "::1" || h.startsWith("fc") || h.startsWith("fd") || h.startsWith("fe80")) return true;
+  return false;
+}
+
+async function fetchCapped(url, timeoutMs, maxBytes) {
+  const res = await fetch(url, {
+    redirect: "follow",
+    signal: AbortSignal.timeout(timeoutMs),
+    headers: { "user-agent": GEO_UA, accept: "text/html,application/xhtml+xml;q=0.9,text/plain;q=0.8,*/*;q=0.5" },
+  });
+  const buf = await res.arrayBuffer();
+  const sliced = buf.byteLength > maxBytes ? buf.slice(0, maxBytes) : buf;
+  return {
+    status: res.status,
+    contentType: res.headers.get("content-type") || "",
+    finalUrl: res.url || String(url),
+    text: new TextDecoder("utf-8").decode(sliced),
+    bytes: buf.byteLength,
+  };
+}
+
+async function geoFetch(request) {
+  const target = (new URL(request.url).searchParams.get("url") || "").trim();
+  if (!target) return geoFetchExplainer();
+  let parsed;
+  try {
+    parsed = new URL(/^https?:\/\//i.test(target) ? target : `https://${target}`);
+  } catch {
+    return json({ ok: false, error: "invalid_url", detail: "网址无法解析" }, 400);
+  }
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+    return json({ ok: false, error: "invalid_url", detail: "只支持 http(s) 网址" }, 400);
+  }
+  if (isForbiddenHost(parsed.hostname)) {
+    return json({ ok: false, error: "invalid_url", detail: "内网地址不可取" }, 400);
+  }
+  try {
+    const page = await fetchCapped(parsed.href, 20000, 3000000);
+    if (page.status >= 400) {
+      const error =
+        page.status === 403 || page.status === 401
+          ? "blocked"
+          : page.status === 404 || page.status === 410
+            ? "not_found"
+            : "fetch_failed";
+      return json({ ok: false, error, status: page.status, detail: `目标页面返回 HTTP ${page.status}` }, 502);
+    }
+    const origin = `${parsed.protocol}//${parsed.host}`;
+    const [robots, llms] = await Promise.all([
+      fetchCapped(`${origin}/robots.txt`, 8000, 262144).catch(() => null),
+      fetchCapped(`${origin}/llms.txt`, 8000, 262144).catch(() => null),
+    ]);
+    return json({
+      ok: true,
+      url: parsed.href,
+      finalUrl: page.finalUrl,
+      status: page.status,
+      contentType: page.contentType,
+      html: page.text,
+      bytes: page.bytes,
+      robots: robots ? { status: robots.status, text: robots.text } : null,
+      llms: llms ? { status: llms.status, text: llms.text } : null,
+    });
+  } catch (err) {
+    const msg = String((err && err.message) || err);
+    const timedOut = /abort|timeout/i.test(msg);
+    return json(
+      { ok: false, error: timedOut ? "timeout" : "fetch_failed", detail: timedOut ? "抓取超时（20 秒）" : msg.slice(0, 160) },
+      timedOut ? 504 : 502,
+    );
+  }
+}
+
 export async function handleApi(request, env) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/api";
   if (path === "/api/site/contact" || path === "/api/contact" || path === "/api/_site/contact") return handleContact(request, env);
   if (path === "/api/_site/events") return handleEvents(request, env);
   if (path === "/api/_site/results-week") return handleResultsWeek(request, env);
+  if (path === "/api/geo-fetch") return geoFetch(request);
   if (path === "/api/pay/plan") return json(await planPayload(request, env));
   if (path === "/api/pay/status") return json(payStatus(env));
   if (path === "/api/plans") return json(await planPayload(request, env));

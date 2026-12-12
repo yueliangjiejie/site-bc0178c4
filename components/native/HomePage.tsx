@@ -3,17 +3,18 @@
 import { useState } from "react";
 import type { NativeRouteProps } from "./registry";
 import { uiStringsFor } from "@/lib/ui-strings";
-import { computeCost, usd } from "@/lib/cost-model";
+import { computeCost, usd, OBSERVED_AT } from "@/lib/cost-model";
 import BuildCostTool from "./BuildCostTool";
-import CloudProposal from "./CloudProposal";
-import { Mdx, Blocks, Faq, type SectionShape } from "@/components/site/prose";
+import CloudProposal, { type CloudCalc } from "./CloudProposal";
+import { Blocks, Faq, type SectionShape } from "@/components/site/prose";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import "./site-extra.css";
 
-// 首页：对账单首屏 —— 左标题右工具；测算结果落到 #result，云端需求书接在其后。
+// 首页（批准稿首屏）：标题一行在最上，工具卡居中作首屏主角，
+// 导语与入口链接按冻结稿排在工具下方；测算结果落到 #result，云端需求书接在其后。
 export default function HomePage({ content, config }: NativeRouteProps) {
   const t = uiStringsFor(config.language);
-  const [summary, setSummary] = useState<string | null>(null);
+  const [calc, setCalc] = useState<CloudCalc | null>(null);
 
   type ResultInput = { bizType: string; market: string; aov: string; sku: string; orders: string };
   function handleResult(input: ResultInput) {
@@ -30,12 +31,18 @@ export default function HomePage({ content, config }: NativeRouteProps) {
     const biz: Record<string, string> = { b2c: t.optB2c, b2b: t.optB2b, subscription: t.optSubscription };
     const mkt: Record<string, string> = { "us-ca": t.optUsCa, eu: t.optEu, sea: t.optSea };
     const lines = [
-      `站点范围：${biz[input.bizType] ?? input.bizType}，目标市场：${mkt[input.market] ?? input.market}`,
+      `站点范围：${biz[bizType] ?? bizType}，目标市场：${mkt[market] ?? market}`,
       `客单价 US$${aov}；SKU 数量 ${sku}；预计月订单 ${orders}；年销售额约 ${usd(r.gmv)}`,
       `SaaS 建站路线：首年 ${usd(r.saasFirst)}，三年 ${usd(r.saasThree)}`,
       `自建路线：首年 ${usd(r.selfFirst)}，三年 ${usd(r.selfThree)}`,
+      ...r.rows.map((row) => {
+        const saas = row.saas == null ? "—" : usd(row.saas);
+        const self = row.self == null ? "—" : usd(row.self);
+        const src = row.source ? `，来源：${row.source.url}` : "";
+        return `${row.label}：SaaS ${saas}／自建 ${self}${src}，取数日期 ${OBSERVED_AT}`;
+      }),
     ];
-    setSummary(lines.join("\n"));
+    setCalc({ biz: biz[bizType] ?? bizType, mkt: mkt[market] ?? market, aov, sku, mo: orders, lines });
   }
 
   const sections = (content.sections ?? []) as unknown as SectionShape[];
@@ -45,23 +52,16 @@ export default function HomePage({ content, config }: NativeRouteProps) {
       <SiteHeader config={config} />
       <main id="main">
         <div className="container home-top">
-          <div className="home-hero">
-            <h1>{content.h1}</h1>
-            <p className="lede">{renderCopy(content.heroText)}</p>
-            <p className="home-meta">测算只在你自己的浏览器里算、不上传；只有点「生成需求书」时，这次测算摘要才会发到本站服务器。</p>
-            <div className="home-ctas">
-              {content.ctas?.map((c) =>
-                c.primary ? (
-                  <a key={c.href} className="btn btn-primary" href={c.href}>{c.label}</a>
-                ) : (
-                  <a key={c.href} className="quiet" href={c.href}>{c.label}</a>
-                )
-              )}
-            </div>
-          </div>
+          <h1 className="home-title">{content.h1}</h1>
           <div className="home-tool" id="tool">
             <BuildCostTool t={t} onResult={handleResult} />
-            <CloudProposal strings={t} summary={summary} summaryReady={summary !== null} />
+            <CloudProposal strings={t} calc={calc} calcReady={calc !== null} />
+          </div>
+          <p className="hero-intro">{renderCopy(content.heroText)}</p>
+          <div className="hero-ctas">
+            {content.ctas?.map((c) => (
+              <a key={c.href} className="quiet" href={c.href}>{c.label}</a>
+            ))}
           </div>
         </div>
         <div className="container sections">

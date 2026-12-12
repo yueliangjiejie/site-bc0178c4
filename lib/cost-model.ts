@@ -114,6 +114,11 @@ export function usd(value: number): string {
   return `US$${fmt(value)}`;
 }
 
+/** Fill a {key} template — the result's diff line and status lines use it. */
+export function formatMessage(template: string, values: Record<string, string>): string {
+  return template.replace(/\{(\w+)\}/g, (_m, key: string) => values[key] ?? "");
+}
+
 /** The per-business-type advice the result carries. */
 export const ADVICE: Record<BizType, string> = {
   b2c: "零售订单密集、单笔金额小，卡费的固定费占比高：优先选月费固定、支付通道费率低的 SaaS 路线，把精力放在选品与投放上。",

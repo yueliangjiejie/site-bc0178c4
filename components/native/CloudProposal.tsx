@@ -1,202 +1,227 @@
 "use client";
 
-// 云端需求书（tool cloud-proposal）。免费档 0 份/月（合同 mon-accept-2）：点
-// 「生成需求书」停下 → 本站自制的限制卡写明免费 0 份、专业版 20 份/月、
-// 「专业版 US$19/月，新客户首月 US$9」，按钮链到价格页。本站上线期免费先行：
-// 页面上没有任何结账入口，付费说明只指向价格页，所以这里不用标准 Paywall 卡
-// （那些卡的按钮按契约必须直达 /api/pay/checkout 结账）。模型密钥未接通 →
-// 只显示「暂未接通」并给出重试/先导出测算两条路，绝不输出模板假文档。真正的
-// 需求书由运营者配置的文本模型按摘要生成，接口返回 {sections} 五节，可复制、
-// 可下载。
-
 import { useRef, useState } from "react";
+import { LimitCard, type PaywallOffer } from "@/components/Paywall";
 import type { UiStrings } from "@/lib/ui-strings";
-import { trackTaskStart, trackTaskComplete, trackTaskError, trackExport } from "@/lib/site-events";
 
-type Section = { title: string; body: string };
-type ProposalResponse = { ok?: boolean; sections?: Section[]; error?: string };
-
-type Phase = "idle" | "paywall" | "working" | "done" | "not-connected" | "quota" | "error";
-
-export type CloudProposalProps = {
-  strings: UiStrings;
-  /** 当前测算摘要（BuildCostTool 的 onResult 给出）；为空时按钮不可用。 */
-  summary: string | null;
-  summaryReady: boolean;
+/** The cost-calculator payload /api/expand takes (plan/backend-contract.md): the
+ * visitor's own inputs plus the itemised rows, each keeping its source and 取数日期. */
+export type CloudCalc = {
+  biz: string;
+  mkt: string;
+  aov: number;
+  sku: number;
+  mo: number;
+  lines: string[];
 };
 
-export default function CloudProposal({ strings: t, summary, summaryReady }: CloudProposalProps) {
-  const [phase, setPhase] = useState<Phase>("idle");
-  const [notes, setNotes] = useState("");
-  const [sections, setSections] = useState<Section[]>([]);
-  const [copied, setCopied] = useState(false);
-  const [notReady, setNotReady] = useState(false);
-  const resultRef = useRef<HTMLDivElement | null>(null);
+type QuotaState = {
+  offer: "pro" | "studio";
+  period: "daily_anonymous" | "monthly";
+  limit: string;
+};
 
-  const doc = sections.length ? sections.map((s) => `${s.title}\n${s.body}`).join("\n\n") : "";
+type Phase = "empty" | "loading" | "done" | "not-connected" | "quota" | "error";
+
+// 首页测算结果下方：把测算扩写成云端需求书（POST /api/expand）。
+// 免登录每天 1 份、登录免费档每月 30 份、专业版 60 份/月；额度用尽时按合同的档位
+// 弹标准 LimitCard（免费档→专业版卡，专业版→工作室卡）。密钥未接通时如实显示
+// 「暂未接通」，给重试与先导出测算两条路，绝不输出模板假文档（memory 2026-12-02）。
+export default function CloudProposal({
+  strings: t,
+  calc,
+  calcReady,
+}: {
+  strings: UiStrings;
+  calc: CloudCalc | null;
+  calcReady: boolean;
+}) {
+  const [phase, setPhase] = useState<Phase>("empty");
+  const [text, setText] = useState("");
+  const [notes, setNotes] = useState("");
+  const [quota, setQuota] = useState<QuotaState | null>(null);
+  const [hint, setHint] = useState("");
+  const [copied, setCopied] = useState(false);
+  const startRef = useRef<HTMLButtonElement | null>(null);
 
   async function generate() {
-    if (!summaryReady || !summary) {
-      setNotReady(true);
+    if (phase === "loading") return;
+    if (!calcReady || !calc) {
+      setHint(t.proposalCalcMissing);
+      startRef.current?.focus();
       return;
     }
-    setPhase("working");
-    setNotReady(false);
-    trackTaskStart(phase === "done");
+    setHint("");
+    setPhase("loading");
     try {
-      const res = await fetch("/api/proposal", {
+      const res = await fetch("/api/expand", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ summary, notes }),
+        body: JSON.stringify({ calc, extra: notes.trim() ? notes.trim() : undefined }),
       });
-      const data = (await res.json()) as ProposalResponse;
-      if (res.status === 402 && data.error === "plan_required") {
-        trackTaskError("plan_required");
-        setPhase("paywall");
+      const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+      if (res.ok && data?.ok) {
+        setText(String(data.text ?? ""));
+        setPhase("done");
         return;
       }
-      if (res.status === 503 && data.error === "api_key_missing") {
-        trackTaskError("llm_not_connected");
-        setPhase("not-connected");
-        return;
-      }
-      if (res.status === 429 && data.error === "quota_exceeded") {
-        trackTaskError("quota_exceeded");
+      if (res.status === 429 && data?.error === "quota_exceeded") {
+        setQuota({
+          offer: data.offer === "studio" ? "studio" : "pro",
+          period: data.period === "daily_anonymous" ? "daily_anonymous" : "monthly",
+          limit: String(data.limit ?? ""),
+        });
         setPhase("quota");
         return;
       }
-      if (data.ok && data.sections?.length) {
-        setSections(data.sections);
-        setPhase("done");
-        trackTaskComplete();
-        requestAnimationFrame(() => {
-          resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-        });
+      if (res.status === 503 && (data?.error === "openrouter_not_connected" || data?.error === "api_key_missing")) {
+        setPhase("not-connected");
         return;
       }
-      trackTaskError("generate_failed");
+      if (res.status === 400) {
+        setHint(t.proposalCalcMissing);
+        setPhase("empty");
+        return;
+      }
       setPhase("error");
     } catch {
-      trackTaskError("network");
       setPhase("error");
+    }
+  }
+
+  async function copyText() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // 复制失败时访客仍可手动选择文本复制。
     }
   }
 
   function download() {
-    trackExport("txt");
-    const blob = new Blob([`${t.exportTitle}\n\n${doc}`], { type: "text/plain;charset=utf-8" });
+    const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "需求书.txt";
+    a.download = "proposal.txt";
+    document.body.appendChild(a);
     a.click();
+    a.remove();
     URL.revokeObjectURL(url);
   }
 
-  const buttonLabel = phase === "working" ? t.proposalWorking : t.btnProposal;
+  // 免费首launch（site-config freeFirstLaunch，publicSalesAllowed=false）：
+  // 不渲染任何结账控件，额度卡按钮链到价格页；Paywall 对非结账 href 不打
+  // 结账属性标记。支付接通后把 href 换回结账地址即可自动带上。
+  const proOffer: PaywallOffer = {
+    id: "pro-intro",
+    tierId: "pro",
+    button: t.offerButton,
+    terms: t.offerTerms,
+    href: "/pricing/",
+  };
+  const studioOffer: PaywallOffer = {
+    id: "studio-monthly",
+    tierId: "studio",
+    button: t.offerStudioButton,
+    terms: t.offerStudioTerms,
+    href: "/pricing/",
+  };
+
+  const quotaUnit = quota && quota.period === "daily_anonymous" ? t.unitPerDay : t.unitProposals;
+  const busy = phase === "loading";
 
   return (
-    <div className="proposal" data-tool-output={phase === "done" ? "proposal" : undefined}>
-      <p className="proposal-note">{t.proposalNote}</p>
-      {phase !== "paywall" && phase !== "quota" ? (
-        <>
-          <label htmlFor="proposal-notes">{t.fNotes}</label>
-          <input
-            id="proposal-notes"
-            className="field"
-            type="text"
-            value={notes}
-            placeholder={t.phNotes}
-            onChange={(e) => setNotes(e.target.value)}
-          />
-          <button
-            type="button"
-            className="btn btn-primary proposal-go"
-            onClick={generate}
-            aria-disabled={summaryReady && phase !== "working" ? undefined : "true"}
-            aria-busy={phase === "working" || undefined}
-          >
-            {summaryReady ? buttonLabel : t.btnNotReady}
-          </button>
-          {notReady ? (
-            <p className="field-hint" role="status">{t.btnNotReady}</p>
-          ) : null}
-        </>
-      ) : null}
-
-      {phase === "paywall" || phase === "quota" ? (
-        <aside
-          className="paywall-card"
-          aria-label={phase === "quota" ? t.proposalQuotaOut : t.proposalPaywallTitle}
-          data-shipsite-paywall=""
-          data-shipsite-moment="limit"
-          data-shipsite-offer="intro_first_period"
+    <section className="proposal" id="proposal" aria-labelledby="proposal-h">
+      <div className="proposal-head">
+        <h3 id="proposal-h">{t.proposalHeading}</h3>
+        <p className="proposal-note">{t.proposalNote}</p>
+      </div>
+      <label className="proposal-notes">
+        <span>{t.fNotes}</span>
+        <textarea
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          placeholder={t.phNotesCloud}
+          rows={2}
+          maxLength={600}
+        />
+      </label>
+      <div className="proposal-actions">
+        <button
+          ref={startRef}
+          type="button"
+          className={calcReady ? "btn-primary btn-proposal" : "btn-primary btn-proposal not-ready"}
+          aria-disabled={!calcReady || busy ? "true" : undefined}
+          aria-busy={busy ? "true" : undefined}
+          onClick={generate}
         >
-          <h3 className="paywall-title">{phase === "quota" ? t.proposalQuotaOut : t.proposalPaywallTitle}</h3>
-          <dl className="paywall-compare">
-            <div className="paywall-row">
-              <dt>{t.limitFreeLabel}</dt>
-              <dd>{`0 ${t.unitProposals}`}</dd>
-            </div>
-            <div className="paywall-row">
-              <dt>{t.limitPaidLabel}</dt>
-              <dd>{`20 ${t.unitProposals}`}</dd>
-            </div>
-          </dl>
-          <p className="paywall-price">{t.proposalPaywallPrice}</p>
-          <a
-            href="/pricing/"
-            className="btn btn-secondary btn-block paywall-go"
-            data-shipsite-cta=""
-            data-shipsite-moment="limit"
-            data-shipsite-offer="intro_first_period"
-          >
-            {t.offerButton}
-          </a>
-          <p className="fnote">{t.offerTerms}</p>
-          <p className="fnote">{t.proposalWorkaround}</p>
-        </aside>
+          {busy ? t.proposalWorking : !calcReady ? t.btnProposalWait : t.btnProposal}
+        </button>
+        <p className="proposal-value">{t.proposalValueLine}</p>
+      </div>
+      {hint ? (
+        <p className="proposal-hint" role="status">
+          {hint}
+        </p>
       ) : null}
-
       {phase === "not-connected" ? (
-        <div className="not-connected" role="status">
-          <p><strong>{t.proposalNotConnected}</strong> {t.proposalNotConnectedBody}</p>
-          <div className="proposal-actions">
-            <button type="button" className="btn btn-secondary" onClick={generate}>{t.btnRetry}</button>
-            <a href="#result" className="proposal-quiet-link">{t.proposalExport}</a>
+        <div className="proposal-state" data-state="not-connected" role="status">
+          <p>
+            <strong>{t.proposalNotConnected}</strong> {t.proposalNotConnectedBody}
+          </p>
+          <div className="proposal-state-actions">
+            <button type="button" className="btn-secondary" onClick={generate}>
+              {t.btnRetry}
+            </button>
+            <a className="quiet" href="#result">
+              {t.proposalExportCalc}
+            </a>
           </div>
         </div>
       ) : null}
-
-      {phase === "working" ? (
-        <p className="working-line" role="status" aria-live="polite">{t.proposalWorking}</p>
-      ) : null}
-
       {phase === "error" ? (
-        <p className="field-error" role="alert">{t.proposalFail}</p>
+        <p className="proposal-state" data-state="error" role="alert">
+          {t.proposalFail}
+        </p>
       ) : null}
-
+      {phase === "quota" && quota ? (
+        <LimitCard
+          offer={quota.offer === "studio" ? studioOffer : proOffer}
+          title={
+            quota.period === "daily_anonymous"
+              ? t.quotaAnonTitle
+              : quota.offer === "studio"
+                ? t.quotaProTitle
+                : t.quotaFreeTitle
+          }
+          limit={{
+            free: quota.period === "daily_anonymous" ? 1 : 30,
+            paid: quota.offer === "studio" ? 150 : 60,
+            unit: quotaUnit,
+          }}
+          freeLabel={t.limitFreeLabel}
+          paidLabel={quota.offer === "studio" ? t.limitPaidStudioLabel : t.limitPaidLabel}
+          workaround={quota.period === "daily_anonymous" ? t.quotaWorkaroundAnon : t.quotaWorkaroundMonth}
+        />
+      ) : null}
       {phase === "done" ? (
-        <div className="proposal-result" ref={resultRef}>
-          <h3>{t.proposalDone}</h3>
-          <pre className="proposal-doc">{doc}</pre>
-          <div className="proposal-actions">
-            <button type="button" className="btn btn-secondary" onClick={download}>{t.proposalExport}</button>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={() => {
-                navigator.clipboard
-                  .writeText(`${t.exportTitle}\n\n${doc}`)
-                  .then(() => setCopied(true))
-                  .catch(() => setCopied(false));
-              }}
-            >
+        <div className="proposal-doc-wrap">
+          <p className="proposal-done" role="status">
+            {t.proposalDone}
+          </p>
+          <div className="proposal-doc">{text}</div>
+          <div className="proposal-doc-actions">
+            <button type="button" className="btn-secondary" onClick={copyText}>
               {copied ? t.proposalCopied : t.proposalCopy}
+            </button>
+            <button type="button" className="btn-secondary" onClick={download}>
+              {t.proposalExport}
             </button>
           </div>
         </div>
       ) : null}
-    </div>
+    </section>
   );
 }

@@ -22,6 +22,7 @@ binding = "CF_VERSION_METADATA"
 NEXT_PUBLIC_SITE_URL = "https://prj-ac77d2f9-172-site-bc0178c4.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
 SHIPSITE_PROJECT_ID = "prj_ac77d2f9-172"
+WAFFO_STORE_ID = "STO_0RzdNjcaLIJqoy9u2gAQAV"
 PAYMENT_PROVIDER = "waffo"
 
 [env.preview]
@@ -44,6 +45,7 @@ binding = "CF_VERSION_METADATA"
 NEXT_PUBLIC_SITE_URL = "https://prj-ac77d2f9-172-site-bc0178c4.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "preview"
 SHIPSITE_PROJECT_ID = "prj_ac77d2f9-172"
+WAFFO_STORE_ID = "STO_0RzdNjcaLIJqoy9u2gAQAV"
 PAYMENT_PROVIDER = "waffo"
 
 # The site's own store: sessions, entitlements, proposals, contact messages
@@ -78,6 +80,7 @@ binding = "CF_VERSION_METADATA"
 NEXT_PUBLIC_SITE_URL = "https://prj-ac77d2f9-172-site-bc0178c4.shipsite-preview.dev"
 SHIPSITE_ENVIRONMENT = "production"
 SHIPSITE_PROJECT_ID = "prj_ac77d2f9-172"
+WAFFO_STORE_ID = "STO_0RzdNjcaLIJqoy9u2gAQAV"
 PAYMENT_PROVIDER = "waffo"
 
 [[env.production.d1_databases]]

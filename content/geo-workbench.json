@@ -1,0 +1,102 @@
+{
+  "title": "GEO Workbench: Free AI Search Visibility Audit",
+  "description": "Free GEO audit workbench: enter a URL or paste HTML to check how well AI search engines can read your site — a score per category with a concrete fix for every failed check.",
+  "h1": "GEO Workbench: Audit Your AI Search Visibility",
+  "heroText": "GEO Audit: enter a URL or paste a page's HTML to check, item by item, whether AI search engines can read your site. Four categories are scored independently, each failed check comes with one concrete fix.",
+  "ctas": [
+    {
+      "label": "Run the audit",
+      "href": "/geo-workbench/",
+      "primary": true
+    },
+    {
+      "label": "Request a GEO consultation",
+      "href": "/contact/",
+      "primary": false
+    },
+    {
+      "label": "Estimate your site costs first",
+      "href": "/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-it-checks",
+      "title": "What it checks",
+      "body": "The audit follows the four steps an AI engine takes when it crawls, reads and quotes a page — each is scored independently.",
+      "items": [
+        {
+          "title": "Crawler access",
+          "body": "Can the AI engines' crawlers read the page? If robots rules or access limits keep them out, even great content never gets quoted. See [robotstxt.org](https://www.robotstxt.org) for how robots.txt works and [llmstxt.org](https://llmstxt.org) for the llms.txt convention."
+        },
+        {
+          "title": "Structured data",
+          "body": "Does the page mark up its entity with Schema.org? Machines need that markup to confirm who you are and what you sell; [Google's structured-data documentation](https://developers.google.com/search/docs/appearance/structured-data) explains the vocabulary."
+        },
+        {
+          "title": "Title & headings",
+          "body": "Do the title and the heading outline state the page's topic in one sentence? AI engines use them to decide which question a page answers."
+        },
+        {
+          "title": "Quotable content",
+          "body": "Are there complete, self-contained question-and-answer passages? AI engines prefer to quote answers that stand on their own."
+        }
+      ]
+    },
+    {
+      "id": "how-to-use",
+      "title": "How to use it",
+      "body": "Three steps to a diagnosis report.",
+      "steps": [
+        {
+          "title": "Enter a URL or paste HTML",
+          "body": "Type the address of the page you want audited, or paste its source directly."
+        },
+        {
+          "title": "Item-by-item scoring",
+          "body": "Each of the four categories gets a score, with failed checks listed first."
+        },
+        {
+          "title": "Apply the fixes",
+          "body": "Every failed check comes with one concrete fix — change it and re-audit to compare."
+        }
+      ]
+    },
+    {
+      "id": "after-audit",
+      "title": "After the audit",
+      "body": "The report tells you what to improve; acting on it can go back through this site's toolchain. The builder turns a one-line brand and requirement description into an editable, exportable site, and the homepage cost calculator works out first-year and three-year costs for the SaaS and self-hosted routes line by line. Usage and paid tiers are on the [pricing page](/pricing/) (in Chinese); the scoring method is documented in the public [MoonAI repository](https://github.com/yueliangjiejie/ai-geo-marketing-service). For GEO work done for your site by our team, [request a GEO consultation](/contact/)."
+    }
+  ],
+  "faq": [
+    {
+      "question": "How is GEO different from SEO?",
+      "answer": "SEO targets the ranked lists of search engines; GEO targets being quoted by AI search and answer engines. Both rest on crawling and structured data, but GEO puts more weight on whether content can be lifted verbatim into an answer."
+    },
+    {
+      "question": "Which engines does the audit cover?",
+      "answer": "The AI search and answer engines that crawl the web. Whether they can read your page depends on crawler access, structured data, heading structure and the shape of your content."
+    },
+    {
+      "question": "Can I trust the score?",
+      "answer": "Every score is computed from objective signals on the page, and every failed check comes with a concrete fix. It measures the foundations of visibility — it does not predict how any engine will quote you. Checks that cannot be measured (for example live files in paste mode) are marked \u201cNot measured\u201d and do not count toward the score."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "GEO Workbench",
+    "applicationCategory": "WebApplication",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "GEO Workbench"
+    }
+  }
+}

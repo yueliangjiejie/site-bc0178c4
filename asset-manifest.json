@@ -7,21 +7,10 @@
     "/images/limits-orders-parcel.jpg",
     "/images/pricing-quote-print.jpg",
     "/images/vision-manifest.json",
-    "/images/entities/shopify-basic-annual.svg",
-    "/images/entities/ueeshop-package-5800.svg",
-    "/images/entities/4liang-member-4000.svg",
-    "/images/entities/szlogic-maintenance-15000.svg",
-    "/images/entities/pricing-price.svg",
-    "/images/entities/pricing-calculator.svg",
-    "/images/entities/pricing-quota.svg",
-    "/images/entities/pricing-cost-items.svg",
-    "/images/entities/pricing-signin.svg",
-    "/images/entities/shopify-basic-card-rate.svg",
-    "/images/entities/shopify-grow-card-rate.svg",
-    "/images/entities/shopify-advanced-card-rate.svg",
-    "/images/entities/shopify-plus-card-rate.svg",
-    "/images/entities/stripe-eea-standard-card.svg",
-    "/images/entities/stripe-uk-card.svg"
+    "/images/entities/fee-base-stripe.svg",
+    "/images/entities/fee-intl-card.svg",
+    "/images/entities/fee-fx.svg",
+    "/images/entities/fee-total-example.svg"
   ],
   "missing": []
 }

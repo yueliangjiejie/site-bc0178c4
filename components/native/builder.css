@@ -59,7 +59,7 @@
 }
 
 .bld-presets > span {
-  opacity: 0.75;
+  color: var(--text-muted, #5b6b66);
 }
 
 .bld-chip {

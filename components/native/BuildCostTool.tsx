@@ -1,10 +1,13 @@
 "use client";
 
-// SaaS 与自建成本测算器 (tool cost-roadmap). All computation happens in the
-// visitor's browser; nothing is uploaded (privacyNote). The result is the
-// 对账单: two ledgers, itemised rows each with its source URL and 取数日期,
-// the per-business-type advice, and a tickable launch checklist kept in
-// localStorage — visible, never folded into a closed <details>.
+// SaaS 与自建成本测算器 (tool cost-roadmap), staged as the approved comp
+// draws it: one ledger card, fields on the left, the 对账单 column on the
+// right, and a status line along the card's bottom edge. All computation
+// happens in the visitor's browser; nothing is uploaded (privacyLine). The
+// result is the 对账单: two route cards, an itemised ledger whose every
+// price carries its source URL and 取数日期, a three-year diff bar computed
+// from the real output, per-business-type advice, and a tickable launch
+// checklist kept in localStorage — visible, never folded into a <details>.
 
 import { useMemo, useRef, useState } from "react";
 import {
@@ -12,6 +15,7 @@ import {
   CHECKLIST_KEYS,
   OBSERVED_AT,
   computeCost,
+  formatMessage,
   usd,
   type BizType,
   type CostResult,
@@ -135,150 +139,184 @@ export default function BuildCostTool({ t, onResult }: { t: UiStrings; onResult?
     { value: "sea", label: t.optSea },
   ];
 
+  // 三年差额条：由真实计算结果得出，显示哪条路线更省、省多少。
+  let diff: { label: string; width: number } | null = null;
+  if (result) {
+    const more = result.saasThree >= result.selfThree ? t.ledgerSaas : t.ledgerSelf;
+    const less = result.saasThree >= result.selfThree ? t.ledgerSelf : t.ledgerSaas;
+    const gap = Math.abs(result.saasThree - result.selfThree);
+    const bigger = Math.max(result.saasThree, result.selfThree, 1);
+    const width = Math.max(8, Math.round((gap / bigger) * 100));
+    diff = { label: formatMessage(t.diffLabel, { more, less, amount: usd(gap) }), width };
+  }
+
   return (
     <div className="tool-card" data-tool="cost-roadmap" data-capability="cost-roadmap" data-operation="cost-roadmap" data-state={phase === "done" ? "success" : phase === "working" ? "working" : "idle"}>
-      <div className="tool-grid">
-        <label className="field">
-          <span>{t.fBusinesstype}</span>
-          <select data-tool-input="businesstype" value={input.bizType} onChange={(e) => set("bizType", e.target.value)}>
-            {bizOptions.map((o) => (
-              <option key={o.value} value={o.value}>{o.label}</option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
-          <span>{t.fMarket}</span>
-          <select data-tool-input="market" value={input.market} onChange={(e) => set("market", e.target.value)}>
-            {marketOptions.map((o) => (
-              <option key={o.value} value={o.value}>{o.label}</option>
-            ))}
-          </select>
-        </label>
-        <label className="field">
-          <span>{t.fAov}</span>
-          <input data-tool-input="aov" type="number" inputMode="decimal" min="1" placeholder={t.phAov} value={input.aov}
-            onChange={(e) => set("aov", e.target.value)} aria-invalid={input.aov !== "" && !positive(input.aov) ? true : undefined} />
-        </label>
-        <label className="field">
-          <span>{t.fSku}</span>
-          <input data-tool-input="sku" type="number" inputMode="numeric" min="1" placeholder={t.phSku} value={input.sku}
-            onChange={(e) => set("sku", e.target.value)} aria-invalid={input.sku !== "" && !positive(input.sku) ? true : undefined} />
-        </label>
-        <label className="field">
-          <span>{t.fOrders}</span>
-          <input data-tool-input="orders" type="number" inputMode="numeric" min="1" placeholder={t.phOrders} value={input.orders}
-            onChange={(e) => set("orders", e.target.value)} aria-invalid={input.orders !== "" && !positive(input.orders) ? true : undefined} />
-        </label>
+      <div className="tool-body">
+        <div className="tool-fields">
+          <label className="field">
+            <span>{t.fBusinesstype}</span>
+            <select data-tool-input="businesstype" value={input.bizType} onChange={(e) => set("bizType", e.target.value)}>
+              {bizOptions.map((o) => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            <span>{t.fMarket}</span>
+            <select data-tool-input="market" value={input.market} onChange={(e) => set("market", e.target.value)}>
+              {marketOptions.map((o) => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
+            </select>
+          </label>
+          <label className="field">
+            <span>{t.fAov}</span>
+            <input data-tool-input="aov" type="number" inputMode="decimal" min="1" placeholder={t.phAov} value={input.aov}
+              onChange={(e) => set("aov", e.target.value)} aria-invalid={input.aov !== "" && !positive(input.aov) ? true : undefined} />
+          </label>
+          <label className="field">
+            <span>{t.fSku}</span>
+            <input data-tool-input="sku" type="number" inputMode="numeric" min="1" placeholder={t.phSku} value={input.sku}
+              onChange={(e) => set("sku", e.target.value)} aria-invalid={input.sku !== "" && !positive(input.sku) ? true : undefined} />
+          </label>
+          <label className="field">
+            <span>{t.fOrders}</span>
+            <input data-tool-input="orders" type="number" inputMode="numeric" min="1" placeholder={t.phOrders} value={input.orders}
+              onChange={(e) => set("orders", e.target.value)} aria-invalid={input.orders !== "" && !positive(input.orders) ? true : undefined} />
+          </label>
+
+          {input.aov !== "" && input.sku !== "" && input.orders !== "" && !ready ? (
+            <p className="field-error" role="alert">{t.errorInvalid}</p>
+          ) : null}
+
+          <button
+            type="button"
+            className="btn btn-primary btn-calc"
+            data-jtbd-action="calculate"
+            aria-disabled={!ready || phase === "working" ? "true" : undefined}
+            aria-busy={phase === "working" ? "true" : undefined}
+            onClick={calculate}
+          >
+            {phase === "working" ? t.workingLine : ready ? t.btnCalc : t.btnNotReady}
+          </button>
+        </div>
+
+        <div className="tool-resultcol" aria-live="polite">
+          {phase === "idle" ? <p className="result-hint">{t.resultHint}</p> : null}
+
+          {phase === "working" ? (
+            <div className="working" role="status">
+              <p>{t.workingLine}</p>
+              <div className="pbar" role="progressbar" aria-label={t.workingLine} aria-valuemin={0} aria-valuemax={100}>
+                <div className="pfill" />
+              </div>
+            </div>
+          ) : null}
+
+          {phase === "done" && result && usedInput ? (
+            <div className="result" id="result" data-tool-output="" data-state="answered">
+              <h3 className="result-title">{t.resultLabel}</h3>
+              <div className="route-cards">
+                <div className="route-card route-saas">
+                  <h4>{t.ledgerSaas}</h4>
+                  <p className="route-total">{usd(result.saasFirst)}<span className="route-unit"> / {t.firstYear}</span></p>
+                  <p className="route-sub">{t.threeYear} {usd(result.saasThree)}</p>
+                </div>
+                <div className="route-card route-self">
+                  <h4>{t.ledgerSelf}</h4>
+                  <p className="route-total">{usd(result.selfFirst)}<span className="route-unit"> / {t.firstYear}</span></p>
+                  <p className="route-sub">{t.threeYear} {usd(result.selfThree)}</p>
+                </div>
+              </div>
+
+              <div className="table-wrap">
+                <table>
+                  <caption className="fnote">
+                    {t.dateLabel} {OBSERVED_AT} · {t.rowGmv} {usd(result.gmv)}／年（{t.gmvNote}）· {result.rateLabel}
+                  </caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">{t.colItem}</th>
+                      <th scope="col" className="num">{t.colSaas}</th>
+                      <th scope="col" className="num">{t.colSelf}</th>
+                      <th scope="col">{t.colSource}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {result.rows.map((row) => (
+                      <tr key={row.key}>
+                        <th scope="row">
+                          {row.label}
+                          {row.note ? <span className="fnote">{row.note}</span> : null}
+                        </th>
+                        <td className="num">{row.saas !== undefined ? usd(row.saas) : "—"}</td>
+                        <td className="num">
+                          {row.self !== undefined ? usd(row.self) : "—"}
+                          {row.firstOnly && row.self !== undefined ? <span className="fnote">{t.onceOnly}</span> : null}
+                        </td>
+                        <td>
+                          {row.source ? (
+                            <a className="link-quiet" href={row.source.url} target="_blank" rel="noopener noreferrer">{row.source.label}</a>
+                          ) : "—"}
+                        </td>
+                      </tr>
+                    ))}
+                    <tr className="total-row">
+                      <th scope="row">{t.rowFirstYearTotal}</th>
+                      <td className="num">{usd(result.saasFirst)}</td>
+                      <td className="num">{usd(result.selfFirst)}</td>
+                      <td />
+                    </tr>
+                    <tr className="total-row">
+                      <th scope="row">{t.rowThreeYearTotal}</th>
+                      <td className="num">{usd(result.saasThree)}</td>
+                      <td className="num">{usd(result.selfThree)}</td>
+                      <td />
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              {diff ? (
+                <div className="diffbar">
+                  <p className="bar-label"><span>{diff.label}</span><span>{t.diffByInput}</span></p>
+                  <div className="bar"><div className="fill" style={{ width: `${diff.width}%` }} /></div>
+                </div>
+              ) : null}
+
+              <div className="advice">
+                <h4>{t.adviceTitle}</h4>
+                <p>{ADVICE[advice]}</p>
+              </div>
+
+              <div className="checklist">
+                <h4>{t.checklistTitle}</h4>
+                <p className="fnote">{t.checklistNote}</p>
+                <ul className="check-list">
+                  {CHECKLIST_KEYS.map((key) => (
+                    <li key={key}>
+                      <label>
+                        <input type="checkbox" checked={checked.includes(key)} onChange={() => toggle(key)} />
+                        <span>{t[key as keyof UiStrings] as string}</span>
+                      </label>
+                    </li>
+                  ))}
+                </ul>
+                <div className="check-actions">
+                  <button type="button" className="btn btn-secondary" onClick={copyChecklist}>
+                    {copyState === "ok" ? t.copied : t.copyChecklist}
+                  </button>
+                  <button type="button" className="btn btn-secondary" onClick={downloadChecklist}>{t.downloadChecklist}</button>
+                </div>
+                {copyState === "fail" ? <p className="field-error" role="alert">{t.copyFailed}</p> : null}
+              </div>
+            </div>
+          ) : null}
+        </div>
       </div>
 
-      {input.aov !== "" && input.sku !== "" && input.orders !== "" && !ready ? (
-        <p className="field-error" role="alert">{t.errorInvalid}</p>
-      ) : null}
-
-      <button
-        type="button"
-        className="btn btn-primary btn-calc"
-        data-jtbd-action="calculate"
-        aria-disabled={!ready || phase === "working" ? "true" : undefined}
-        aria-busy={phase === "working" ? "true" : undefined}
-        onClick={calculate}
-      >
-        {phase === "working" ? t.workingLine : ready ? t.btnCalc : t.btnNotReady}
-      </button>
-      {phase === "working" ? <p className="working-line" role="status">{t.workingLine}</p> : null}
-
-      {phase === "done" && result && usedInput ? (
-        <div className="result" id="result" data-tool-output="" data-state="answered">
-          <h3 className="result-title">{t.resultLabel}</h3>
-          <div className="verdict">
-            <div className="verdict-card ledger-saas">
-              <h4>{t.ledgerSaas}</h4>
-              <p className="verdict-total">{usd(result.saasFirst)}<span className="verdict-unit"> / {t.firstYear}</span></p>
-              <p className="verdict-sub">{t.threeYear} {usd(result.saasThree)}</p>
-            </div>
-            <div className="verdict-card ledger-self">
-              <h4>{t.ledgerSelf}</h4>
-              <p className="verdict-total">{usd(result.selfFirst)}<span className="verdict-unit"> / {t.firstYear}</span></p>
-              <p className="verdict-sub">{t.threeYear} {usd(result.selfThree)}</p>
-            </div>
-          </div>
-
-          <div className="table-wrap">
-            <table>
-              <caption className="fnote">
-                {t.dateLabel} {OBSERVED_AT} · {t.rowGmv} {usd(result.gmv)}／年（{t.gmvNote}）· {result.rateLabel}
-              </caption>
-              <thead>
-                <tr>
-                  <th scope="col">{t.colItem}</th>
-                  <th scope="col" className="num">{t.colSaas}</th>
-                  <th scope="col" className="num">{t.colSelf}</th>
-                  <th scope="col">{t.colSource}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {result.rows.map((row) => (
-                  <tr key={row.key}>
-                    <th scope="row">
-                      {row.label}
-                      {row.note ? <span className="fnote">{row.note}</span> : null}
-                    </th>
-                    <td className="num">{row.saas !== undefined ? usd(row.saas) : "—"}</td>
-                    <td className="num">
-                      {row.self !== undefined ? usd(row.self) : "—"}
-                      {row.firstOnly && row.self !== undefined ? <span className="fnote">{t.onceOnly}</span> : null}
-                    </td>
-                    <td>
-                      {row.source ? (
-                        <a className="link-quiet" href={row.source.url} target="_blank" rel="noopener noreferrer">{row.source.label}</a>
-                      ) : "—"}
-                    </td>
-                  </tr>
-                ))}
-                <tr className="total-row">
-                  <th scope="row">{t.rowFirstYearTotal}</th>
-                  <td className="num">{usd(result.saasFirst)}</td>
-                  <td className="num">{usd(result.selfFirst)}</td>
-                  <td />
-                </tr>
-                <tr className="total-row">
-                  <th scope="row">{t.rowThreeYearTotal}</th>
-                  <td className="num">{usd(result.saasThree)}</td>
-                  <td className="num">{usd(result.selfThree)}</td>
-                  <td />
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div className="advice">
-            <h4>{t.adviceTitle}</h4>
-            <p>{ADVICE[advice]}</p>
-          </div>
-
-          <div className="checklist">
-            <h4>{t.checklistTitle}</h4>
-            <p className="fnote">{t.checklistNote}</p>
-            <ul className="check-list">
-              {CHECKLIST_KEYS.map((key) => (
-                <li key={key}>
-                  <label>
-                    <input type="checkbox" checked={checked.includes(key)} onChange={() => toggle(key)} />
-                    <span>{t[key as keyof UiStrings] as string}</span>
-                  </label>
-                </li>
-              ))}
-            </ul>
-            <div className="check-actions">
-              <button type="button" className="btn btn-secondary" onClick={copyChecklist}>
-                {copyState === "ok" ? t.copied : t.copyChecklist}
-              </button>
-              <button type="button" className="btn btn-secondary" onClick={downloadChecklist}>{t.downloadChecklist}</button>
-            </div>
-            {copyState === "fail" ? <p className="field-error" role="alert">{t.copyFailed}</p> : null}
-          </div>
-        </div>
-      ) : null}
+      <p className="tool-statusline">{t.privacyLine}</p>
     </div>
   );
 }

@@ -1,35 +1,34 @@
 {
-  "title": "隐私说明 — 独立站网页开发",
-  "description": "免费测算在你的浏览器里完成，输入不上传；生成云端 AI 需求书时，填写内容会发送到本站服务器。本页说明这两条路径的数据去向与留存。",
-  "h1": "隐私说明",
-  "heroText": "独立站网页开发的数据流向只有两条：免费测算在你自己的设备上完成，填写内容不上传；生成云端 AI 需求书时，你填写的业务类型、目标市场、客单价、SKU 数量与预计月订单会发送到本站服务器，用于生成那份可发给服务商或开发方的中文需求书。",
-  "ctas": [
-    {
-      "label": "查看 Cookie 说明",
-      "href": "/cookies/",
-      "primary": false
-    }
-  ],
+  "title": "隐私政策 — 独立站网页开发",
+  "description": "独立站网页开发 的隐私政策：数据实践、承诺与联系方式。",
+  "h1": "隐私政策",
+  "heroText": "本页说明 独立站网页开发 的隐私政策。最后更新见页脚版权年份；实践如有变更会先更新本页。",
+  "ctas": [],
   "sections": [
     {
-      "id": "free-lane",
-      "title": "免费测算：不出你的设备",
-      "body": "成本测算、卡费率计算的全部计算在你的浏览器里完成。你不登录、不留联系方式，输入的数字和算出的首年成本、三年成本明细都只存在你设备上，本站服务器收不到。"
+      "id": "data-categories",
+      "title": "我们收集哪些数据",
+      "body": "本站处理以下类别的数据：What a visitor gives the tool (files, text, settings)（来源：the visitor；用途：to do the job the visitor asked for；保留：only for the request; not kept after it unless the visitor saves it；处理方：the visitor's own browser, or Gemini Flash 档（站长自有密钥） for the paid tools that run on a server；法律依据：contract）；Account email（来源：the visitor, at sign-in；用途：sign-in, purchases and the receipts and notices that go with them；保留：while the account is open, then deleted on request；处理方：the site's sign-in provider；法律依据：contract）；Payment details（来源：the visitor, at checkout；用途：to take payment；保留：held by the payment provider, never by this site；处理方：the hosted payment provider；法律依据：contract）。超出所述范围的个人数据不会被收集。 为了解哪些页面对访客有用，正式站会以汇总方式统计页面浏览和点击次数。统计不使用 Cookie、不使用访客或会话标识、不读取或写入你设备上的任何存储，各次记录互不关联，也无法关联到你本人；浏览器发送“请勿跟踪”或“全球隐私控制”信号时不会被统计。"
     },
     {
-      "id": "cloud-lane",
-      "title": "云端需求书：发送什么",
-      "body": "生成 AI 需求书是付费功能。这一步会把你在测算器里填写的输入内容发送到本站服务器，交给更强的云端文本模型生成结构化需求文件；生成所需的最少内容之外，不会附加你的其他信息。计费方式见[价格与套餐](/pricing/)页；生成结果按计费周期内有效的方式保存，供你在当月额度内重复取用。"
+      "id": "processors",
+      "title": "数据处理方",
+      "body": "处理这些数据的一方：the visitor's own browser, or Gemini Flash 档（站长自有密钥） for the paid tools that run on a server：What a visitor gives the tool (files, text, settings)；the site's sign-in provider：Account email；the hosted payment provider：Payment details。除此之外，数据不会提供给其他任何一方。"
     },
     {
       "id": "retention",
-      "title": "留存与删除",
-      "body": "通过留言表单写来的信只用于回复你的问题，处理完即不再留作他用。购买与扣费记录按支付渠道的要求保存，用于对账与退款。想删除与来信有关的内容，通过[联系页](/contact/)写信即可，站长会照办。"
+      "title": "数据保留",
+      "body": "各类数据的保留期限：What a visitor gives the tool (files, text, settings)：only for the request; not kept after it unless the visitor saves it；Account email：while the account is open, then deleted on request；Payment details：held by the payment provider, never by this site。期限届满后数据会被删除。"
     },
     {
-      "id": "third-parties",
-      "title": "第三方",
-      "body": "本站不接广告，不接第三方追踪脚本。付费走的是支付渠道自身的流程，你的支付信息不经本站服务器存储。[使用条款](/terms/)页说明了双方的责任边界，[Cookie 说明](/cookies/)页列出了本站实际写入浏览器的少量记录。"
+      "id": "rights-contact",
+      "title": "你的权利",
+      "body": "你有权了解、更正或要求删除与你相关的数据。通过本站页面提供的联系渠道提出请求，运营者会在合理时限内回应。"
+    },
+    {
+      "id": "non-affiliation",
+      "title": "非官方声明",
+      "body": "本站是独立的非官方资料站，与其所介绍的产品或商标持有者无从属、赞助或背书关系。所有商标归其各自持有者所有。"
     },
     {
       "id": "your-files",
@@ -39,11 +38,8 @@
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@type": "Article",
-    "headline": "隐私说明",
-    "publisher": {
-      "@type": "Organization",
-      "name": "独立站网页开发"
-    }
+    "@type": "WebPage",
+    "name": "隐私政策",
+    "dateModified": "2026-12-12"
   }
 }

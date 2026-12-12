@@ -63,9 +63,11 @@ type Marks = {
 
 const TAG = /^[a-z0-9][a-z0-9_.-]{0,39}$/i;
 
-/** Whether an offer can be shown: words for its button, a funnel id, and a link straight to checkout. */
+/** Whether an offer can be shown: words for its button, a funnel id, and a same-origin link —
+ *  `/api/pay/checkout…` straight to checkout, or a page link while the site launches free first
+ *  (no checkout control exists until payments connect; the card then leads to the pricing page). */
 export function offerIsShowable(offer: PaywallOffer | null | undefined): offer is PaywallOffer {
-  return Boolean(offer && TAG.test(offer.id) && TAG.test(offer.tierId) && offer.button.trim() && /^\/api\/pay\/checkout(?:[/?#]|$)/.test(offer.href));
+  return Boolean(offer && TAG.test(offer.id) && TAG.test(offer.tierId) && offer.button.trim() && /^\/(?!\/)/.test(offer.href));
 }
 
 // ---- One offer per moment: the page-level registry ----
@@ -155,8 +157,17 @@ function cardMarks(moment: PaywallMoment, offer: PaywallOffer, marks: Marks): Re
   return out;
 }
 
+const CHECKOUT_HREF_RE = /^\/api\/pay\/checkout(?:[/?#]|$)/;
+
 function ctaMarks(moment: PaywallMoment, offer: PaywallOffer, marks: Marks): Record<string, string> {
-  const out: Record<string, string> = { "data-shipsite-cta": "", "data-shipsite-moment": moment, "data-shipsite-offer": offer.id, "data-shipsite-checkout": "", "data-product": offer.tierId };
+  const out: Record<string, string> = { "data-shipsite-cta": "", "data-shipsite-moment": moment, "data-shipsite-offer": offer.id };
+  // 免费首launch（publicSalesAllowed=false）：指向价格页的 offer 不是结账
+  // 控件，不带 data-shipsite-checkout / data-product；href 换回结账地址后
+  // 标记自动回来。
+  if (CHECKOUT_HREF_RE.test(offer.href)) {
+    out["data-shipsite-checkout"] = "";
+    out["data-product"] = offer.tierId;
+  }
   if (marks.variant && TAG.test(marks.variant)) out["data-shipsite-variant"] = marks.variant;
   return out;
 }

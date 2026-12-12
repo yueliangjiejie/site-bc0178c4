@@ -1,11 +1,11 @@
 {
   "name": "独立站网页开发",
   "short_name": "独立站网页开发",
-  "description": "在浏览器里免费测算外贸独立站首年与三年成本：SaaS 与自建双路线对照、逐项明细、卡费率计算与上线清单，每个价格带来源网址与取数日期。",
+  "description": "在浏览器里免费测算独立站建站成本、一句话生成独立站草稿、并对任意网页做免登录的 GEO 体检；每个价格带来源网址与取数日期。",
   "start_url": "/",
   "display": "browser",
-  "background_color": "#f1f4f1",
-  "theme_color": "#f1f4f1",
+  "background_color": "#f1f4f2",
+  "theme_color": "#f1f4f2",
   "icons": [
     {
       "src": "/favicon.svg",

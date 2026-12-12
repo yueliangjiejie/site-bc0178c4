@@ -1,17 +1,17 @@
 /* 组件层样式：对账单视觉。与 globals.css 的 token 保持同一组色值。 */
 :root {
-  --bg2: #f1f4f1;
+  --bg2: #f1f4f2;
   --surface2: #ffffff;
-  --surface-alt2: #e8eee9;
-  --ink2: #1b2a2a;
-  --muted2: #51615d;
-  --line2: #d3ddd6;
-  --accent2: #0e7a5c;
-  --accent-hover2: #0b634b;
-  --accent-press2: #09523e;
-  --accent-soft2: #dcebe3;
-  --blue2: #1d5c8a;
-  --radius2: 10px;
+  --surface-alt2: #e5ece8;
+  --ink2: #17262c;
+  --muted2: #5b6b66;
+  --line2: #c7d2cc;
+  --accent2: #0b5d4e;
+  --accent-hover2: #094c40;
+  --accent-press2: #08453a;
+  --accent-soft2: #e3eee8;
+  --blue2: #6b5216;
+  --radius2: 8px;
   --radius-lg2: 14px;
 }
 
@@ -37,6 +37,15 @@
 .menu-panel { position: absolute; right: 0; top: calc(100% + 8px); background: var(--surface2); border: 1px solid var(--line2); border-radius: var(--radius2); box-shadow: 0 8px 24px rgba(27, 42, 42, 0.12); padding: 8px; min-width: 180px; z-index: 40; }
 .menu-panel a { display: block; padding: 12px 14px; color: var(--ink2); text-decoration: none; border-radius: 8px; }
 .menu-panel a:hover, .menu-panel a[aria-current="page"] { background: var(--accent-soft2); color: var(--accent2); }
+/* 桌面导航的指南下拉：页眉四链接成组（成本测算/价格/联系 + 指南组） */
+.nav-group { position: relative; }
+.nav-group > summary { list-style: none; cursor: pointer; color: var(--ink2); padding: 8px 4px; font-size: 15px; }
+.nav-group > summary::-webkit-details-marker { display: none; }
+.nav-group > summary::after { content: ""; display: inline-block; margin-left: 6px; border-left: 4px solid transparent; border-right: 4px solid transparent; border-top: 5px solid var(--muted2); vertical-align: middle; transition: transform 0.15s ease; }
+.nav-group[open] > summary::after { transform: rotate(180deg); }
+.nav-group .menu-panel { left: 0; right: auto; }
+.nav-group .menu-panel a { display: flex; align-items: center; min-height: 44px; padding: 10px 12px; }
+.menu-group-label { font-size: 13px; color: var(--muted2); padding: 8px 14px 2px; }
 
 .site-footer { margin-top: 72px; background: var(--surface-alt2); border-top: 1px solid var(--line2); }
 .footer-grid { display: grid; grid-template-columns: 2fr 1.2fr 1.2fr 1.2fr; gap: 32px; padding-top: 40px; padding-bottom: 24px; }
@@ -47,18 +56,18 @@
 .footer-note { border-top: 1px solid var(--line2); padding-top: 18px; padding-bottom: 28px; color: var(--muted2); font-size: 13px; }
 .footer-brand { margin-bottom: 4px; font-weight: 600; color: var(--ink2); }
 
-/* ---------- 首页首屏 ---------- */
-.home-top { display: grid; grid-template-columns: 5fr 7fr; gap: 40px; padding-top: 48px; padding-bottom: 24px; align-items: start; }
-.home-hero h1 { font-family: var(--font-display, serif); font-size: 34px; line-height: 1.25; margin: 0 0 14px; text-wrap: balance; }
+/* ---------- 首页首屏：标题一行在上，工具卡居中为首屏主角，导语在工具下方 ---------- */
+.home-top { display: grid; justify-items: center; gap: 20px; padding-top: 40px; padding-bottom: 28px; }
+.home-title { font-family: var(--font-display, serif); font-size: clamp(26px, 3.4vw, 38px); line-height: 1.25; margin: 0; text-align: center; text-wrap: balance; max-width: 30ch; }
 .lede { font-size: 16px; line-height: 1.7; color: var(--ink2); margin: 0 0 18px; max-width: 42ch; }
-.home-meta { color: var(--muted2); font-size: 14px; line-height: 1.6; }
-.home-ctas { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
-.home-ctas a.btn-primary { text-align: center; justify-content: center; }
-.home-ctas .quiet { color: var(--blue2); font-size: 14px; text-decoration: underline; padding: 8px 2px; }
-.home-tool { background: var(--surface2); border: 1px solid var(--line2); border-radius: var(--radius-lg2); padding: 24px; }
+.home-tool { width: 100%; max-width: none; background: var(--surface2); border: 1px solid var(--line2); border-radius: var(--radius-lg2); padding: 24px; }
+.hero-intro { text-align: center; color: var(--muted2); font-size: 15px; line-height: 1.7; max-width: 68ch; margin: 0; text-wrap: pretty; }
+.hero-ctas { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
+.hero-ctas .quiet { color: var(--blue2); font-size: 14px; text-decoration: underline; padding: 10px 2px; }
+@media (max-width: 720px) { .home-tool { padding: 16px; } .hero-ctas { flex-direction: column; align-items: center; gap: 2px; } }
 
 /* ---------- 区块与长文案 ---------- */
-.page-section { padding-top: 40px; max-width: 780px; margin-inline: auto; }
+.page-section { padding-top: 40px; max-width: 780px; }
 .page-section:has(.section-grid) { max-width: 1040px; }
 .page-section h2 { font-family: var(--font-display, serif); font-size: 24px; margin: 0 0 14px; }
 .section-body { line-height: 1.75; margin: 0 0 14px; }
@@ -67,6 +76,11 @@
 .step-list li::marker { color: var(--accent2); font-weight: 600; }
 .point-title { font-size: 16px; margin: 0 0 4px; font-weight: 600; }
 .point-list p, .step-list p { margin: 0; line-height: 1.75; color: var(--ink2); }
+/* 宽屏上把「标题+长句」的点列表排成两栏：标签在左、说明在右，每项可扫读。 */
+@media (min-width: 720px) {
+  .point-list li { display: grid; grid-template-columns: minmax(10rem, 15rem) 1fr; column-gap: 16px; align-items: start; }
+  .point-list li .point-title { margin: 0; }
+}
 .body-link { color: var(--blue2); text-decoration: underline; }
 .body-link:hover { color: var(--accent2); }
 .table-wrap { margin: 16px 0 8px; overflow-x: auto; }
@@ -77,7 +91,8 @@ table.ledger td { padding: 10px 12px; border-bottom: 1px solid var(--line2); }
 table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 700; }
 .num { font-variant-numeric: tabular-nums; text-align: right; }
 /* ---------- 价格页档卡 ---------- */
-.doc-top { max-width: 780px; margin: 0 auto; padding-top: 48px; }
+.doc-top { padding-top: 48px; }
+.doc-top > * { max-width: 780px; }
 .plans-section { padding-top: 24px; max-width: 1040px; }
 .plan-list { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; }
 .plan-card { background: var(--surface2); border-radius: var(--radius-lg2); padding: 22px 20px; display: grid; gap: 12px; align-content: start; }
@@ -111,16 +126,28 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 .btn-primary { background: var(--accent2); color: #ffffff; border-color: var(--accent2); }
 .btn-primary:hover { background: var(--accent-hover2); }
 .btn-primary:active { background: var(--accent-press2); }
-.btn-primary[aria-disabled="true"] { background: var(--accent-soft2); border-color: var(--accent-soft2); color: #6d7f78; cursor: not-allowed; }
+.btn-primary[aria-disabled="true"] { background: var(--accent-soft2); border-color: var(--accent-soft2); color: #4a6b60; cursor: not-allowed; }
 .btn-primary[aria-busy="true"] { opacity: 0.85; cursor: progress; }
 .btn-secondary { background: var(--surface2); color: var(--accent2); border-color: var(--accent2); }
 .btn-secondary:hover { background: var(--accent-soft2); }
 .btn-secondary:active { background: #c8ded2; }
 .btn-block { width: 100%; }
-/* 工具里的主按钮是按钮不是横幅：网格子项默认拉伸，这里收成正常按钮尺寸 */
-.btn-calc { justify-self: start; min-width: 220px; }
-.working-line { color: var(--muted2); font-size: 14px; display: flex; align-items: center; gap: 10px; }
-.working-line progress { accent-color: var(--accent2); width: 160px; }
+/* 工具里的主按钮：左侧栏内全宽，未就绪降对比不变形 */
+.btn-calc { width: 100%; }
+.tool-body { display: grid; grid-template-columns: minmax(260px, 320px) 1fr; gap: 28px; align-items: start; }
+.tool-fields { display: grid; gap: 14px; }
+.tool-resultcol { background: var(--surface-alt2); border: 2px dashed var(--line2); border-radius: var(--radius2); padding: 16px; min-height: 220px; }
+.tool-resultcol:has(.result) { background: var(--surface2); border: 1px solid var(--line2); }
+.tool-resultcol .result { border-top: none; padding-top: 0; }
+.result-hint { color: var(--muted2); font-size: 14px; line-height: 1.6; margin: 0; }
+.working { display: grid; gap: 10px; }
+.working p { margin: 0; color: var(--muted2); font-size: 14px; }
+.pbar { height: 10px; border-radius: 5px; background: var(--surface2); overflow: hidden; border: 1px solid var(--line2); }
+.pfill { height: 100%; width: 36%; border-radius: 5px; background: var(--accent2); animation: pbar-slide 1.1s ease-in-out infinite; }
+@keyframes pbar-slide { from { margin-left: -36%; } to { margin-left: 100%; } }
+@media (prefers-reduced-motion: reduce) { .pfill { animation: none; width: 100%; opacity: 0.5; } }
+.tool-statusline { margin: 0; font-size: 13px; line-height: 1.6; color: var(--muted2); }
+@media (max-width: 880px) { .tool-body { grid-template-columns: 1fr; } }
 
 .result { border-top: 1px solid var(--line2); padding-top: 16px; display: grid; gap: 12px; }
 .result-title { font-size: 18px; margin: 0; font-family: var(--font-display, serif); }
@@ -132,7 +159,25 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 .verdict-saas .verdict-total { color: var(--blue2); }
 .verdict-self .verdict-total { color: var(--accent2); }
 .advice { background: var(--accent-soft2); border-radius: var(--radius2); padding: 12px 14px; font-size: 14px; line-height: 1.6; }
+.advice h4 { margin: 0 0 6px; font-size: 14px; }
 .link-quiet { color: var(--blue2); font-size: 14px; text-decoration: underline; padding: 6px 0; display: inline-block; }
+
+/* 首屏对账单结果列：路线卡、三年差额条（由真实计算结果绘制） */
+.route-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.route-card { border: 1px solid var(--line2); border-radius: var(--radius2); padding: 12px 14px; background: var(--surface-alt2); display: grid; gap: 4px; align-content: start; }
+.route-card h4 { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted2); }
+.route-total { margin: 0; font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
+.route-unit { font-size: 13px; font-weight: 400; color: var(--muted2); }
+.route-sub { margin: 0; font-size: 13px; color: var(--muted2); font-variant-numeric: tabular-nums; }
+.route-saas .route-total { color: var(--blue2); }
+.route-self .route-total { color: var(--accent2); }
+.diffbar { display: grid; gap: 8px; }
+.bar-label { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 0; font-size: 13px; color: var(--ink2); }
+.bar-label span:last-child { color: var(--muted2); }
+.bar { height: 10px; border-radius: 5px; background: var(--surface-alt2); overflow: hidden; }
+.bar .fill { height: 100%; border-radius: 5px; background: var(--accent2); }
+@media (max-width: 640px) { .route-cards { grid-template-columns: 1fr; } }
+.checklist h4 { font-size: 16px; margin: 0; }
 
 .checklist { border-top: 1px solid var(--line2); padding-top: 14px; display: grid; gap: 10px; }
 .checklist h3 { font-size: 16px; margin: 0; }
@@ -198,3 +243,80 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 @media (max-width: 720px) {
   .section-grid, .section-grid.wide-media { grid-template-columns: 1fr; gap: 20px; }
 }
+
+/* ---------- GEO Audit 工作台（/geo-workbench/） ---------- */
+.geo-top { padding-top: 40px; }
+.geo-title { font-family: var(--font-display, serif); font-size: 32px; margin: 0 0 16px; text-wrap: balance; }
+.geo-workbench { background: var(--surface2); border: 1px solid var(--line2); border-radius: var(--radius-lg2); padding: 24px; display: grid; gap: 20px; }
+.geo-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; align-items: start; }
+.geo-inputs { display: grid; gap: 14px; align-content: start; }
+.geo-note { font-size: 13px; color: var(--muted2); line-height: 1.55; margin: 0; }
+.geo-clear { background: none; border: none; padding: 6px 0; color: var(--blue2); font-size: 13px; text-decoration: underline; cursor: pointer; text-align: left; min-height: 28px; font-family: inherit; }
+.geo-clear:hover { color: var(--accent2); }
+.geo-capability-actions { display: grid; gap: 8px; }
+.geo-status-line { color: var(--muted2); font-size: 14px; display: flex; align-items: center; gap: 10px; min-height: 1.4em; margin: 0; }
+.geo-status-line progress { accent-color: var(--accent2); width: 160px; }
+.geo-privacy { border-top: 1px solid var(--line2); padding-top: 12px; font-size: 13px; color: var(--muted2); line-height: 1.6; margin: 0; }
+.geo-out { border-left: 1px solid var(--line2); padding-left: 24px; min-height: 340px; }
+.geo-out[data-filled="false"] { border: 2px dashed var(--line2); border-left: 2px dashed var(--line2); border-radius: var(--radius2); display: grid; place-items: center; padding: 24px; }
+.geo-empty-hint { color: var(--muted2); font-size: 14px; text-align: center; margin: 0; max-width: 34ch; }
+.geo-error { color: var(--bad-ink, #7e2626); background: var(--bad-soft, #f3dede); border-radius: var(--radius2); padding: 14px 16px; font-size: 14px; line-height: 1.6; margin: 0; }
+.geo-notice { background: var(--warn-soft, #f2ead9); color: var(--warn-ink, #6b4514); border-radius: var(--radius2); padding: 10px 14px; font-size: 13px; line-height: 1.6; margin: 0; }
+.geo-archived-banner { font-size: 13px; color: var(--blue2); background: var(--surface-alt2); border-radius: var(--radius2); padding: 8px 12px; margin: 0; }
+.geo-report { display: grid; gap: 18px; animation: geo-in 0.4s ease both; }
+@keyframes geo-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.geo-total-head { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; border-bottom: 1px solid var(--line2); padding-bottom: 14px; }
+.geo-total { display: flex; align-items: baseline; gap: 6px; }
+.geo-total-num { font-size: 40px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; color: var(--accent2); }
+.geo-total-label { font-size: 13px; color: var(--muted2); }
+.geo-total-side { min-width: 0; flex: 1; }
+.geo-target { margin: 0 0 4px; font-size: 15px; font-weight: 600; word-break: break-all; }
+.geo-firstfixes h3 { font-size: 16px; margin: 0 0 10px; }
+.geo-items { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.geo-item { padding: 10px 12px; border-radius: var(--radius2); background: var(--surface-alt2); }
+.geo-item.geo-fail { background: var(--bad-soft, #f3dede); }
+.geo-item.geo-warn { background: var(--warn-soft, #f2ead9); }
+.geo-item-head { display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.geo-item-head strong { font-size: 14px; }
+.geo-item-group { font-size: 13px; color: var(--muted2); margin-left: auto; }
+.geo-chip { font-size: 13px; font-weight: 600; padding: 1px 8px; border-radius: 4px; white-space: nowrap; }
+.geo-chip-pass { background: var(--ok-soft, #dcebe4); color: var(--ok-ink, #0a5a44); }
+.geo-chip-warn { background: #ffffff; color: var(--warn-ink, #6b4514); }
+.geo-chip-fail { background: #ffffff; color: var(--bad-ink, #7e2626); }
+.geo-chip-na { background: transparent; color: var(--muted2); border: 1px solid var(--line2); }
+.geo-evidence, .geo-fix { margin: 6px 0 0; font-size: 13px; line-height: 1.6; color: var(--ink2); white-space: pre-line; word-break: break-word; }
+.geo-evidence > span, .geo-fix > span { color: var(--muted2); margin-right: 4px; }
+.geo-fix > span { font-weight: 600; }
+.geo-group { border-top: 1px solid var(--line2); padding-top: 14px; }
+.geo-group-head { display: flex; align-items: center; gap: 10px; }
+.geo-group-head h3 { font-size: 16px; margin: 0; white-space: nowrap; }
+.geo-score { font-variant-numeric: tabular-nums; font-weight: 700; font-size: 18px; color: var(--accent2); min-width: 2.2em; text-align: right; }
+.geo-bar { flex: 1; height: 6px; border-radius: 3px; background: var(--surface-alt2); overflow: hidden; }
+.geo-bar > span { display: block; height: 100%; background: var(--accent2); border-radius: 3px; }
+.geo-report-actions { border-top: 1px solid var(--line2); padding-top: 14px; display: grid; gap: 10px; justify-items: start; }
+.geo-report-quiet { display: flex; gap: 18px; flex-wrap: wrap; }
+.geo-archive { border-top: 1px solid var(--line2); padding-top: 14px; }
+.geo-archive h3 { font-size: 15px; margin: 0 0 8px; }
+.geo-archive-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.geo-archive-list li { display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; font-size: 13px; padding: 6px 0; border-bottom: 1px solid var(--line2); }
+.geo-arch-label { font-weight: 600; word-break: break-all; min-width: 0; }
+.geo-arch-meta { color: var(--muted2); font-variant-numeric: tabular-nums; }
+.geo-arch-actions { margin-left: auto; display: flex; gap: 10px; }
+.geo-mini { background: none; border: 1px solid var(--line2); border-radius: 6px; padding: 4px 10px; min-height: 28px; font-size: 13px; color: var(--ink2); cursor: pointer; font-family: inherit; }
+.geo-mini:hover { border-color: var(--accent2); color: var(--accent2); }
+/* 页面两栏：说明 lead + 四类检查横条卡 */
+.geo-lead-cols { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 24px 44px; align-items: start; }
+.geo-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.geo-cards li { background: var(--surface-alt2); border-radius: var(--radius2); padding: 12px 16px; }
+.geo-cards strong { display: block; margin-bottom: 2px; font-size: 15px; }
+.geo-cards p { margin: 0; font-size: 14px; line-height: 1.6; color: var(--ink2); }
+.geo-closing { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+@media (max-width: 900px) {
+  .geo-grid { grid-template-columns: 1fr; }
+  .geo-out { border-left: none; padding-left: 0; min-height: 0; }
+  .geo-lead-cols { grid-template-columns: 1fr; gap: 20px; }
+}
+
+/* 未就绪的主按钮：同色降低对比、文字说明在等什么（one-path 规则）。
+   按钮保持可按——按下时工具给出指向缺失输入的报错，而不是无声返回。 */
+.btn-primary.not-ready { opacity: 0.55; }
