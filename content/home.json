@@ -1,16 +1,21 @@
 {
-  "title": "独立站网页开发：SaaS 与自建建站成本测算器",
-  "description": "免费测算独立站两条路线的首年与三年总成本：填业务类型、目标市场、客单价、SKU 数与月订单，浏览器内算完 SaaS 与自建对照，逐项明细附来源与取数日期。",
-  "h1": "独立站网页开发：先算清 SaaS 与自建两条路线",
-  "heroText": "填五项业务情况——业务类型、目标市场、客单价、SKU 数量、预计月订单，当场算出 SaaS 建站与自建 WordPress 两条路线的首年和三年总成本，逐项明细都附来源网址与取数日期。计算全部在你的浏览器里完成，不需要登录，输入也不上传。这个独立站网页开发测算器免费使用；想把结果写成能直接发出去的需求书，再考虑付费的专业版。",
+  "title": "独立站网页开发：建站费用测算器与 SaaS、自建成本对照",
+  "description": "输入业务类型、客单价与预计订单，浏览器内当场算出 SaaS 平台与 WordPress 自建两条路线的首年、三年总成本和逐项明细，每项附来源与取数日期，免费不登录。",
+  "h1": "独立站网页开发成本测算器",
+  "heroText": "填入你的业务类型、目标市场、客单价、SKU 数量和预计月订单，当场得到 SaaS 平台与 WordPress 自建两条路线的首年和三年总成本，逐项列出花了什么钱、多少钱、数字从哪来。测算在浏览器里完成，免费，不用注册。每项价格都带来源网址和取数日期，你可以核对每一条，再决定把预算投在哪条路线。",
   "ctas": [
     {
-      "label": "开始测算",
+      "label": "测我的两条路线成本",
       "href": "/",
       "primary": true
     },
     {
-      "label": "看价格与套餐",
+      "label": "先看卡费率怎么算",
+      "href": "/payment-fees/",
+      "primary": false
+    },
+    {
+      "label": "看需求书套餐价格",
       "href": "/pricing/",
       "primary": false
     }
@@ -18,168 +23,166 @@
   "sections": [
     {
       "id": "answer",
-      "title": "先算账，再谈开发",
-      "body": "排在前面的建站页面只给结论：打包服务报一口价，平台报月费，顾问报时薪，没人替你把套餐费、卡费率、开发维护费换算成同一个数。测算器就做这一步换算，下面五步全在浏览器里跑完。",
-      "steps": [
+      "title": "这个测算器算什么",
+      "body": "它回答一个问题：同样一门生意，走 SaaS 平台和走 WordPress 自建，首年与三年各要花多少钱。两条路线的明细都摆在同一张账里，口径一致，直接对照。",
+      "items": [
         {
-          "title": "填写业务情况",
-          "body": "业务类型、目标市场、客单价、SKU 数量、预计月订单，五项决定两条路线各自要花什么钱。"
+          "title": "输入五个数",
+          "body": "业务类型、目标市场、客单价、SKU 数量、预计月订单。都是你已经知道的经营数字，不需要先懂建站。"
         },
         {
-          "title": "双路线对照",
-          "body": "同时算出 SaaS 与自建两条路线的首年总额和三年总额，摆在一起，不用自己再折算。"
+          "title": "输出两条路线的总账",
+          "body": "每条路线给出首年和三年两个口径的总成本，再拆成逐项明细：域名、主机、平台订阅、交易费率、技术维护等，一项一行。"
         },
         {
-          "title": "逐项明细",
-          "body": "每一个价格常量都附来源网址与取数日期，拿去对账时每一分钱都有出处。"
-        },
-        {
-          "title": "路线建议与上线清单",
-          "body": "按你的业务类型给路线建议和一份上线清单，清单可复制或下载成纯文本带走。"
-        },
-        {
-          "title": "另算支付成本",
-          "body": "手续费常被漏算。想知道不同卡费率口径每月差多少，用卡费率与平台抽佣计算器单独算。"
+          "title": "每个数字带出处",
+          "body": "逐项明细附来源网址和取数日期。哪一项你不信，点开来源自己核对；价格变了，取数日期也让你知道这份账是哪天算的。"
         }
-      ],
-      "image": {
-        "src": "/images/example-two-ways.jpg",
-        "alt": "两个人坐在白桌前核对预算报表与平板上的数据",
-        "caption": "两条路线摆上同一张桌，才谈得上比较。",
-        "credit": "Tiger Lily via Pexels（Pexels License）",
-        "sourceUrl": "https://www.pexels.com/photo/7109240/",
-        "fit": "43"
-      }
+      ]
     },
     {
       "id": "default-example",
-      "title": "价格常量长什么样",
-      "body": "测算器里的价格常量取自各家的公开定价页。下面是几条常用行项，换成你的订单量和客单价后，两条路线的差额才会落到具体数字上。",
+      "title": "一个例子：B2B 外贸工厂",
+      "body": "以一家准备建第一个独立站拿询盘的 B2B 外贸工厂为例：目标市场欧美，预计月订单 20 笔左右。下表是这类业务里最常出现的几项费用和当时的市场口径，测算器会按你填的数字逐项算成你自己的总额。",
+      "items": [
+        {
+          "title": "三条走法差在哪",
+          "body": "同一笔生意三条走法的差别：自建固定开销低，钱花在主机、域名和后续维护；外包首期打包成一口价，三年后要不要续费得问清楚；SaaS 按月订阅、按成交抽佣，订单越多交得越多。订单密度和成交费率对总额的影响，可以在[手续费计算器](/payment-fees/)里单独算。"
+        }
+      ],
       "table": {
-        "caption": "测算器使用的公开报价示例（取数日期 2026-11-30）",
+        "caption": "示例业务的常见费用项与参考口径（取数日期 2026-12-11）",
         "columns": [
-          "行项",
-          "页面标价",
-          "口径说明"
+          "费用项",
+          "参考口径",
+          "所属路线"
         ],
         "rows": [
           {
             "cells": [
-              "SaaS 平台订阅（Shopify Basic）",
-              "US$29/月（US$348/年）",
-              "按年支付视图，订阅费之外另加卡费率 2.9% 起、每笔 US$0.30"
+              "域名（.com）",
+              "约 10 美元/年",
+              "自建 WordPress"
             ],
             "status": "working",
-            "recordKey": "shopify-basic-annual",
+            "recordKey": "domain-com-yearly",
             "evidenceRefs": [
-              "ev_183",
-              "ev_070"
+              "ev_050"
             ],
-            "observedAt": "2026-11-30",
-            "sourceUrl": "https://www.shopify.com/zh/pricing"
+            "observedAt": "2026-12-11",
+            "sourceUrl": "https://liezhe.com/"
           },
           {
             "cells": [
-              "打包服务（Ueeshop）",
-              "¥5,800",
-              "打包报价，页面未标注计费周期"
+              "入门 VPS 主机",
+              "每月几美元",
+              "自建 WordPress"
             ],
             "status": "working",
-            "recordKey": "ueeshop-package-5800",
+            "recordKey": "vps-entry-monthly",
             "evidenceRefs": [
-              "ev_093"
+              "ev_050"
             ],
-            "observedAt": "2026-11-30",
-            "sourceUrl": "https://www.ueeshop.com/show_price.html"
+            "observedAt": "2026-12-11",
+            "sourceUrl": "https://liezhe.com/"
           },
           {
             "cells": [
-              "年度会员（四两）",
-              "¥4,000/年",
-              "会员年费；按小时咨询另计 ¥1,000/小时"
+              "展示型官网打包",
+              "3,000 元一次性",
+              "外包建站公司"
             ],
             "status": "working",
-            "recordKey": "4liang-member-4000",
+            "recordKey": "sanhang-showcase-3000",
             "evidenceRefs": [
-              "ev_062"
+              "ev_054"
             ],
-            "observedAt": "2026-11-30",
+            "observedAt": "2026-12-11",
+            "sourceUrl": "https://appbaojia.com/"
+          },
+          {
+            "cells": [
+              "专业型官网打包",
+              "6,800 元一次性",
+              "外包建站公司"
+            ],
+            "status": "working",
+            "recordKey": "sanhang-pro-6800",
+            "evidenceRefs": [
+              "ev_054"
+            ],
+            "observedAt": "2026-12-11",
+            "sourceUrl": "https://appbaojia.com/"
+          },
+          {
+            "cells": [
+              "顾问年费会员",
+              "4,000 元/年",
+              "服务与课程"
+            ],
+            "status": "working",
+            "recordKey": "4liang-vip-4000",
+            "evidenceRefs": [
+              "ev_053"
+            ],
+            "observedAt": "2026-12-11",
             "sourceUrl": "https://4liang.com/buy/"
           },
           {
             "cells": [
-              "自建后维护（逻辑思，WordPress 技术维护）",
-              "¥15,000 起",
-              "项目报价制，按需求定价"
+              "店匠 Shoplazza 平台订阅",
+              "$29.25/月起（年付价）",
+              "SaaS 平台"
             ],
-            "status": "working",
-            "recordKey": "szlogic-maintenance-15000",
-            "evidenceRefs": [
-              "ev_060"
-            ],
-            "observedAt": "2026-11-30",
-            "sourceUrl": "https://szlogic.net/"
+            "status": "unconfirmed",
+            "recordKey": "shoplazza-basic-2925",
+            "observedAt": "2026-12-11",
+            "sourceUrl": "https://www.shoplazza.com/pricing"
           }
         ],
-        "lastCheckedAt": "2026-11-30"
-      },
-      "image": {
-        "src": "/images/pricing-quote-print.jpg",
-        "alt": "叠放在桌面上的打印报价纸，最上面一页印着表格",
-        "caption": "测算器里的每一行，都来自这类公开标价的页面。",
-        "credit": "cottonbro studio via Pexels（Pexels License）",
-        "sourceUrl": "https://www.pexels.com/photo/close-up-photo-of-file-of-papers-8382613/",
-        "fit": "45"
+        "lastCheckedAt": "2026-12-11"
       }
     },
     {
       "id": "limits",
-      "title": "这套测算不做什么",
-      "body": "它算钱，不建站：这里不接代建订单，也不承诺搜索排名或询盘增长。公开报价会变，所以每项明细都标注取数日期，平台改价后应重算一次。免费档把结果导出为纯文本；云端撰写需求书是付费功能（专业版每月 20 份），那一步会把你的输入发送到本站服务器，数据类别与用途写在[隐私说明](/privacy/)里。算出的数与你的报价对不上，或发现某个常量过期，欢迎[联系本站](/contact/)核对。订阅与取消的规则见[退款与取消政策](/refund/)。",
-      "image": {
-        "src": "/images/limits-orders-parcel.jpg",
-        "alt": "一位女士在桌前给纸箱封胶带，身后是衣架和货架",
-        "caption": "测算是开店前的账；封箱发货之后的生意，不在算式里。",
-        "credit": "Nataliya Vaitkevich via Pexels（Pexels License）",
-        "sourceUrl": "https://www.pexels.com/photo/8939788/",
-        "fit": "43",
-        "tone": "bright95"
-      }
-    },
-    {
-      "id": "start",
-      "title": "拿你的数开始",
-      "body": "把你的五项数字填进上方的测算器，一分钟拿到两条路线各自的账。"
+      "title": "免费与额度",
+      "body": "测算本身在浏览器里跑，免费、不登录。要花服务器资源的是把测算结果扩写成中文建站需求书那一步，它的额度见下面四档。",
+      "items": [
+        {
+          "title": "不登录",
+          "body": "每位访客每天可生成 1 份需求书。第一次使用之前不会让你注册。"
+        },
+        {
+          "title": "登录后免费",
+          "body": "用 Google 登录后，每月可生成 30 份，替代每日额度。"
+        },
+        {
+          "title": "专业版",
+          "body": "$11.05 一个月，每月 100 份；新客户首月 ¥39（原价 ¥79，随时取消，仅限首次购买）。"
+        },
+        {
+          "title": "需求书次卡",
+          "body": "$25.06 一次买断 50 份，永不过期，适合只在选型期集中用一阵的人。"
+        }
+      ]
     }
   ],
   "faq": [
     {
-      "question": "测算免费吗？要注册账号吗？",
-      "answer": "免费，也不需要注册。测算、路线建议、上线清单和纯文本导出都在你自己的浏览器里完成。只有云端撰写需求书按专业版收费。"
+      "question": "算出来的成本可以直接发给建站公司或开发方吗？",
+      "answer": "可以。测算结果能扩写成一份中文需求书，包含站点范围、功能清单、技术要求、预算区间和上线步骤，直接发给服务商或开发方照着报价，减少来回沟通。需求书里同样保留每条价格的来源与取数日期。"
     },
     {
-      "question": "免费档的输入会上传吗？",
-      "answer": "免费路径不上传任何内容：测算在你的浏览器里完成。只有付费档生成云端 AI 需求书时上传测算输入，服务器最多保留 7 天，访客可关闭；数据类别与用途见页面的隐私说明。"
+      "question": "SaaS 和自建，到底哪条更便宜？",
+      "answer": "没有统一的答案，取决于订单密度和你愿意自己维护多少东西。订单少、不想碰技术，SaaS 按月订阅最省心；订单量大、在意成交费率和数据归属，自建 WordPress 三年算下来通常更划算。输入你自己的订单数和客单价，对照表会告诉你差额是多少。"
     },
     {
-      "question": "价格常量从哪来，可信吗？",
-      "answer": "每一项都取自对应平台或服务商的公开定价页，明细附来源网址与取数日期。本页表格的取数日期是 2026-11-30；平台改价后，以对方页面为准并重新测算。"
+      "question": "成交手续费单独算吗？",
+      "answer": "本页测算涵盖路线总成本，成交环节的卡费率和平台抽佣有专门的工具：在手续费计算器里填预计月订单数与客单价，按各平台与卡通道的公开费率算出首年与三年的手续费总额。"
     },
     {
-      "question": "SaaS 和自建 WordPress 到底怎么选？",
-      "answer": "看单量和维护意愿。SaaS 月费固定、上手快；WordPress 配 WooCommerce 软件本身免费，但主机、域名、主题、插件和技术维护要另算钱。测算器用你的订单量把两边都折成年总额，再按业务类型给建议。"
-    },
-    {
-      "question": "测算结果和供应商报价对不上怎么办？",
-      "answer": "明细里的价格来自公开定价页，不含议价、定制开发和汇率浮动。把你的输入与预期结果发到联系页，注明对方报价的日期，我们会核对常量是否过期。"
-    },
-    {
-      "question": "这个站会用 Cookie 吗？",
-      "answer": "页面只需要让测算器正常运行所必需的项目，不用 Cookie 做广告追踪。每一类的用途单独写在 Cookie 说明里。"
-    },
-    {
-      "question": "算出的预算能拿去商用吗？",
-      "answer": "能。需求书与预算书本来就是拿去和服务商、开发方谈价用的商务材料，不限制用途。订阅、付费与取消条款见使用条款。"
+      "question": "结果会和真实报价差多少？",
+      "answer": "测算器用公开口径逐项推算，每项都附来源网址和取数日期，供你核对。外包项目的最终报价取决于设计和功能范围，SaaS 平台和主机的价格也可能调整，所以把它当预算区间和决策依据，不当成合同价。拿不准的项目，通过[联系页](/contact/)的表单告诉我们你填的数字和期望结果。"
     }
   ],
   "schema": {
@@ -187,88 +190,50 @@
     "@graph": [
       {
         "@type": "SoftwareApplication",
-        "name": "独立站网页开发",
-        "applicationCategory": "FinanceApplication",
-        "operatingSystem": "Web",
-        "url": "https://site.example/",
-        "description": "在浏览器内测算 SaaS 与自建 WordPress 两条独立站路线的首年与三年总成本，逐项明细附来源网址与取数日期。",
-        "offers": [
-          {
-            "@type": "Offer",
-            "name": "免费版",
-            "price": "0",
-            "priceCurrency": "USD"
-          },
-          {
-            "@type": "Offer",
-            "name": "专业版",
-            "price": "19",
-            "priceCurrency": "USD"
-          }
-        ],
-        "publisher": {
-          "@type": "Organization",
-          "name": "独立站网页开发"
-        }
+        "applicationCategory": "BusinessApplication",
+        "description": "输入业务类型、客单价与预计订单，算出 SaaS 平台与 WordPress 自建两条路线的首年与三年总成本及逐项明细，每项附来源网址与取数日期。",
+        "name": "独立站网页开发成本测算器",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "operatingSystem": "浏览器"
       },
       {
         "@type": "FAQPage",
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "测算免费吗？要注册账号吗？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "免费，也不需要注册。测算、路线建议、上线清单和纯文本导出都在你自己的浏览器里完成。只有云端撰写需求书按专业版收费。"
-            }
+              "text": "可以。测算结果能扩写成一份中文需求书，包含站点范围、功能清单、技术要求、预算区间和上线步骤，直接发给服务商或开发方照着报价。需求书里同样保留每条价格的来源与取数日期。"
+            },
+            "name": "算出来的成本可以直接发给建站公司或开发方吗？"
           },
           {
             "@type": "Question",
-            "name": "免费档的输入会上传吗？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "免费档不上传：测算在你的浏览器里完成。使用云端撰写需求书时，输入才会发送到本站服务器。"
-            }
+              "text": "取决于订单密度和你愿意自己维护多少东西。订单少、不想碰技术，SaaS 按月订阅最省心；订单量大、在意成交费率和数据归属，自建 WordPress 三年算下来通常更划算。输入你自己的订单数和客单价，对照表会给出差额。"
+            },
+            "name": "SaaS 和自建，到底哪条更便宜？"
           },
           {
             "@type": "Question",
-            "name": "价格常量从哪来，可信吗？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "每一项都取自对应平台或服务商的公开定价页，明细附来源网址与取数日期。"
-            }
+              "text": "本页测算涵盖路线总成本，成交环节的卡费率和平台抽佣有专门的工具，按各平台与卡通道的公开费率算出首年与三年的手续费总额。"
+            },
+            "name": "成交手续费单独算吗？"
           },
           {
             "@type": "Question",
-            "name": "SaaS 和自建 WordPress 到底怎么选？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "看单量和维护意愿。SaaS 月费固定、上手快；WordPress 配 WooCommerce 软件本身免费，但主机、域名、主题、插件和技术维护要另算钱。测算器用你的订单量把两边都折成年总额。"
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "测算结果和供应商报价对不上怎么办？",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "明细里的价格来自公开定价页，不含议价、定制开发和汇率浮动。把输入与预期结果发到联系页核对。"
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "这个站会用 Cookie 吗？",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "页面只需要让测算器正常运行所必需的项目，不用 Cookie 做广告追踪，用途单独写在 Cookie 说明里。"
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "算出的预算能拿去商用吗？",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "能。需求书与预算书是拿去和服务商、开发方谈价用的商务材料，订阅与取消条款见使用条款。"
-            }
+              "text": "测算器用公开口径逐项推算，每项都附来源网址和取数日期。外包最终报价取决于设计和功能范围，平台与主机价格也可能调整，把它当预算区间和决策依据，不当成合同价。"
+            },
+            "name": "结果会和真实报价差多少？"
           }
         ]
       }

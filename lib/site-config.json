@@ -1,352 +1,424 @@
 {
-  "title": "独立站网页开发：建站成本测算与路线对比工具",
-  "description": "在浏览器里免费测算外贸独立站首年与三年成本：SaaS 与自建双路线对照、逐项明细、卡费率计算与上线清单，每个价格带来源网址与取数日期。",
+  "title": "独立站网页开发",
+  "description": "输入业务类型、客单价与预计订单，当场算出 SaaS 平台、WordPress 自建与外包三条路线的首年与三年总成本，每个价格带来源与取数日期，免费无需登录。",
   "brandName": "独立站网页开发",
   "domain": "site-bc0178c4.shipsite-preview.dev",
   "language": "zh",
   "locales": [],
   "routes": [
-    {
-      "path": "/",
-      "contentKey": "home",
-      "title": "独立站网页开发：SaaS 与自建建站成本测算器",
-      "description": "免费测算独立站两条路线的首年与三年总成本：填业务类型、目标市场、客单价、SKU 数与月订单，浏览器内算完 SaaS 与自建对照，逐项明细附来源与取数日期。",
-      "index": true,
-      "canonical": "/",
-      "navLabel": "首页",
-      "role": "home",
-      "routeArchetype": "home_tool",
-      "indexPolicy": "index",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/",
-      "coverageMode": "direct_screen",
-      "representativeScreenId": null,
-      "designIrHash": "c37e2645a44619e871e6efa283aef2534421f6f6cef6cd8c4d342b77688a2cac",
-      "requiredStates": [
-        "empty",
-        "selected_or_uploaded",
-        "processing",
-        "success",
-        "validation_error",
-        "runtime_error",
-        "reset"
-      ],
-      "requiredActions": [
-        "select_or_upload",
-        "preview_source",
-        "start_or_confirm_processing",
-        "preview_result",
-        "download",
-        "replace_or_reset"
-      ],
-      "copyContractRef": "copy:bb9236bbde3b6b5e9ca5412b5e3891ddaf311220d2d3e06cdba5ad3601f070b8",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-10"
-    },
-    {
-      "path": "/pricing/",
-      "contentKey": "pricing",
-      "title": "独立站网页开发价格：建站成本估算工具免费版与专业版",
-      "description": "免费版在浏览器里测算 SaaS 与自建两条路线的首年与三年建站费用，无需登录。专业版每月含 20 份云端 AI 需求书，新客户首月 US$9。",
-      "index": true,
-      "canonical": "/pricing/",
-      "navLabel": "价格",
-      "role": "pricing",
-      "routeArchetype": "pricing",
-      "indexPolicy": "index",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/pricing/",
-      "coverageMode": "direct_screen",
-      "representativeScreenId": null,
-      "designIrHash": "46e53ebeaaff017a79edd8f7bf801805dc2fcca40c469235e5dceecaa3281c47",
-      "requiredStates": [
-        "plans_ready",
-        "checkout_unavailable_or_removed"
-      ],
-      "requiredActions": [
-        "inspect_plan_limits",
-        "select_plan_or_contact"
-      ],
-      "copyContractRef": "copy:5cecb650ca1122eca0ded29b40b0eedaccaf95a67cab2428da41f7c51a0ecbf0",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-10"
-    },
-    {
-      "path": "/payment-fees/",
-      "contentKey": "payment-fees",
-      "title": "独立站卡费率计算器：算清每笔成本 — 独立站网页开发",
-      "description": "独立站卡费率计算器：填入客单价与月订单，当场算出每笔卡费、每月支付成本和占销售额的比例，免费、无需登录，数据不上传。",
-      "index": true,
-      "canonical": "/payment-fees/",
-      "navLabel": "卡费率计算",
-      "role": "tool",
-      "routeArchetype": "article_guide",
-      "indexPolicy": "index",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/payment-fees/",
-      "coverageMode": "inherited_template",
-      "representativeScreenId": null,
-      "designIrHash": "9b98a9d674c5af15ff576c01acc8551fa95255ed87809d1ad1fc951786149fc5",
-      "requiredStates": [
-        "ready"
-      ],
-      "requiredActions": [
-        "navigate_context",
-        "follow_contextual_cta"
-      ],
-      "copyContractRef": "copy:a3f8d4eff563d4df36f24bef65882524998b551f9c73471ac89ad42ab2c79def",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-10"
-    },
-    {
-      "path": "/contact/",
-      "contentKey": "contact",
-      "title": "联系本站 — 独立站网页开发",
-      "description": "对测算结果有疑问、发现数据不对、或想提功能建议，都通过本页的留言表单写信给站长。说明来信该写什么，以及哪些问题本站帮不了。",
-      "index": true,
-      "canonical": "/contact/",
-      "navLabel": "联系",
-      "role": "contact",
-      "routeArchetype": "article_guide",
-      "indexPolicy": "index",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/contact/",
-      "coverageMode": "inherited_template",
-      "representativeScreenId": null,
-      "designIrHash": "6ba9d77d35d1d05f713711c76dd81653969034bcde506bc36c3f6def88abe77f",
-      "requiredStates": [
-        "ready"
-      ],
-      "requiredActions": [
-        "navigate_context",
-        "follow_contextual_cta"
-      ],
-      "copyContractRef": "copy:e92c403c1a544f51cea6bceb721728472d6e8d90d2313280282cd8d6ebd5ad39",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-10"
-    },
-    {
-      "path": "/privacy/",
-      "contentKey": "privacy",
-      "title": "隐私说明 — 独立站网页开发",
-      "description": "免费测算在你的浏览器里完成，输入不上传；生成云端 AI 需求书时，填写内容会发送到本站服务器。本页说明这两条路径的数据去向与留存。",
-      "index": true,
-      "canonical": "/privacy/",
-      "navLabel": "隐私",
-      "role": "legal",
-      "routeArchetype": "legal",
-      "indexPolicy": "index",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/privacy/",
-      "coverageMode": "inherited_template",
-      "representativeScreenId": null,
-      "designIrHash": "a1c7f49beb0520385e328ea1c51d60e4d5254a0acab5b54623a6f6a2b5f6dccc",
-      "requiredStates": [
-        "ready"
-      ],
-      "requiredActions": [
-        "navigate_document",
-        "return_to_product"
-      ],
-      "copyContractRef": "copy:fcc7829708674719f3805938ad166902265f97ffe8ebe0de06baba514af431e6",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-10"
-    },
-    {
-      "path": "/terms/",
-      "contentKey": "terms",
-      "title": "使用条款 — 独立站网页开发",
-      "description": "使用独立站网页开发的测算器与需求书工具，即表示接受本页条款：工具用途、测算结果的使用范围、订阅规则与责任边界。",
-      "index": true,
-      "canonical": "/terms/",
-      "navLabel": "条款",
-      "role": "legal",
-      "routeArchetype": "legal",
-      "indexPolicy": "index",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/terms/",
-      "coverageMode": "inherited_template",
-      "representativeScreenId": null,
-      "designIrHash": "75bcd4ebf7c867b4ec6b1057c63279c3f987c1c6a60ab1ad52efa84cddf226d7",
-      "requiredStates": [
-        "ready"
-      ],
-      "requiredActions": [
-        "navigate_document",
-        "return_to_product"
-      ],
-      "copyContractRef": "copy:d108307aaee0fef3e94be90132c9db9fd55973aa0416121a37d713a9c5667430",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-10"
-    },
-    {
-      "path": "/refund/",
-      "contentKey": "refund",
-      "title": "退款与取消政策 — 独立站网页开发",
-      "description": "专业版订阅随时可取消，取消后当期结束前仍可用；对扣费有疑问，通过联系页写信逐案处理。本页说明办理方式与时限。",
-      "index": true,
-      "canonical": "/refund/",
-      "navLabel": "退款",
-      "role": "legal",
-      "routeArchetype": "legal",
-      "indexPolicy": "index",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/refund/",
-      "coverageMode": "inherited_template",
-      "representativeScreenId": null,
-      "designIrHash": "e0623b093ae90dde004f1526650e22e203862e6b6896b78c4697186c5d599a68",
-      "requiredStates": [
-        "ready"
-      ],
-      "requiredActions": [
-        "navigate_document",
-        "return_to_product"
-      ],
-      "copyContractRef": "copy:5be8fb6a80ece6e7d7e6180def1141d14a60404c2c1888fe4c6274f3b7b7b437",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-10"
-    },
-    {
-      "path": "/cookies/",
-      "contentKey": "cookies",
-      "title": "独立站网页开发 Cookie 说明",
-      "description": "独立站网页开发如何使用 Cookie 与本地存储：免费测算在你的设备上完成，本站不投放广告与第三方追踪 Cookie。",
-      "index": true,
-      "canonical": "/cookies/",
-      "navLabel": "Cookie 说明",
-      "role": "legal",
-      "routeArchetype": "legal",
-      "indexPolicy": "index",
-      "routeCompositionRequired": true,
-      "compositionIdOrTemplateFamily": "route:/cookies/",
-      "coverageMode": "inherited_template",
-      "representativeScreenId": null,
-      "designIrHash": "1878601af0aa41649ba2f31eb0fb00937f662a25d78b3b48745bd8b3e9926015",
-      "requiredStates": [
-        "ready"
-      ],
-      "requiredActions": [
-        "navigate_document",
-        "return_to_product"
-      ],
-      "copyContractRef": "copy:5b50e5f02862388e36d38b97d6cd36121cdf2253d70de345dd651e8fb9123af0",
-      "verdict": "not_applicable",
-      "publicExposure": true,
-      "lastModified": "2026-12-10"
-    }
-  ],
+  {
+    "path": "/",
+    "contentKey": "home",
+    "title": "独立站网页开发：建站费用测算器与 SaaS、自建成本对照",
+    "description": "输入业务类型、客单价与预计订单，浏览器内当场算出 SaaS 平台与 WordPress 自建两条路线的首年、三年总成本和逐项明细，每项附来源与取数日期，免费不登录。",
+    "index": true,
+    "canonical": "/",
+    "navLabel": "费用测算",
+    "role": "home",
+    "routeArchetype": "home_tool",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/",
+    "coverageMode": "direct_screen",
+    "representativeScreenId": null,
+    "designIrHash": "75ef64e98c343bcc6152243342cbc4119f3ee9f585ac0f58784438e9577857fb",
+    "requiredStates": [
+      "empty",
+      "selected_or_uploaded",
+      "processing",
+      "success",
+      "validation_error",
+      "runtime_error",
+      "reset"
+    ],
+    "requiredActions": [
+      "select_or_upload",
+      "preview_source",
+      "start_or_confirm_processing",
+      "preview_result",
+      "download",
+      "replace_or_reset"
+    ],
+    "copyContractRef": "copy:1ab74a97d1e2e9e8d0b1eaa500943250a5bc337b730ede99620917964a1fb1a9",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-12"
+  },
+  {
+    "path": "/pricing/",
+    "contentKey": "pricing",
+    "title": "建站成本估算工具价格：免费版与付费订阅",
+    "description": "独立站网页开发的免费版每天可测算 1 次，登录后每月 30 次。专业版与工作室版按月或按年订阅，另有 50 份次卡一次购买长期有效。",
+    "index": true,
+    "canonical": "/pricing/",
+    "navLabel": "价格",
+    "role": "pricing",
+    "routeArchetype": "pricing",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/pricing/",
+    "coverageMode": "direct_screen",
+    "representativeScreenId": null,
+    "designIrHash": "a9e82b0ffe0ae93b931319144de357d0cc56dc2a36f28ca6a833e69cbd8d1647",
+    "requiredStates": [
+      "plans_ready",
+      "checkout_unavailable_or_removed"
+    ],
+    "requiredActions": [
+      "inspect_plan_limits",
+      "select_plan_or_contact"
+    ],
+    "copyContractRef": "copy:0544b1f7589c24ae76be2a463d0d1e23c5c89c7ce34842dde2a281aff5b2a11c",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-12"
+  },
+  {
+    "path": "/payment-fees/",
+    "contentKey": "payment-fees",
+    "title": "独立站卡费率与手续费计算器：算清每笔订单抽多少 | 独立站网页开发",
+    "description": "用独立站卡费率计算器按客单价与月订单量，算出 Shopify 卡费、Stripe 国际卡附加与 PayPal 抽佣的每月和首年成本，每项费率附来源网址与取数日期。",
+    "index": true,
+    "canonical": "/payment-fees/",
+    "navLabel": "手续费计算",
+    "role": "tool",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/payment-fees/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "473613d7f7175ed6d8eecdabaa7379fa12a2a68a53bce51019655af0b88994ae",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:d1e9d64287d089d19ee6d7ace4281e30b4a259e706abd92b18a8af20ece114f8",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-12"
+  },
+  {
+    "path": "/contact/",
+    "contentKey": "contact",
+    "title": "联系本站 - 独立站网页开发",
+    "description": "给本站留言：测算结果有疑问、缺功能或付费问题，请附上输入数据与期望结果，通常两个工作日内回复。",
+    "index": true,
+    "canonical": "/contact/",
+    "navLabel": "联系",
+    "role": "contact",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/contact/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "4cebcc8f7a38d95cd0a17d31ea124f14d1c82e5401803e720170746c9bccccbe",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:c3e65c6d954d6650fdbb2ef5dde86ba73240908427fbac83dac16c4ae8cd93de",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-12"
+  },
+  {
+    "path": "/privacy/",
+    "contentKey": "privacy",
+    "title": "隐私说明 - 独立站网页开发",
+    "description": "本站如何处理你在测算器中填写的数据：发送到服务器生成结果、保留期限、留言表单与账号信息的用途，以及如何要求删除。",
+    "index": true,
+    "canonical": "/privacy/",
+    "navLabel": "隐私",
+    "role": "legal",
+    "routeArchetype": "legal",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": null,
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": null,
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:b85ee8976f69a490be418f509cf8e389cf8475cf5ef36a45b14e9ff12a5144bc",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-12"
+  },
+  {
+    "path": "/terms/",
+    "contentKey": "terms",
+    "title": "使用条款 - 独立站网页开发",
+    "description": "使用本站测算工具与需求书生成的条款：结果仅供参考、额度规则、付费订阅与次卡的权利，以及免责与变更说明。",
+    "index": true,
+    "canonical": "/terms/",
+    "navLabel": "条款",
+    "role": "legal",
+    "routeArchetype": "legal",
+    "indexPolicy": "index",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": null,
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": null,
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:e327e25e93093452cdad4b32d0a760fd7ee9e4338c15af9ec326269933c423eb",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-12"
+  },
+  {
+    "path": "/refund/",
+    "contentKey": "refund",
+    "title": "退款与取消政策 - 独立站网页开发",
+    "description": "订阅如何取消、何时生效，次卡与订阅在什么情况下可以退款，以及退款申请需要提供什么。",
+    "index": false,
+    "canonical": "/refund/",
+    "navLabel": "退款",
+    "role": "legal",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": null,
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": null,
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:70df0cb20e79175ce4ba054de26d17cf212bbae47bc6580a252faca7a64a3da8",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-12"
+  },
+  {
+    "path": "/cookies/",
+    "contentKey": "cookies",
+    "title": "独立站网页开发 Cookie 说明",
+    "description": "独立站网页开发使用 Cookie 的范围说明：登录会话、使用次数计数与支付流程需要哪些 Cookie，如何控制或清除它们。",
+    "index": false,
+    "canonical": "/cookies/",
+    "navLabel": "Cookie",
+    "role": "legal",
+    "routeArchetype": "legal",
+    "indexPolicy": "noindex",
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": null,
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": null,
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:1f64c4fe55d61ca3da769c9bb35d185225e9f6c7733dd561575536e90b517895",
+    "verdict": "not_applicable",
+    "publicExposure": true,
+    "lastModified": "2026-12-12"
+  }
+],
   "nav": [
-    {
-      "label": "首页",
-      "href": "/"
-    },
-    {
-      "label": "价格",
-      "href": "/pricing/"
-    },
-    {
-      "label": "卡费率计算",
-      "href": "/payment-fees/"
-    }
-  ],
+  {
+    "label": "费用测算",
+    "href": "/"
+  },
+  {
+    "label": "价格",
+    "href": "/pricing/"
+  },
+  {
+    "label": "手续费计算",
+    "href": "/payment-fees/"
+  }
+],
   "navGroups": [],
   "navMore": [],
   "design": {
-    "background": "#f1f4f1",
-    "surface": "#ffffff",
-    "text": "#1b2a2a",
-    "accent": "#0e7a5c",
-    "font": "system-ui, sans-serif"
-  },
+  "background": "#f1f4f2",
+  "surface": "#ffffff",
+  "text": "#17262c",
+  "accent": "#0e5a50",
+  "font": "system-ui, sans-serif"
+},
   "visual": {
-    "layoutArchetype": "一张摊开的对账单：页眉、左标题右工具的首屏、按疑问排序的对账区、页脚；每页共用一条容器边距",
-    "navigationModel": "页眉字标与印记在左，首页/价格/卡费率计算/联系四链接成组紧随，右端一枚描边按钮回工具；页脚三组补全全部路由",
-    "heroComposition": "左四栏题字体两行标题与一句导语，右八栏白色对账卡承载整个工具回路",
-    "radiusFamily": "一个圆角族：卡片 14px、控件与按钮 8px、图片 12px，不做胶囊",
-    "buttonGeometry": "实心矩形，48px 高、8px 圆角、左右 28px 内边距；主按钮唯一账本绿填充白字，次动作是 2px 描边或带下划线",
-    "surfaceTreatment": "两级明度：淡青灰账纸地上一张纯白卡；面板不描边不投影，阴影只给真悬浮的菜单与对话框",
-    "backgroundTexture": "无纹理：账纸地保持平净，唯一『质地』是代码绘制的双色对账明细条",
-    "dataDisplay": "真表格：行标签左对齐、数字列等宽右对齐；对比一律 SaaS 蓝（#1D5C8A）与自建绿（#0E7A5C）双色栏，来源列",
-    "iconLanguage": "1.5px 描边线性小图标（24 栅格），只在控件必要处：外链、复制、下载；不给卡片配图标",
-    "sectionSequence": [
-      "hero-tool",
-      "answer",
-      "default-example",
-      "limits",
-      "start"
-    ],
-    "density": "comfortable",
-    "motion": "subtle",
-    "motionMotifs": [
-      "结果区出现时整块淡入一次（150ms ease-out）",
-      "按钮按下加深一阶绿",
-      "工具等待时按钮内文字换成进行中的动词"
-    ],
-    "typeScale": 1.35,
-    "headingWeight": 500,
-    "headingCase": "none",
-    "contentMeasure": 48,
-    "maxWidth": 1200,
-    "colors": {
-      "background": "#f1f4f1",
-      "surface": "#ffffff",
-      "text": "#1b2a2a",
-      "accent": "#0e7a5c",
-      "secondary": "#1d5c8a",
-      "gradient": {
-        "angle": 180,
-        "from": "#d6e5df",
-        "to": "#adcfc4"
-      },
-      "font": "'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif",
-      "headingFont": "'ZCOOL XiaoWei','Noto Serif SC','Songti SC',serif"
+  "layoutArchetype": "一张宽幅报价卡统治首屏，内容区块沿同一条左缘以石板地的明度台阶分层",
+  "navigationModel": "页眉左字标、四链接成组紧随靠左、右端一枚描边按钮回测算；页脚三组补全全部路由",
+  "heroComposition": "一行紧凑工具标题直接压在工具卡上方，无导语无徽章，说明在工具之下",
+  "radiusFamily": "一个圆角族：卡片 12px、控件与按钮 8px、图片 12px，不做胶囊",
+  "buttonGeometry": "实心矩形 48px 高、8px 圆角、左右 24px 内边距；主按钮唯一深杉绿填充白字，次动作为带下划线的文字链接",
+  "surfaceTreatment": "两级明度：冷灰绿石板地上一张纯白报价卡，内页区块以亮一阶的白卡分层；不描边不投影，阴影只给真悬浮的菜单与对话框",
+  "backgroundTexture": "无纹理：石板地保持平净，唯一的『质地』是代码绘制的差额条与来源行",
+  "dataDisplay": "真表格加代码绘制的双栏报价总账：行标签左对齐、数字右对齐等宽，每行末尾小字来源与取数日期，差额条标出谁更省",
+  "iconLanguage": "1.5px 描边线性小图标（24 栅格）：算、来源外链、下载；不给每张卡配图标",
+  "sectionSequence": [],
+  "density": "comfortable",
+  "motion": "subtle",
+  "motionMotifs": [
+    "结果卡入场：240ms 上移淡入，差额条随后展开，reduced-motion 直出终态",
+    "主按钮按压：按下加深一阶，hover 整块变色（非发丝级）",
+    "测算中：进度条按命名步骤推进"
+  ],
+  "typeScale": 1.25,
+  "headingWeight": 500,
+  "headingCase": "none",
+  "contentMeasure": 68,
+  "maxWidth": 1120,
+  "colors": {
+    "background": "#f1f4f2",
+    "surface": "#ffffff",
+    "text": "#17262c",
+    "accent": "#0e5a50",
+    "secondary": "#8a6a1e",
+    "gradient": {
+      "angle": 180,
+      "from": "#d6e2df",
+      "to": "#adc6c1"
     },
-    "variantDefaults": {
-      "hero": "宋体（站酷小薇）两行标题＋一句导语，左对齐，占 4 栏；不上徽章行",
-      "tool": "一张白色对账卡：五个输入两列排布、绿实心主按钮（未就绪浅绿底写还缺什么，就绪写「计算两条路线成本」）、结果区在按钮下原位",
-      "statusStrip": "工具卡内底缘一行 13px 次级色小字，与卡内容用间距分隔，不画线",
-      "faq": "单列问答：问句 600 加粗同字号，答句正文色，靠 24px 间距分隔，不画线不折叠",
-      "cards": "纸面卡：24px 内边距、无描边无投影、等高；卡面为地面明度台阶",
-      "button": "主按钮唯一账本绿实心（hover #0B634B、按下 #09523E）；次按钮 2px 墨色描边；安静动作为带下划线文",
-      "upload": "2px 虚线 #6E7F79 可见边界，区内一枚「选择文件」实心小按钮，拖过时边界与底转账本绿",
-      "input": "文字输入框 48px 高、1.5px #75857F 边（对白底 ≥3:1）、8px 圆角；hover 边转绿；focu",
-      "select": "与输入框同族，appearance:none，右侧自绘 45° 双线段箭头，展开面板白底带阴影",
-      "slider": "账本绿 thumb、4px 可见轨道，旁边有随动数值文本",
-      "table": "真表格：行项左对齐、数字列右对齐等宽；手机端整表放进 .table-wrap 在自身框内横滚，不撑破 390px；不画表",
-      "media": "照片圆角 12px、saturate(.9) brightness(.96) 融入账纸地，图注 13px 次级色一行"
-    },
-    "aestheticDirection": "双色对账单（宋体账本、账本绿、可核对的行）",
-    "customDialect": {
-      "space": {
-        "related": 1,
-        "group": 1.05,
-        "section": 1.1
-      },
-      "headingTracking": "-0.01em",
-      "displayFloorBoost": 1,
-      "textureOpacity": 0,
-      "motion": {
-        "duration": 0.8,
-        "distance": 0.8,
-        "ease": "cubic-bezier(0.3,0,0.2,1)"
-      }
-    },
-    "firstScreenBrief": "",
-    "brandVoice": {
-      "headline": "先对账，再建站",
-      "lede": "填五项业务数字，当场算出 SaaS 与自建两条路线的首年与三年成本。"
-    },
-    "signatureObject": "",
-    "subjectInventory": []
+    "font": "'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif",
+    "headingFont": "'ZCOOL XiaoWei','Noto Serif SC','Songti SC',serif"
   },
+  "variantDefaults": {
+    "hero": "一行紧凑标题 clamp(30px,3.6vw,46px)，无导语、无徽章、无图片",
+    "tool": "宽幅白色报价卡：左栏五个输入加主按钮，右栏结果区原位展开；卡内底缘一行小字用留白与灰字与内容分隔，不画细线；工具出错时结",
+    "cards": "白卡 24px 内边距、无描边无投影、等高；推荐卡以杉绿 2px 描边与唯一实心按钮区分",
+    "faq": "单列问答：问句同字号加重，答句正文色，靠间距分隔不画线不折叠",
+    "table": "真表格：行标签左、数字右对齐等宽；手机端转带行标签的行卡",
+    "upload": "上传区：2px 虚线 #8AA39B 边界、8px 圆角、区内一枚「选择文件」实心小按钮；拖过时边界转杉绿并加深底色（本",
+    "input": "文字输入框与下拉同族：48px 高、白底、1.5px #8AA39B 边（对白底 ≥3:1）、8px 圆角、正文色 17",
+    "select": "下拉与输入框同族：appearance:none、右侧自绘 45° 双线段箭头、48px 高、1.5px #8AA39B",
+    "slider": "本站暂无滑轨 slider；如需出现：4px 可见杉绿轨道、20px 圆形 thumb，旁边随动 output 数值文本",
+    "button": "primary 主按钮：杉绿 #0E5A50 实心、白字 17px，48px 高、8px 圆角、左右 24px 内边距，",
+    "statusStrip": "工具卡内底缘一行 13px 次级色小字，与卡内容靠间距分隔，不画线"
+  },
+  "aestheticDirection": "账桌青·石板地：冷灰绿石板地上白色报价卡，深杉绿只给主按钮与差额条，宋体标题衬账面",
+  "customDialect": {
+    "space": {
+      "related": 1,
+      "group": 1,
+      "section": 1
+    },
+    "displayFloorBoost": 1,
+    "textureOpacity": 0,
+    "motion": {
+      "duration": 0.8,
+      "distance": 0.8,
+      "ease": "cubic-bezier(0.3,0,0.2,1)"
+    }
+  },
+  "firstScreenBrief": "",
+  "brandVoice": {
+    "headline": "先算清，再建站。",
+    "lede": "填五个数字，当场看到两条建站路线的首年与三年逐项成本，每个价格附来源与取数日期。"
+  },
+  "signatureObject": "",
+  "subjectInventory": []
+},
   "composition": {
+  "root": {
+    "type": "shell",
+    "children": [
+      {
+        "type": "nav"
+      },
+      {
+        "type": "stack",
+        "children": [
+          {
+            "type": "hero",
+            "label": "一行紧凑标题，直接压在工具卡上方",
+            "emphasis": "lead"
+          },
+          {
+            "type": "tool",
+            "variant": "宽幅白色报价卡：左栏五个输入与主按钮，右栏结果区原位展开双栏总账，卡内底缘一行小字说明免费免登录",
+            "capability": "cost-compare",
+            "motion": "结果行差额条在数据到达时 240ms 展开，reduced-motion 直接呈现终态"
+          },
+          {
+            "type": "statusStrip",
+            "source": "limits",
+            "label": "测算在你的浏览器内完成，免费无需登录；需求书生成会把输入发送到服务器"
+          }
+        ]
+      },
+      {
+        "type": "row",
+        "children": [
+          {
+            "type": "group",
+            "span": 7,
+            "children": [
+              {
+                "type": "prose",
+                "source": "answer",
+                "emphasis": "lead"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "span": 5,
+            "children": [
+              {
+                "type": "media",
+                "variant": "窄幅 4:3 照片，压暗融入石板地，圆角 12px，图注一行",
+                "source": "default-example"
+              },
+              {
+                "type": "prose",
+                "source": "default-example"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "children": [
+          {
+            "type": "prose",
+            "source": "limits"
+          }
+        ]
+      },
+      {
+        "type": "actions",
+        "variant": "唯一回行动作，链接指向本页工具",
+        "label": "算一遍你的建站账"
+      },
+      {
+        "type": "footer"
+      }
+    ]
+  }
+},
+  "routeCompositions": {
+  "/payment-fees/": {
     "root": {
       "type": "shell",
       "children": [
@@ -354,46 +426,128 @@
           "type": "nav"
         },
         {
-          "type": "row",
+          "type": "hero",
+          "label": "一行标题：手续费计算",
+          "emphasis": "lead"
+        },
+        {
+          "type": "tool",
+          "variant": "同一张宽幅报价卡，预设业务类型与市场选项，重点突出明细里的卡费率行",
+          "source": "answer",
+          "capability": "cost-compare"
+        },
+        {
+          "type": "statusStrip",
+          "source": "limits"
+        },
+        {
+          "type": "group",
           "children": [
             {
-              "type": "group",
-              "span": 4,
-              "children": [
-                {
-                  "type": "hero",
-                  "variant": "宋体两行标题＋一句导语，左对齐同一条左缘",
-                  "emphasis": "lead"
-                }
-              ]
-            },
-            {
-              "type": "group",
-              "span": 8,
-              "children": [
-                {
-                  "type": "tool",
-                  "variant": "白色对账卡：五个输入两列排布，绿实心主按钮，结果区在按钮下原位出现，输入前留白不占位",
-                  "capability": "cost-roadmap"
-                },
-                {
-                  "type": "statusStrip",
-                  "variant": "卡内底缘一行 13px 次级色小字"
-                }
-              ]
+              "type": "prose",
+              "source": "how-it-computes"
             }
           ]
+        },
+        {
+          "type": "group",
+          "children": [
+            {
+              "type": "prose",
+              "source": "limits"
+            }
+          ]
+        },
+        {
+          "type": "actions",
+          "label": "把手续费算进我的账"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/pricing/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero",
+          "label": "一行标题：价格",
+          "emphasis": "lead"
+        },
+        {
+          "type": "cards",
+          "variant": "免费 / 专业版 / 工作室版三卡并排，专业版以杉绿描边与唯一实心按钮突出；年付由月/年切换呈现，卡内大字价格是今天实付",
+          "source": "plans"
+        },
+        {
+          "type": "table",
+          "variant": "真表格，行标签左、数字右对齐，推荐列浅杉绿底",
+          "source": "differences",
+          "mobilePresentation": "cards"
+        },
+        {
+          "type": "group",
+          "children": [
+            {
+              "type": "prose",
+              "source": "billing"
+            }
+          ]
+        },
+        {
+          "type": "faq",
+          "source": "faq"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/contact/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero",
+          "label": "一行标题：联系本站",
+          "emphasis": "lead"
         },
         {
           "type": "row",
           "children": [
             {
-              "type": "group",
+              "type": "form",
               "span": 7,
+              "capability": "contact-message",
               "children": [
                 {
-                  "type": "prose",
-                  "source": "answer"
+                  "type": "input",
+                  "label": "怎么称呼你",
+                  "name": "name",
+                  "required": true
+                },
+                {
+                  "type": "input",
+                  "label": "邮箱",
+                  "name": "email",
+                  "required": true,
+                  "inputType": "email"
+                },
+                {
+                  "type": "textarea",
+                  "label": "要说的内容",
+                  "name": "message",
+                  "required": true
                 }
               ]
             },
@@ -402,29 +556,52 @@
               "span": 5,
               "children": [
                 {
-                  "type": "steps",
-                  "variant": "五步普通序号竖排，序号与正文同字号，无徽章",
-                  "source": "answer"
+                  "type": "prose",
+                  "source": "what-to-write"
+                },
+                {
+                  "type": "prose",
+                  "source": "cannot-help"
+                },
+                {
+                  "type": "prose",
+                  "source": "expect"
                 }
               ]
             }
           ]
         },
         {
-          "type": "row",
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "stack",
           "children": [
             {
-              "type": "table",
-              "variant": "真表格：行项、页面标价、口径说明，来源为外链列，数字列等宽右对齐",
-              "source": "default-example",
-              "span": 8,
-              "mobilePresentation": "cards"
+              "type": "hero",
+              "label": "一行紧凑标题，直接压在工具卡上方",
+              "emphasis": "lead"
             },
             {
-              "type": "media",
-              "variant": "小幅 4:5 图片配一行图注，降饱和融入账纸地",
-              "source": "default-example",
-              "span": 4
+              "type": "tool",
+              "variant": "宽幅白色报价卡：左栏五个输入与主按钮，右栏结果区原位展开双栏总账，卡内底缘一行小字说明免费免登录",
+              "capability": "cost-compare",
+              "motion": "结果行差额条在数据到达时 240ms 展开，reduced-motion 直接呈现终态"
+            },
+            {
+              "type": "statusStrip",
+              "source": "limits",
+              "label": "测算在你的浏览器内完成，免费无需登录；需求书生成会把输入发送到服务器"
             }
           ]
         },
@@ -437,7 +614,8 @@
               "children": [
                 {
                   "type": "prose",
-                  "source": "limits"
+                  "source": "answer",
+                  "emphasis": "lead"
                 }
               ]
             },
@@ -447,1104 +625,659 @@
               "children": [
                 {
                   "type": "media",
-                  "variant": "小幅图片配一行图注",
-                  "source": "limits"
+                  "variant": "窄幅 4:3 照片，压暗融入石板地，圆角 12px，图注一行",
+                  "source": "default-example"
+                },
+                {
+                  "type": "prose",
+                  "source": "default-example"
                 }
               ]
             }
           ]
         },
         {
+          "type": "group",
+          "children": [
+            {
+              "type": "prose",
+              "source": "limits"
+            }
+          ]
+        },
+        {
           "type": "actions",
-          "variant": "一个页内链接回本页工具，文字用工具自己的动词",
-          "source": "start"
+          "variant": "唯一回行动作，链接指向本页工具",
+          "label": "算一遍你的建站账"
         },
         {
           "type": "footer"
         }
       ]
     }
-  },
-  "routeCompositions": {
-    "/pricing/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "hero",
-            "variant": "一行标题＋月付/年付切换与省额",
-            "emphasis": "lead"
-          },
-          {
-            "type": "cards",
-            "variant": "三张档卡并排：免费版安静、专业版月付与年付，推荐卡用账本绿描边与唯一实心按钮，大字价格是今天付的价",
-            "source": "plans",
-            "motion": "进入时整组淡入一次"
-          },
-          {
-            "type": "table",
-            "variant": "两档对比真表格，推荐列浅绿底",
-            "source": "differences",
-            "mobilePresentation": "cards"
-          },
-          {
-            "type": "prose",
-            "source": "billing"
-          },
-          {
-            "type": "faq",
-            "variant": "单列问答，问句加粗同字号，不折叠",
-            "source": "billing"
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/payment-fees/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "row",
-            "children": [
-              {
-                "type": "group",
-                "span": 6,
-                "children": [
-                  {
-                    "type": "hero",
-                    "emphasis": "lead"
-                  }
-                ]
-              },
-              {
-                "type": "group",
-                "span": 6,
-                "children": [
-                  {
-                    "type": "prose",
-                    "source": "answer"
-                  },
-                  {
-                    "type": "media",
-                    "variant": "小幅刷卡终端照片，圆角 12px，一行图注",
-                    "source": "answer"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "row",
-            "children": [
-              {
-                "type": "group",
-                "span": 7,
-                "children": [
-                  {
-                    "type": "tool",
-                    "variant": "同一张白色对账卡，为支付场景预设：业务类型 B2C 零售、目标市场美国/加拿大已选，访客只填客单价与月订单即可复算含卡费",
-                    "label": "测算含卡费的两条路线",
-                    "capability": "cost-roadmap"
-                  }
-                ]
-              },
-              {
-                "type": "group",
-                "span": 5,
-                "children": [
-                  {
-                    "type": "steps",
-                    "variant": "三步公式讲解，普通序号竖排",
-                    "source": "how-it-computes"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "table",
-            "variant": "已核实卡费率真表格，来源列为外链",
-            "source": "how-it-computes",
-            "mobilePresentation": "cards"
-          },
-          {
-            "type": "prose",
-            "source": "limits"
-          },
-          {
-            "type": "actions",
-            "variant": "一个页内链接回本页工具，文字用工具自己的动词",
-            "source": "limits"
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/contact/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "row",
-            "children": [
-              {
-                "type": "group",
-                "span": 6,
-                "children": [
-                  {
-                    "type": "hero",
-                    "emphasis": "lead"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "cards",
-            "variant": "三类来信横条卡",
-            "source": "what-to-write"
-          },
-          {
-            "type": "prose",
-            "source": "cannot-help"
-          },
-          {
-            "type": "prose",
-            "source": "expect"
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/privacy/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "hero",
-            "variant": "单行标题＋导语段",
-            "emphasis": "normal"
-          },
-          {
-            "type": "prose",
-            "source": "free-lane"
-          },
-          {
-            "type": "prose",
-            "source": "cloud-lane"
-          },
-          {
-            "type": "prose",
-            "source": "retention"
-          },
-          {
-            "type": "prose",
-            "source": "third-parties"
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/terms/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "hero",
-            "emphasis": "normal"
-          },
-          {
-            "type": "prose",
-            "source": "what-site-does"
-          },
-          {
-            "type": "prose",
-            "source": "results-use"
-          },
-          {
-            "type": "prose",
-            "source": "subscription"
-          },
-          {
-            "type": "prose",
-            "source": "liability"
-          },
-          {
-            "type": "prose",
-            "source": "privacy-law"
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/refund/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "hero",
-            "emphasis": "normal"
-          },
-          {
-            "type": "prose",
-            "source": "how-to-cancel"
-          },
-          {
-            "type": "prose",
-            "source": "refunds"
-          },
-          {
-            "type": "prose",
-            "source": "disputes"
-          },
-          {
-            "type": "prose",
-            "source": "changes"
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/cookies/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "hero",
-            "emphasis": "normal"
-          },
-          {
-            "type": "prose",
-            "source": "what-we-store"
-          },
-          {
-            "type": "prose",
-            "source": "what-we-do-not-use"
-          },
-          {
-            "type": "steps",
-            "variant": "两步清除指引，普通序号",
-            "source": "clear-your-data"
-          },
-          {
-            "type": "prose",
-            "source": "related-policies"
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    },
-    "/": {
-      "root": {
-        "type": "shell",
-        "children": [
-          {
-            "type": "nav"
-          },
-          {
-            "type": "row",
-            "children": [
-              {
-                "type": "group",
-                "span": 4,
-                "children": [
-                  {
-                    "type": "hero",
-                    "variant": "宋体两行标题＋一句导语，左对齐同一条左缘",
-                    "emphasis": "lead"
-                  }
-                ]
-              },
-              {
-                "type": "group",
-                "span": 8,
-                "children": [
-                  {
-                    "type": "tool",
-                    "variant": "白色对账卡：五个输入两列排布，绿实心主按钮，结果区在按钮下原位出现，输入前留白不占位",
-                    "capability": "cost-roadmap"
-                  },
-                  {
-                    "type": "statusStrip",
-                    "variant": "卡内底缘一行 13px 次级色小字"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "row",
-            "children": [
-              {
-                "type": "group",
-                "span": 7,
-                "children": [
-                  {
-                    "type": "prose",
-                    "source": "answer"
-                  }
-                ]
-              },
-              {
-                "type": "group",
-                "span": 5,
-                "children": [
-                  {
-                    "type": "steps",
-                    "variant": "五步普通序号竖排，序号与正文同字号，无徽章",
-                    "source": "answer"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "row",
-            "children": [
-              {
-                "type": "table",
-                "variant": "真表格：行项、页面标价、口径说明，来源为外链列，数字列等宽右对齐",
-                "source": "default-example",
-                "span": 8,
-                "mobilePresentation": "cards"
-              },
-              {
-                "type": "media",
-                "variant": "小幅 4:5 图片配一行图注，降饱和融入账纸地",
-                "source": "default-example",
-                "span": 4
-              }
-            ]
-          },
-          {
-            "type": "row",
-            "children": [
-              {
-                "type": "group",
-                "span": 7,
-                "children": [
-                  {
-                    "type": "prose",
-                    "source": "limits"
-                  }
-                ]
-              },
-              {
-                "type": "group",
-                "span": 5,
-                "children": [
-                  {
-                    "type": "media",
-                    "variant": "小幅图片配一行图注",
-                    "source": "limits"
-                  }
-                ]
-              }
-            ]
-          },
-          {
-            "type": "actions",
-            "variant": "一个页内链接回本页工具，文字用工具自己的动词",
-            "source": "start"
-          },
-          {
-            "type": "footer"
-          }
-        ]
-      }
-    }
-  },
+  }
+},
   "capabilities": [],
   "toolSpecs": [
-    {
-      "id": "cost-roadmap",
-      "title": "SaaS 与自建成本测算器",
-      "jtbd": "根据访客填写的业务类型、目标市场、客单价、SKU 数量与预计月订单，在浏览器内同时算出 SaaS 与自建两条路线首年与三年的总成本及逐项明细，每项明细附来源网址与取数日期。",
-      "inputs": [
-        {
-          "id": "businesstype",
-          "kind": "select",
-          "label": "业务类型",
-          "required": true,
-          "options": [
-            {
-              "value": "b2c",
-              "label": "B2C 零售"
-            },
-            {
-              "value": "b2b",
-              "label": "B2B 批发"
-            },
-            {
-              "value": "subscription",
-              "label": "订阅制"
-            }
-          ]
-        },
-        {
-          "id": "market",
-          "kind": "select",
-          "label": "目标市场",
-          "required": true,
-          "options": [
-            {
-              "value": "us-ca",
-              "label": "美国/加拿大"
-            },
-            {
-              "value": "eu",
-              "label": "欧洲"
-            },
-            {
-              "value": "sea",
-              "label": "东南亚"
-            }
-          ]
-        },
-        {
-          "id": "aov",
-          "kind": "number",
-          "label": "客单价（美元）",
-          "placeholder": "40",
-          "required": true
-        },
-        {
-          "id": "sku",
-          "kind": "number",
-          "label": "SKU 数量",
-          "placeholder": "6",
-          "required": true
-        },
-        {
-          "id": "orders",
-          "kind": "number",
-          "label": "预计月订单",
-          "placeholder": "150",
-          "required": true
-        }
-      ],
-      "output": {
-        "label": "双路线成本对账单",
-        "description": "SaaS 与自建两条路线的首年与三年总额对照、逐项明细（每行附来源网址与取数日期）、按业务类型的路线建议与可复制/下载为纯文本的上线清单"
+  {
+    "id": "cost-compare",
+    "title": "建站费用测算器",
+    "jtbd": "根据访客填写的业务类型、目标市场、客单价、SKU 数量与预计月订单，在浏览器内同时算出 SaaS 与自建两条路线首年与三年的总成本及逐项明细，每项明细附来源网址与取数日期。",
+    "inputs": [
+      {
+        "id": "biz",
+        "kind": "select",
+        "label": "业务类型",
+        "required": true,
+        "options": [
+          {
+            "value": "physical",
+            "label": "普通实物商品（服装/家居等）"
+          },
+          {
+            "value": "custom",
+            "label": "定制类商品"
+          },
+          {
+            "value": "electronics",
+            "label": "电子/3C（合规要求多）"
+          }
+        ]
       },
-      "acceptance": [
-        {
-          "id": "default-example",
-          "given": {
-            "businesstype": "b2c",
-            "market": "us-ca",
-            "aov": "40",
-            "sku": "6",
-            "orders": "150"
+      {
+        "id": "mkt",
+        "kind": "select",
+        "label": "目标市场",
+        "required": true,
+        "options": [
+          {
+            "value": "single",
+            "label": "北美/欧洲（单一主市场）"
           },
-          "expect": [
-            {
-              "kind": "contains",
-              "value": "US$2,976.00"
-            },
-            {
-              "kind": "contains",
-              "value": "US$4,931.08"
-            },
-            {
-              "kind": "contains",
-              "value": "首年"
-            },
-            {
-              "kind": "contains",
-              "value": "三年"
-            },
-            {
-              "kind": "contains",
-              "value": "取数日期"
-            },
-            {
-              "kind": "contains",
-              "value": "上线清单"
-            }
-          ]
-        }
-      ],
-      "execution": "client",
-      "privacy": "in-browser",
-      "privacyNote": "全部计算在访客浏览器内完成，五项输入与结果只存本地，不上传服务器；价格常量为站内常量表，每行带来源网址与取数日期"
-    },
-    {
-      "id": "cloud-proposal",
-      "title": "云端 AI 需求书",
-      "jtbd": "把当前测算结果扩写成一份可直接发给服务商或开发方的中文需求书，包含站点范围、功能清单、技术要求、预算区间与上线步骤，并保留每条价格常量的来源与取数日期。",
-      "inputs": [
-        {
-          "id": "notes",
-          "kind": "text",
-          "label": "补充要求（可选）",
-          "placeholder": "例如：需要德语页面、只做询盘表单"
-        }
-      ],
-      "output": {
-        "label": "中文需求书文档",
-        "description": "含站点范围、功能清单、技术要求、预算区间与上线步骤的结构化中文需求书，每条价格常量保留来源与取数日期"
+          {
+            "value": "multi",
+            "label": "欧美+多币种多站点"
+          },
+          {
+            "value": "global",
+            "label": "全球多市场（含东南亚/中东）"
+          }
+        ]
       },
-      "acceptance": [
-        {
-          "id": "generate-after-calc",
-          "given": {
-            "notes": "重点对比两条路线的三年成本"
-          },
-          "expect": [
-            {
-              "kind": "non-empty"
-            },
-            {
-              "kind": "contains",
-              "value": "站点范围"
-            }
-          ],
-          "setup": [
-            {
-              "toolId": "cost-roadmap",
-              "acceptanceId": "default-example"
-            }
-          ],
-          "steps": [
-            "s5"
-          ]
-        },
-        {
-          "id": "not-connected",
-          "given": {
-            "notes": ""
-          },
-          "expect": [
-            {
-              "kind": "contains",
-              "value": "暂未接通"
-            }
-          ],
-          "expectedState": "error"
-        }
-      ],
-      "execution": "server",
-      "privacy": "upload-ephemeral",
-      "privacyNote": "生成时把访客在测算器里填写的输入发送到本站服务器，交给云端文本模型生成文档；模型密钥未接通时只显示「暂未接通」并给出重试与先导出测算两条路，绝不输出模板假文档"
-    }
-  ],
-  "runtimeRequirements": {
-    "requiresCapability": true,
-    "requiredCapabilityOperations": [],
-    "toolPromises": [
-      "根据访客填写的业务类型、目标市场、客单价、SKU 数量与预计月订单，在浏览器内同时算出 SaaS 与自建两条路线首年与三年的总成本及逐项明细，每项明细附来源网址与取数日期。",
-      "把当前测算结果扩写成一份可直接发给服务商或开发方的中文需求书，包含站点范围、功能清单、技术要求、预算区间与上线步骤，并保留每条价格常量的来源与取数日期。"
+      {
+        "id": "aov",
+        "kind": "number",
+        "label": "平均客单价（美元）",
+        "required": true
+      },
+      {
+        "id": "ord",
+        "kind": "number",
+        "label": "预计月订单",
+        "required": true
+      },
+      {
+        "id": "sku",
+        "kind": "number",
+        "label": "SKU 数量",
+        "required": true
+      }
     ],
-    "requiresAuth": true,
-    "requiresBilling": false
+    "output": {
+      "label": "双路线成本对照总账",
+      "description": "SaaS 与自建各一行首年/三年总额，下接逐项明细，每项附来源网址与取数日期，附外包区间参考与控制权一行"
+    },
+    "acceptance": [
+      {
+        "id": "default-example",
+        "given": {
+          "aov": "40",
+          "biz": "physical",
+          "mkt": "single",
+          "ord": "150",
+          "sku": "6"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "2976.00"
+          },
+          {
+            "kind": "contains",
+            "value": "4931.08"
+          },
+          {
+            "kind": "contains",
+            "value": "8928.00"
+          },
+          {
+            "kind": "contains",
+            "value": "14675.24"
+          },
+          {
+            "kind": "contains",
+            "value": "1955.08"
+          },
+          {
+            "kind": "non-empty"
+          }
+        ]
+      },
+      {
+        "id": "one-off-first-year-only",
+        "given": {
+          "aov": "40",
+          "biz": "physical",
+          "mkt": "single",
+          "ord": "10",
+          "sku": "1"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "取数日期"
+          },
+          {
+            "kind": "non-empty"
+          }
+        ]
+      },
+      {
+        "id": "invalid-aov-error-state",
+        "given": {
+          "biz": "physical",
+          "mkt": "single",
+          "ord": "150",
+          "sku": "6"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "客单价"
+          },
+          {
+            "kind": "not-contains",
+            "value": "首年总额"
+          }
+        ]
+      }
+    ],
+    "execution": "client",
+    "privacy": "in-browser",
+    "privacyNote": "测算在你的浏览器内完成，输入不上传；导出需求书这一步会发送到服务器生成文档，与同页其他文案同一句口径。"
   },
+  {
+    "id": "requirement-doc",
+    "title": "需求书生成",
+    "jtbd": "把当前测算结果扩写成一份可直接发给服务商或开发方的中文需求书，包含站点范围、功能清单、技术要求、预算区间与上线步骤，并保留每条价格常量的来源与取数日期。",
+    "inputs": [
+      {
+        "id": "notes",
+        "kind": "text",
+        "label": "补充要求（可选）"
+      }
+    ],
+    "output": {
+      "label": "中文需求书",
+      "description": "含站点范围、功能清单、技术要求、预算区间与上线步骤，每条价格常量附来源与取数日期，可复制可下载"
+    },
+    "acceptance": [
+      {
+        "id": "success-doc",
+        "given": {
+          "notes": "重点拿询盘"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "站点范围"
+          },
+          {
+            "kind": "contains",
+            "value": "取数日期"
+          },
+          {
+            "kind": "non-empty"
+          }
+        ]
+      },
+      {
+        "id": "no-model-key",
+        "given": {
+          "notes": "无"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "暂未接通"
+          },
+          {
+            "kind": "not-contains",
+            "value": "站点范围"
+          }
+        ]
+      },
+      {
+        "id": "one-a-day-free",
+        "given": {
+          "notes": "额度内生成"
+        },
+        "expect": [
+          {
+            "kind": "non-empty"
+          }
+        ]
+      }
+    ],
+    "execution": "server",
+    "privacy": "upload-ephemeral",
+    "privacyNote": "生成需求书时，你的输入与测算结果会发送到服务器生成文档。"
+  },
+  {
+    "id": "contact-message",
+    "title": "站内留言",
+    "jtbd": "让访客把测算疑问、缺的功能或付费问题直接发给本站，并知道何时能得到回复。",
+    "inputs": [
+      {
+        "id": "name",
+        "kind": "text",
+        "label": "怎么称呼你",
+        "required": true
+      },
+      {
+        "id": "email",
+        "kind": "text",
+        "label": "邮箱",
+        "required": true
+      },
+      {
+        "id": "message",
+        "kind": "text",
+        "label": "要说的内容",
+        "required": true
+      }
+    ],
+    "output": {
+      "label": "发送状态",
+      "description": "状态行写明是否已发送；失败时说明原因"
+    },
+    "acceptance": [
+      {
+        "id": "sent",
+        "given": {
+          "email": "w@example.com",
+          "message": "测算的卡费率和我收到的不一致",
+          "name": "王先生"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "已发送"
+          }
+        ]
+      },
+      {
+        "id": "invalid-email",
+        "given": {
+          "email": "not-an-email",
+          "message": "问",
+          "name": "王先生"
+        },
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "邮箱"
+          }
+        ]
+      }
+    ],
+    "execution": "server",
+    "privacy": "upload-ephemeral",
+    "privacyNote": "留言会通过服务器转发给站长。"
+  }
+],
+  "runtimeRequirements": {"requiresCapability":true,"requiredCapabilityOperations":[],"toolPromises":["根据访客填写的业务类型、目标市场、客单价、SKU 数量与预计月订单，在浏览器内同时算出 SaaS 与自建两条路线首年与三年的总成本及逐项明细，每项明细附来源网址与取数日期。","把当前测算结果扩写成一份可直接发给服务商或开发方的中文需求书，包含站点范围、功能清单、技术要求、预算区间与上线步骤，并保留每条价格常量的来源与取数日期。"],"requiresAuth":true,"requiresBilling":false},
   "publicSalesAllowed": false,
-  "runtimePrivacy": {
-    "analytics": "aggregate",
-    "requiresConsent": false
-  },
+  "freeFirstLaunch": {"reason":"no_domain","deferred":["own_domain","google_sign_in"]},
+  "runtimePrivacy": {"analytics":"aggregate","requiresConsent":false},
   "demandSelectionHash": "ae24be4a00b4af07ae61c69f4a60f1777bc04b19c2ef17270f51d7b2f49dc149",
   "assetPlan": [
-    {
-      "path": "/images/hero-desk-quotes.png",
-      "subject": "",
-      "purpose": "",
-      "alt": "hero subject",
-      "source": "https://images.pexels.com/photos/5921494/pexels-photo-5921494.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-      "sourcePage": "https://www.pexels.com/photo/a-close-up-shot-of-a-person-using-a-calculator-5921494/",
-      "license": "pexels-license",
-      "attribution": "RDNE Stock project via Pexels",
-      "kind": "decorative",
-      "role": "hero-subject",
-      "route": "/",
-      "sectionId": null,
-      "recordKey": null,
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null,
-      "treatment": "裁 3:2、圆角 12px、降饱和至 0.9 融入账纸地，作为首屏右侧空气而非与工具争位",
-      "shape": "3:2 圆角矩形"
-    },
-    {
-      "path": "/images/example-two-ways.jpg",
-      "subject": "",
-      "purpose": "",
-      "alt": "section media",
-      "source": "https://images.pexels.com/photos/7109240/pexels-photo-7109240.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-      "sourcePage": "https://www.pexels.com/photo/two-people-holding-documents-7109240/",
-      "license": "pexels-license",
-      "attribution": "Tiger Lily via Pexels",
-      "kind": "decorative",
-      "role": "section-media",
-      "route": "/",
-      "sectionId": "answer",
-      "recordKey": null,
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null,
-      "treatment": "4:3、圆角 12px、亮度 0.96，与其旁的五步说明共享同一栏线",
-      "shape": "4:3 圆角矩形"
-    },
-    {
-      "path": "/images/pricing-quote-print.jpg",
-      "subject": "",
-      "purpose": "",
-      "alt": "section media",
-      "source": "https://images.pexels.com/photos/8382613/pexels-photo-8382613.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-      "sourcePage": "https://www.pexels.com/photo/close-up-photo-of-file-of-papers-8382613/",
-      "license": "pexels-license",
-      "attribution": "cottonbro studio via Pexels",
-      "kind": "decorative",
-      "role": "section-media",
-      "route": "/",
-      "sectionId": "default-example",
-      "recordKey": null,
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null,
-      "treatment": "竖幅 4:5、圆角 12px，放在示例表右侧窄栏，图注一行",
-      "shape": "4:5 圆角矩形"
-    },
-    {
-      "path": "/images/limits-orders-parcel.jpg",
-      "subject": "",
-      "purpose": "",
-      "alt": "section media",
-      "source": "https://images.pexels.com/photos/8939788/pexels-photo-8939788.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-      "sourcePage": "https://www.pexels.com/photo/woman-in-blue-tank-top-holding-brown-cardboard-box-8939788/",
-      "license": "pexels-license",
-      "attribution": "Nataliya Vaitkevich via Pexels",
-      "kind": "decorative",
-      "role": "section-media",
-      "route": "/",
-      "sectionId": "limits",
-      "recordKey": null,
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null,
-      "treatment": "4:3、圆角 12px、亮度 0.95，与边界说明同排窄栏",
-      "shape": "4:3 圆角矩形"
-    },
-    {
-      "path": "/images/fees-card-terminal.jpg",
-      "subject": "",
-      "purpose": "",
-      "alt": "section media",
-      "source": "https://images.pexels.com/photos/5239877/pexels-photo-5239877.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-      "sourcePage": "https://www.pexels.com/photo/person-holding-a-black-device-with-keypad-5239877/",
-      "license": "pexels-license",
-      "attribution": "kaboompics via Pexels",
-      "kind": "decorative",
-      "role": "section-media",
-      "route": "/payment-fees/",
-      "sectionId": "answer",
-      "recordKey": null,
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null,
-      "treatment": "4:3、圆角 12px、降饱和 0.9，置于该节文字旁窄栏",
-      "shape": "4:3 圆角矩形"
-    },
-    {
-      "path": "/images/answer-source-lines.jpg",
-      "subject": "",
-      "purpose": "",
-      "alt": "section media",
-      "source": "https://images.pexels.com/photos/7013904/pexels-photo-7013904.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
-      "sourcePage": "https://www.pexels.com/photo/photograph-of-a-black-pen-on-top-of-a-white-paper-7013904/",
-      "license": "pexels-license",
-      "attribution": "cottonbro studio via Pexels",
-      "kind": "decorative",
-      "role": "section-media",
-      "route": "/contact/",
-      "sectionId": "what-to-write",
-      "recordKey": null,
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null,
-      "treatment": "1:1、圆角 12px，作为来信说明的安静小图",
-      "shape": "1:1 圆角矩形"
-    },
-    {
-      "path": "/images/entities/shopify-basic-annual.svg",
-      "subject": "",
-      "purpose": "",
-      "alt": "entity icon",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "shopify-basic-annual",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/ueeshop-package-5800.svg",
-      "subject": "",
-      "purpose": "",
-      "alt": "entity icon",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "ueeshop-package-5800",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/4liang-member-4000.svg",
-      "subject": "",
-      "purpose": "",
-      "alt": "entity icon",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "4liang-member-4000",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/szlogic-maintenance-15000.svg",
-      "subject": "",
-      "purpose": "",
-      "alt": "entity icon",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "szlogic-maintenance-15000",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/pricing-price.svg",
-      "subject": "",
-      "purpose": "",
-      "alt": "entity icon",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "pricing-price",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/pricing-calculator.svg",
-      "subject": "",
-      "purpose": "",
-      "alt": "entity icon",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "pricing-calculator",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/pricing-quota.svg",
-      "subject": "",
-      "purpose": "",
-      "alt": "entity icon",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "pricing-quota",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/pricing-cost-items.svg",
-      "subject": "",
-      "purpose": "",
-      "alt": "entity icon",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "pricing-cost-items",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/pricing-signin.svg",
-      "subject": "",
-      "purpose": "",
-      "alt": "entity icon",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "pricing-signin",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/shopify-basic-card-rate.svg",
-      "subject": "Shopify Payments · Basic",
-      "purpose": "",
-      "alt": "Shopify Payments · Basic",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "shopify-basic-card-rate",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/shopify-grow-card-rate.svg",
-      "subject": "Shopify Payments · Grow",
-      "purpose": "",
-      "alt": "Shopify Payments · Grow",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "shopify-grow-card-rate",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/shopify-advanced-card-rate.svg",
-      "subject": "Shopify Payments · Advanced",
-      "purpose": "",
-      "alt": "Shopify Payments · Advanced",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "shopify-advanced-card-rate",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/shopify-plus-card-rate.svg",
-      "subject": "Shopify Payments · Plus",
-      "purpose": "",
-      "alt": "Shopify Payments · Plus",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "shopify-plus-card-rate",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/stripe-eea-standard-card.svg",
-      "subject": "",
-      "purpose": "",
-      "alt": "entity icon",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "stripe-eea-standard-card",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    },
-    {
-      "path": "/images/entities/stripe-uk-card.svg",
-      "subject": "",
-      "purpose": "",
-      "alt": "entity icon",
-      "source": "ai-generated-original",
-      "sourcePage": null,
-      "license": "ai-generated-original",
-      "attribution": "",
-      "kind": "decorative",
-      "role": "entity-icon",
-      "route": null,
-      "sectionId": null,
-      "recordKey": "stripe-uk-card",
-      "generatedSvg": null,
-      "generationPrompt": null,
-      "fallbackQuery": null
-    }
-  ],
-  "recipeCss": ":root{--background:#F1F4F1;--surface:#FFFFFF;--text:#1B2A2A;--accent:#0E7A5C;--accent-deep:#0B634B;--accent-press:#09523E;--accent-not:#B9CFC7;--secondary:#1D5C8A;--muted:#5A6B67;--line:#D8E0DB;--error:#A8442E;--radius-card:14px;--radius-control:8px;--font-heading:'ZCOOL XiaoWei','Noto Serif SC','Songti SC',serif;--font-body:'Noto Sans SC','PingFang SC','Microsoft YaHei',sans-serif;} html{background:var(--background);color:var(--text);font-family:var(--font-body);font-size:17px;line-height:1.75;overflow-wrap:anywhere;} h1,h2,h3{font-family:var(--font-heading);font-weight:400;letter-spacing:-0.01em;text-wrap:balance;} p{text-wrap:pretty;}   .btn-primary{min-height:48px;padding:0 28px;border-radius:var(--radius-control);background:var(--accent);color:#fff;font-weight:600;border:2px solid var(--accent);cursor:pointer;transition:background .15s ease-out;} .btn-primary:hover{background:var(--accent-deep);} .btn-primary:active{background:var(--accent-press);} .btn-primary[aria-disabled='true']{background:var(--accent-not);border-color:var(--accent-not);color:#44544F;cursor:not-allowed;} .btn-secondary{min-height:48px;border-radius:var(--radius-control);background:transparent;color:var(--text);border:2px solid var(--text);cursor:pointer;} .btn-secondary:hover{background:#E3EAE6;} .btn-secondary:disabled{border-color:#B9C4BF;color:#8A9994;}   .link-quiet{color:var(--secondary);text-decoration:underline;text-underline-offset:3px;min-height:24px;display:inline-block;}   input[type='text'],input[type='number'],input[type='email'],select,textarea{font:inherit;background:var(--surface);color:var(--text);border:1.5px solid #75857F;border-radius:var(--radius-control);padding:10px 14px;min-height:48px;} input:hover,select:hover{border-color:var(--accent);} input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--secondary);outline-offset:2px;border-color:var(--accent);} input[aria-invalid='true'],select[aria-invalid='true']{border-color:var(--error);} .field-error{color:var(--error);font-size:13px;} select{appearance:none;background-image:linear-gradient(45deg,transparent 49%,var(--text) 50%),linear-gradient(-45deg,transparent 49%,var(--text) 50%);background-position:calc(100% - 20px) 55%,calc(100% - 14px) 55%;background-size:6px 6px;background-repeat:no-repeat;}   .dropzone{border:2px dashed #6E7F79;border-radius:var(--radius-control);padding:24px;} .dropzone.dragover{border-color:var(--accent);background:#E7F0EC;}   input[type='range']{accent-color:var(--accent);} input[type='checkbox']{accent-color:var(--accent);}   .table-wrap{border-radius:var(--radius-card);overflow:hidden;} .table-wrap table{width:100%;border-collapse:collapse;background:var(--surface);font-size:15px;} th,td{padding:12px 16px;border-bottom:1px solid var(--line);} td.num{text-align:right;font-variant-numeric:tabular-nums;}   .ledger-saas{background:#EAF1F7;border-left:4px solid var(--secondary);} .ledger-self{background:#E7F0EC;border-left:4px solid var(--accent);}   .tool-note,.figcaption,.fnote{font-size:13px;color:var(--muted);}   section + section{margin-top:8px;}   a:focus-visible,button:focus-visible{outline:2px solid var(--secondary);outline-offset:2px;}   @media (max-width:430px){ html{font-size:16px;} .container{padding:0 16px;} .tool-card{padding:16px;} .tool-grid{gap:10px;} .hero .lede{display:none;} .hero h1{font-size:26px;} header.nav{gap:12px;padding:12px 0;} .nav-links{display:none;} .verdict{grid-template-columns:1fr;} } @media (max-width:900px){ .hero,.tool-card,.col-7,.col-5,.col-8,.col-4{grid-column:span 12;} .tool-grid{grid-template-columns:1fr;} .fcols{grid-template-columns:1fr;} }   @media (prefers-reduced-motion: reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important;}}",
+  {
+    "path": "/images/hero-desk-quotes.png",
+    "subject": "",
+    "purpose": "",
+    "alt": "section media",
+    "source": "https://images.pexels.com/photos/5921494/pexels-photo-5921494.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=650&w=940",
+    "sourcePage": "https://www.pexels.com/photo/a-close-up-shot-of-a-person-using-a-calculator-5921494/",
+    "license": "pexels-license",
+    "attribution": "RDNE Stock project via Pexels",
+    "kind": "decorative",
+    "role": "section-media",
+    "route": "/",
+    "sectionId": "default-example",
+    "recordKey": null,
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null,
+    "treatment": "窄幅裁成 4:3、压暗至与石板地同一明度台阶，圆角 12px，置于工具之下的默认示例区，图注一行",
+    "shape": "4:3 圆角矩形"
+  },
+  {
+    "path": "/images/entities/domain-com-yearly.svg",
+    "subject": "",
+    "purpose": "",
+    "alt": "entity icon",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "domain-com-yearly",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/vps-entry-monthly.svg",
+    "subject": "",
+    "purpose": "",
+    "alt": "entity icon",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "vps-entry-monthly",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/sanhang-showcase-3000.svg",
+    "subject": "",
+    "purpose": "",
+    "alt": "entity icon",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "sanhang-showcase-3000",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/sanhang-pro-6800.svg",
+    "subject": "",
+    "purpose": "",
+    "alt": "entity icon",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "sanhang-pro-6800",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/4liang-vip-4000.svg",
+    "subject": "",
+    "purpose": "",
+    "alt": "entity icon",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "4liang-vip-4000",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/shoplazza-basic-2925.svg",
+    "subject": "",
+    "purpose": "",
+    "alt": "entity icon",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "shoplazza-basic-2925",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/diff-anon.svg",
+    "subject": "",
+    "purpose": "",
+    "alt": "entity icon",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "diff-anon",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/diff-quota.svg",
+    "subject": "",
+    "purpose": "",
+    "alt": "entity icon",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "diff-quota",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/diff-rollover.svg",
+    "subject": "",
+    "purpose": "",
+    "alt": "entity icon",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "diff-rollover",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/diff-fit.svg",
+    "subject": "",
+    "purpose": "",
+    "alt": "entity icon",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "diff-fit",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/shopify-payments-basic-2026.svg",
+    "subject": "",
+    "purpose": "",
+    "alt": "entity icon",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "shopify-payments-basic-2026",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/shopify-payments-advanced-2026.svg",
+    "subject": "",
+    "purpose": "",
+    "alt": "entity icon",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "shopify-payments-advanced-2026",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/stripe-us-2026.svg",
+    "subject": "",
+    "purpose": "",
+    "alt": "entity icon",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "stripe-us-2026",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/paypal-us-2026.svg",
+    "subject": "",
+    "purpose": "",
+    "alt": "entity icon",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "paypal-us-2026",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  }
+],
+  "recipeCss": "全站不出现装饰性细线：页眉与内容之间、工具卡底缘与卡内小字之间、区块之间一律用留白、底色明度台阶或字号变化分隔；细线只允许出现在真表格与表单字段上。结果区入场：.ss-result 在 data-state=result 时 opacity 0→1、translateY(8px)→0，240ms cubic-bezier(0.3,0,0.2,1)；差额条随后 240ms 展开宽度；@media (prefers-reduced-motion: reduce){ .ss-result,.ss-diffbar{opacity:1;transform:none;transition:none} }。输入与下拉：1.5px #8AA39B 边（≥3:1），hover #5F7E74，focus 杉绿 2px 外圈，错误 #A33A2E。主按钮 #0E5A50，hover #0B4C43 且文字转亮阶，按下 #09403A，aria-disabled 时 opacity .55 与 not-allowed 光标。长句与来源小字 overflow-wrap:anywhere。",
   "qualityContractVersion": "site-factory-v2.1@2.1.0",
   "runtimeCapabilityTruth": {
-    "executableCapabilityIds": [
-      "cost-roadmap",
-      "cloud-proposal"
-    ],
-    "authE2E": false,
-    "billingE2E": false,
-    "backendMode": "WORKER_REQUIRED"
-  },
-  "fontLinks": [],
+  "executableCapabilityIds": [
+    "cost-compare",
+    "requirement-doc",
+    "contact-message"
+  ],
+  "authE2E": false,
+  "billingE2E": false,
+  "backendMode": "WORKER_REQUIRED"
+},
+  "fontLinks": ["https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;700&display=swap","https://fonts.googleapis.com/css2?family=ZCOOL+XiaoWei&display=swap"],
   "ogImage": "/images/hero-desk-quotes.png",
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [
-    {
-      "title": "工具",
-      "links": [
-        {
-          "label": "成本测算器",
-          "href": "/"
-        },
-        {
-          "label": "卡费率计算",
-          "href": "/payment-fees/"
-        }
-      ]
-    },
-    {
-      "title": "价格与支持",
-      "links": [
-        {
-          "label": "价格与套餐",
-          "href": "/pricing/"
-        },
-        {
-          "label": "联系本站",
-          "href": "/contact/"
-        }
-      ]
-    },
-    {
-      "title": "规则",
-      "links": [
-        {
-          "label": "隐私说明",
-          "href": "/privacy/"
-        },
-        {
-          "label": "使用条款",
-          "href": "/terms/"
-        },
-        {
-          "label": "退款与取消",
-          "href": "/refund/"
-        },
-        {
-          "label": "Cookie 说明",
-          "href": "/cookies/"
-        }
-      ]
-    }
-  ],
-  "footerNote": "独立站网页开发由站长个人独立运行，与 Shopify、WordPress、Ueeshop 等平台及服务商均无隶属或合作关系；测算结果为估算参考，不构成任何服务商的报价承诺。",
-  "freeFirstLaunch": {
-    "reason": "no_domain",
-    "deferred": [
-      "own_domain",
-      "google_sign_in"
+  {
+    "title": "工具",
+    "links": [
+      {
+        "label": "费用测算",
+        "href": "/"
+      },
+      {
+        "label": "手续费计算",
+        "href": "/payment-fees/"
+      },
+      {
+        "label": "价格",
+        "href": "/pricing/"
+      }
     ]
   },
-  "analyticsTags": {
-    "ga4": "G-N1ERGSEKG7"
+  {
+    "title": "帮助",
+    "links": [
+      {
+        "label": "联系",
+        "href": "/contact/"
+      },
+      {
+        "label": "退款与取消",
+        "href": "/refund/"
+      }
+    ]
+  },
+  {
+    "title": "规则",
+    "links": [
+      {
+        "label": "隐私",
+        "href": "/privacy/"
+      },
+      {
+        "label": "条款",
+        "href": "/terms/"
+      },
+      {
+        "label": "Cookie",
+        "href": "/cookies/"
+      }
+    ]
   }
+],
+  "footerNote": "本站为独立运营的建站成本测算工具，与 Shopify、Shoplazza、SHOPLINE、WordPress 等平台无隶属或合作关系。测算结果仅供参考，不构成财务或投资建议；导出需求书时输入会发送到服务器生成文档。"
 }

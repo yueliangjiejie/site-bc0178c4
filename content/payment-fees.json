@@ -1,209 +1,131 @@
 {
-  "title": "独立站卡费率计算器：算清每笔成本 — 独立站网页开发",
-  "description": "独立站卡费率计算器：填入客单价与月订单，当场算出每笔卡费、每月支付成本和占销售额的比例，免费、无需登录，数据不上传。",
-  "h1": "独立站卡费率与平台抽佣计算器",
-  "heroText": "填入客单价、预计月订单和通道费率，当场看到每笔卡费、每月支付总成本和它吃掉的利润比例。计算在你的浏览器里完成，输入与结果都不上传，无需登录。",
+  "title": "独立站卡费率与手续费计算器：算清每笔订单抽多少 | 独立站网页开发",
+  "description": "用独立站卡费率计算器按客单价与月订单量，算出 Shopify 卡费、Stripe 国际卡附加与 PayPal 抽佣的每月和首年成本，每项费率附来源网址与取数日期。",
+  "h1": "独立站卡费率与手续费计算器",
+  "heroText": "",
   "ctas": [
     {
-      "label": "算我每月的卡费",
-      "href": "/payment-fees/",
+      "label": "去主测算器输入我的订单量",
+      "href": "/",
       "primary": true
     },
     {
-      "label": "先测算建站首年成本",
-      "href": "/",
+      "label": "查看测算次数与价格",
+      "href": "/pricing/",
       "primary": false
     }
   ],
   "sections": [
     {
       "id": "answer",
-      "title": "这个计算器算什么",
-      "body": "它是本站成本测算器的支付环节：你带着客单价和订单量来，它回答支付环节每月花多少钱。",
-      "items": [
-        {
-          "title": "输入与结果",
-          "body": "输入客单价、每月订单量和通道费率，得到每笔费用、每月合计和占销售额的比例三项数字。"
-        },
-        {
-          "title": "一个例子",
-          "body": "客单价 US$50、每月 100 单、费率 2.9% 另加 30 美分：每笔 US$1.75，每月 US$175，占销售额 3.5%。"
-        },
-        {
-          "title": "在哪里算",
-          "body": "免费计算全部在你的设备上完成，输入和结果都不上传，也没有使用次数限制。数据怎么处理的细节见[隐私说明](/privacy/)。"
-        }
-      ],
-      "image": {
-        "src": "/images/fees-card-terminal.jpg",
-        "alt": "一只手握着黑色刷卡终端，手指放在数字按键上",
-        "caption": "固定费就是每刷一笔卡时终端扣下的那一部分。",
-        "credit": "kaboompics via Pexels（Pexels License）",
-        "sourceUrl": "https://www.pexels.com/photo/person-holding-a-black-device-with-keypad-5239877/",
-        "fit": "43"
-      }
+      "title": "这一页帮你算什么",
+      "body": "建站路线定了之后，真正吃掉利润的是每一笔订单的收款成本：卡组织费、通道固定费、国际卡附加费和货币转换费一层层叠上去，客单价越低，占比越惊人。这一页是主测算器的收款费率专用版：输入你的业务类型、目标市场、客单价与预计月订单，它会同时算出 SaaS 建站与自建两条路线的卡费支出，给出每月金额和[首年成本](/)，逐项明细都带来源网址与取数日期，可直接核对。"
     },
     {
       "id": "how-it-computes",
-      "title": "卡费怎么算",
-      "body": "每笔卡费只由两个数决定：比例费率和固定费。月度总成本等于每笔费用乘以订单量，再看它占销售额的比例。",
-      "steps": [
-        {
-          "title": "第一步：单笔费用",
-          "body": "客单价 × 比例费率 + 固定费。客单价 US$50、费率 2.9%、固定费 US$0.30 时，就是 50 × 0.029 + 0.30 = US$1.75。"
-        },
-        {
-          "title": "第二步：每月合计",
-          "body": "单笔费用 × 每月订单量。上例每月 100 单，就是 US$1.75 × 100 = US$175。若平台对第三方支付通道另收抽佣，按通道交易额加一项。"
-        },
-        {
-          "title": "第三步：占销售额比例",
-          "body": "每月合计 ÷（客单价 × 订单量）。这个比例决定了支付成本会不会吃掉你的利润，也是对比通道时唯一公平的口径。"
-        }
-      ],
+      "title": "费率怎么算",
+      "body": "每笔订单的手续费等于收款金额乘以卡费率，加上通道的每笔固定费，再叠加国际卡与货币转换附加。把月订单量乘上去，就是每月的收款总成本。算例：客单价 50 美元、每月 200 单（月流水 1 万美元）时，Shopify Basic 搭配 Shopify Payments 每笔收 2.9% 加 0.30 美元，约 1.75 美元一笔，每月约 350 美元；同一批订单若买家多为欧美国际卡、走美国 Stripe 账户并发生货币转换，费率是 2.9% 加 1.5% 国际卡附加再加 1% 换汇，加 0.30 美元固定费约 3.00 美元一笔，每月约 600 美元；PayPal 标准费率 3.49% 加 0.49 美元，每笔约 2.24 美元，每月约 447 美元。同一个店铺，只换收款通道，一年支出可以差出几千美元——这正是下单前该算清楚的一笔账。",
       "table": {
-        "caption": "已核实的公开卡费率（取自官网，取数日期 2026-12-10）",
+        "caption": "主流收款通道费率对照（2026 年公开价目）",
         "columns": [
-          "通道与套餐",
-          "比例费率",
-          "固定费",
+          "通道与场景",
+          "百分比费率",
+          "每笔固定费",
+          "附加费",
           "来源"
         ],
         "rows": [
           {
             "cells": [
-              "Shopify Payments · Basic",
-              "2.9% 起",
-              "30¢ USD",
-              "shopify.com/zh/pricing"
+              "Shopify Payments · Basic 套餐",
+              "2.9%",
+              "$0.30",
+              "改用第三方通道时 Shopify 另收 0.2%–2%",
+              "firstpier.com"
             ],
             "status": "working",
-            "recordKey": "shopify-basic-card-rate",
+            "recordKey": "shopify-payments-basic-2026",
             "evidenceRefs": [
-              "ev_184"
+              "ev_059"
             ],
-            "observedAt": "2026-12-10",
-            "sourceUrl": "https://www.shopify.com/zh/pricing"
+            "observedAt": "2026-12-11",
+            "sourceUrl": "https://www.firstpier.com/resources/how-much-does-shopify-cost"
           },
           {
             "cells": [
-              "Shopify Payments · Grow",
-              "2.7% 起",
-              "30¢ USD",
-              "shopify.com/zh/pricing"
-            ],
-            "status": "working",
-            "recordKey": "shopify-grow-card-rate",
-            "evidenceRefs": [
-              "ev_184"
-            ],
-            "observedAt": "2026-12-10",
-            "sourceUrl": "https://www.shopify.com/zh/pricing"
-          },
-          {
-            "cells": [
-              "Shopify Payments · Advanced",
-              "2.5% 起",
-              "30¢ USD",
-              "shopify.com/zh/pricing"
-            ],
-            "status": "working",
-            "recordKey": "shopify-advanced-card-rate",
-            "evidenceRefs": [
-              "ev_184"
-            ],
-            "observedAt": "2026-12-10",
-            "sourceUrl": "https://www.shopify.com/zh/pricing"
-          },
-          {
-            "cells": [
-              "Shopify Payments · Plus",
-              "2.25% 起",
-              "30¢ USD",
-              "shopify.com/zh/pricing"
-            ],
-            "status": "working",
-            "recordKey": "shopify-plus-card-rate",
-            "evidenceRefs": [
-              "ev_184"
-            ],
-            "observedAt": "2026-12-10",
-            "sourceUrl": "https://www.shopify.com/zh/pricing"
-          },
-          {
-            "cells": [
-              "Stripe · 欧洲经济区标准卡",
-              "1.5%",
-              "€0.25",
-              "stripe.com/pricing"
-            ],
-            "status": "working",
-            "recordKey": "stripe-eea-standard-card",
-            "evidenceRefs": [
-              "ev_195"
-            ],
-            "observedAt": "2026-12-10",
-            "sourceUrl": "https://stripe.com/pricing"
-          },
-          {
-            "cells": [
-              "Stripe · 英国卡",
+              "Shopify Payments · Advanced 套餐",
               "2.5%",
-              "€0.25",
-              "stripe.com/pricing"
+              "$0.30",
+              "套餐越高卡费率越低",
+              "firstpier.com"
             ],
             "status": "working",
-            "recordKey": "stripe-uk-card",
+            "recordKey": "shopify-payments-advanced-2026",
             "evidenceRefs": [
-              "ev_195"
+              "ev_059"
             ],
-            "observedAt": "2026-12-10",
-            "sourceUrl": "https://stripe.com/pricing"
+            "observedAt": "2026-12-11",
+            "sourceUrl": "https://www.firstpier.com/resources/how-much-does-shopify-cost"
+          },
+          {
+            "cells": [
+              "Stripe · 美国账户国内卡",
+              "2.9%",
+              "$0.30",
+              "国际卡 +1.5%；货币兑换 +1%；拒付 $15/笔",
+              "stripe.com"
+            ],
+            "status": "working",
+            "recordKey": "stripe-us-2026",
+            "evidenceRefs": [
+              "ev_070",
+              "ev_072"
+            ],
+            "observedAt": "2026-12-11",
+            "sourceUrl": "https://stripe.com/zh-us/payments/pricing"
+          },
+          {
+            "cells": [
+              "PayPal · 美国账户标准费率",
+              "3.49%",
+              "$0.49",
+              "国际卡 +1.5%；换汇约 3%–4%",
+              "007.co.com"
+            ],
+            "status": "working",
+            "recordKey": "paypal-us-2026",
+            "evidenceRefs": [
+              "ev_068"
+            ],
+            "observedAt": "2026-12-11",
+            "sourceUrl": "https://007.co.com/blog/stripe-vs-paypal-2026"
           }
         ],
-        "lastCheckedAt": "2026-12-10"
+        "lastCheckedAt": "2026-12-11"
       }
     },
     {
       "id": "limits",
-      "title": "这份费率表的边界",
-      "body": "表里只列我们已经从官网核实过的行。把它当出发点，别当成签约依据。",
-      "items": [
-        {
-          "title": "费率因地区、套餐与卡种而变",
-          "body": "同一家的费率随商户注册地区、套餐档次和卡种（标准卡或高级卡）变化。我们读到 Stripe 定价页时，页面按访问地区显示了欧洲经济区的费率；你的账户费率以注册后后台显示的为准。"
-        },
-        {
-          "title": "不含退款与拒付",
-          "body": "计算不含退款手续费、拒付费和货币转换费。跨境独立站这三项真实存在，谈条件时单独问清楚。"
-        },
-        {
-          "title": "建站配置另算",
-          "body": "支付成本之外，建站本身的月费、主题是否要定制、结账页能否改动，都随平台和套餐而变，这些属于整条路线的首年成本。要一起算，[用站内成本测算器](/)。"
-        }
-      ]
+      "title": "测算的边界",
+      "body": "这个计算器只算收款环节，不把整条建站路线的其他支出混进来：Shopify 套餐月费、[主题]与插件的年费、自建路线的主机和域名，由[首页主测算器](/)按你的 SKU 数量与订单量一起算。退款、拒付产生的争议费（例如 Stripe 每笔 15 美元）属于偶发成本，不计入常规测算，你可以在拿到结果后按自己的拒付率自行加回。汇率按费率表公布的结构计算，不预测波动。测算结果是一张成本对照，不是任何通道的报价；拿去和服务商谈之前，建议把客单价、月订单量改成你真实后台的数字再算一次。"
     }
   ],
   "faq": [
     {
-      "question": "30 美分固定费对小额订单影响多大？",
-      "answer": "客单价越低，固定费占的比例越高。US$10 的订单按 2.9% 加 30 美分算，每笔 US$0.59，实际费率 5.9%，几乎是标称费率的两倍。客单价低的店铺选通道时，固定费比比例费率更值得砍。"
+      "question": "测算次数有限制吗？",
+      "answer": "不登录时，每位访客每天可以生成 1 次测算。用 Google 登录后提升到每月 30 次；需要更多时，专业版每月 11.05 美元、含 100 次生成，可随时升级。首页[建站费用测算器](/)与这一页共用同一份额度。"
     },
     {
-      "question": "结果能直接发给服务商或开发方吗？",
-      "answer": "本页给出的是数字。要把这些数字连同站点范围、功能清单和预算区间整理成一份能直接发出去的中文需求书，用专业版的云上扩写服务，见[价格与套餐](/pricing/)。"
+      "question": "卡费率为什么不统一？",
+      "answer": "费率取决于三个变量：你的收款账户注册在哪个国家、买家用的卡是不是国际卡、这笔交易有没有货币转换。Stripe 美国账户国内卡是 2.9% 加 0.30 美元，国际卡加 1.5%，换汇再加 1%；香港账户则是另一套结构。本页表格按美国账户的公开价目取数，若你的账户注册在其他地区，以你后台的签约费率为准。"
     },
     {
-      "question": "表里的费率是什么时候、从哪里取的？",
-      "answer": "每行都取自通道或平台的公开定价页，取数日期为 2026-12-10，标注在表格里。费率随时可能调整，签约前以官网当天的数字为准，引用这些数据的条件见[使用条款](/terms/)。"
+      "question": "独立站平台抽佣和卡费是一回事吗？",
+      "answer": "不是。卡费率是支付通道收的收款成本，任何店铺都躲不开；平台抽佣是 SaaS 建站平台在卡费之外另收的一层，例如 Shopify 在你不用 Shopify Payments、改接第三方通道时，按套餐加收 0.2%–2% 的交易费。自建 WordPress 用 Stripe 或 PayPal 直连收款，没有这层平台抽佣，这是两条路线在收款环节最大的成本差异。"
     },
     {
-      "question": "发现费率变了，或想加一个通道？",
-      "answer": "通过[联系页](/contact/)写给我们，说明是哪一家的哪个套餐变了，或想补哪家通道。我们核实后更新表格和取数日期。"
-    },
-    {
-      "question": "用这套计算要花多少钱？",
-      "answer": "本页的计算免费，在你的设备上完成，没有次数限制。本站只在把测算结果扩写成需求书这一步收费，价格见价格页。"
+      "question": "测算结果能直接发服务商吗？",
+      "answer": "可以。在[首页主测算器](/)完成测算后，可以把结果连同站点范围、功能清单、技术要求与预算区间一起扩写成一份中文需求书，发给建站服务商或开发方；每条价格常量都保留来源与取数日期，对方可以逐项核对。对需求书内容有疑问，也可以通过[联系页面](/)留言告诉我们。"
     }
   ],
   "schema": {
@@ -211,7 +133,7 @@
     "@graph": [
       {
         "@type": "SoftwareApplication",
-        "name": "独立站卡费率与平台抽佣计算器",
+        "name": "独立站卡费率与手续费计算器",
         "applicationCategory": "FinanceApplication",
         "operatingSystem": "Web",
         "offers": {
@@ -229,42 +151,34 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "30 美分固定费对小额订单影响多大？",
+            "name": "测算次数有限制吗？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "客单价越低，固定费占的比例越高。US$10 的订单按 2.9% 加 30 美分算，每笔 US$0.59，实际费率 5.9%，几乎是标称费率的两倍。客单价低的店铺选通道时，固定费比比例费率更值得砍。"
+              "text": "不登录时，每位访客每天可以生成 1 次测算。用 Google 登录后提升到每月 30 次；需要更多时，专业版每月 11.05 美元、含 100 次生成，可随时升级。"
             }
           },
           {
             "@type": "Question",
-            "name": "结果能直接发给服务商或开发方吗？",
+            "name": "卡费率为什么不统一？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "本页给出的是数字。要把这些数字连同站点范围、功能清单和预算区间整理成一份能直接发出去的中文需求书，用专业版的云上扩写服务，见价格与套餐。"
+              "text": "费率取决于收款账户注册地区、买家是否用国际卡、有无货币转换。本页表格按美国账户公开价目取数。"
             }
           },
           {
             "@type": "Question",
-            "name": "表里的费率是什么时候、从哪里取的？",
+            "name": "独立站平台抽佣和卡费是一回事吗？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "每行都取自通道或平台的公开定价页，取数日期为 2026-12-10，标注在表格里。费率随时可能调整，签约前以官网当天的数字为准。"
+              "text": "不是。卡费率是支付通道收的收款成本；平台抽佣是 SaaS 平台在卡费之外另收的一层，自建 WordPress 直连收款没有这层。"
             }
           },
           {
             "@type": "Question",
-            "name": "发现费率变了，或想加一个通道？",
+            "name": "测算结果能直接发服务商吗？",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "通过联系页写给我们，说明是哪一家的哪个套餐变了，或想补哪家通道。我们核实后更新表格和取数日期。"
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "用这套计算要花多少钱？",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "本页的计算免费，在你的设备上完成，没有次数限制。本站只在把测算结果扩写成需求书这一步收费，价格见价格页。"
+              "text": "可以。测算结果可扩写成含站点范围、功能清单、技术要求与预算区间的中文需求书，每条价格常量保留来源与取数日期。"
             }
           }
         ]
