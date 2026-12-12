@@ -60,7 +60,7 @@
 .home-top { display: grid; justify-items: center; gap: 20px; padding-top: 40px; padding-bottom: 28px; }
 .home-title { font-family: var(--font-display, serif); font-size: clamp(26px, 3.4vw, 38px); line-height: 1.25; margin: 0; text-align: center; text-wrap: balance; max-width: 30ch; }
 .lede { font-size: 16px; line-height: 1.7; color: var(--ink2); margin: 0 0 18px; max-width: 42ch; }
-.home-tool { width: 100%; max-width: 980px; background: var(--surface2); border: 1px solid var(--line2); border-radius: var(--radius-lg2); padding: 24px; }
+.home-tool { width: 100%; max-width: none; background: var(--surface2); border: 1px solid var(--line2); border-radius: var(--radius-lg2); padding: 24px; }
 .hero-intro { text-align: center; color: var(--muted2); font-size: 15px; line-height: 1.7; max-width: 68ch; margin: 0; text-wrap: pretty; }
 .hero-ctas { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; }
 .hero-ctas .quiet { color: var(--blue2); font-size: 14px; text-decoration: underline; padding: 10px 2px; }
