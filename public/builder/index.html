@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>筑页 · 独立站工作台</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="studio.css">
+<script defer src="site.js"></script>
+<script defer src="studio.js"></script>
+</head>
+<body>
+<header>
+  <strong><svg width="29" height="29" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#3459ea"/><path d="M6 12 16 6l10 6-10 6zM6 17l10 6 10-6M6 22l10 6 10-6" fill="none" stroke="#fafbff" stroke-width="2.3" stroke-linejoin="round"/></svg>筑页</strong>
+  <a href="/">返回测算器</a>
+  <span id="save" role="status"></span>
+  <button id="library">我的网站</button>
+  <button id="undo" title="撤销最近一次编辑">↶ 撤销</button>
+  <button id="export" class="primary">导出与部署</button>
+</header>
+<main>
+<aside>
+  <div class="brief">
+    <h1>你想做什么网站？</h1>
+    <div class="composer">
+      <textarea id="idea" rows="3" aria-label="建站需求" maxlength="600" placeholder="写下品牌、业务和目标客户，例如为素野庭院做一个私家庭院设计网站"></textarea>
+      <div class="row"><button id="ai" title="查看 AI 选项">✧ AI 助手</button><button id="create" class="primary">生成新站 ↗</button></div>
+    </div>
+    <div class="samples"><button data-i="0">庭院设计</button><button data-i="1">外贸询盘</button><button data-i="2">软件产品</button></div>
+  </div>
+  <nav><button data-tab="copy" aria-pressed="true">内容</button><button data-tab="design">外观</button><button data-tab="contact">联系与 SEO</button></nav>
+  <section id="copy">
+    <label>品牌名称<input data-field="name" maxlength="60"></label>
+    <label>首屏标题<textarea data-field="title" maxlength="140" rows="2"></textarea></label>
+    <label>简介<textarea data-field="intro" maxlength="500" rows="3"></textarea></label>
+    <label>按钮文字<input data-field="cta" maxlength="28"></label>
+    <label>栏目标题<input data-field="heading" maxlength="40"></label>
+    <div id="items"></div>
+    <button id="add">＋ 添加条目</button>
+  </section>
+  <section id="design" hidden>
+    <label>主题色</label><div class="swatches"></div>
+    <label>版式<select data-field="layout"><option value="split">左右分栏</option><option value="stack">居中大图</option><option value="reverse">左图右文</option></select></label>
+    <label>标题字体<select data-field="font"><option value="serif">宋体</option><option value="sans">黑体</option></select></label>
+    <label>主图 · JPG / PNG / WebP，最多 1 MB<input id="photo" type="file" accept="image/jpeg,image/png,image/webp"></label>
+    <button id="resetArt">恢复插画</button>
+    <label>图片说明<input data-field="alt" maxlength="90"></label>
+  </section>
+  <section id="contact" hidden>
+    <label>联系邮箱<input type="email" data-field="email" placeholder="you@company.com" maxlength="120"></label>
+    <label>联系说明<textarea data-field="note" rows="3" maxlength="250"></textarea></label>
+    <label>搜索标题<input data-field="seo" placeholder="默认使用品牌和首屏标题" maxlength="120"></label>
+    <label>搜索摘要<textarea data-field="description" placeholder="默认使用简介" rows="4" maxlength="250"></textarea></label>
+  </section>
+</aside>
+<article>
+  <div class="tools">
+    <button id="toggle">看预览</button><span class="dot"></span><b id="siteName"></b>
+    <div class="devices"><button data-device="desktop" aria-pressed="true">桌面</button><button data-device="phone">手机</button></div>
+    <button id="full">全屏预览 ↗</button>
+  </div>
+  <div class="canvas"><iframe title="网站实时预览" sandbox="allow-same-origin"></iframe></div>
+</article>
+</main>
+<dialog><div class="row"><h2></h2><button id="close" aria-label="关闭">✕</button></div><div id="panel"></div></dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>

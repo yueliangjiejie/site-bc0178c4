@@ -50,6 +50,7 @@ export default function HomePage({ content, config }: NativeRouteProps) {
             <p className="lede">{renderCopy(content.heroText)}</p>
             <p className="home-meta">测算只在你自己的浏览器里算、不上传；只有点「生成需求书」时，这次测算摘要才会发到本站服务器。</p>
             <div className="home-ctas">
+              <a className="btn btn-secondary" href="/builder/">开始建站</a>
               {content.ctas?.map((c) =>
                 c.primary ? (
                   <a key={c.href} className="btn btn-primary" href={c.href}>{c.label}</a>

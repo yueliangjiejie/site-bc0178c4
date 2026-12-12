@@ -34,6 +34,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
           <span>{name}</span>
         </Link>
         <nav className="nav-links" aria-label={t.navAria}>
+          <a href="/builder/">开始建站</a>
           {withContact.map((l) => (
             <Link key={l.href} href={l.href} aria-current={cur(l.href)}>
               {l.label}
@@ -44,6 +45,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
         <details className="nav-menu">
           <summary aria-label={t.menuOpenAria}>{t.menuOpen}</summary>
           <div className="menu-panel">
+            <a href="/builder/">开始建站</a>
             {withContact.map((l) => (
               <Link key={l.href} href={l.href} aria-current={cur(l.href)}>
                 {l.label}
