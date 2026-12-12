@@ -9,7 +9,7 @@
   {
     "path": "/",
     "contentKey": "home",
-    "title": "独立站网页开发：SaaS 与自建建站成本测算器",
+    "title": "独立站网页开发",
     "description": "独立站网页开发免费测算器：输入业务类型、客单价与预计月订单，当场对比 SaaS 建站与 WordPress 自建的首年与三年总成本，每项价格附来源网址与取数日期，免注册即可导出。",
     "index": true,
     "canonical": "/",

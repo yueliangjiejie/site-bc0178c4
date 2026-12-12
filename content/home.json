@@ -1,7 +1,7 @@
 {
-  "title": "独立站网页开发：SaaS 与自建建站成本测算器",
+  "title": "独立站网页开发",
   "description": "独立站网页开发免费测算器：输入业务类型、客单价与预计月订单，当场对比 SaaS 建站与 WordPress 自建的首年与三年总成本，每项价格附来源网址与取数日期，免注册即可导出。",
-  "h1": "独立站网页开发：SaaS 与自建建站成本测算器",
+  "h1": "独立站网页开发",
   "heroText": "输入业务类型、客单价和预计月订单，当场算出 SaaS 建站与 WordPress 自建两条路线的首年与三年总成本，逐项明细里每条价格都带来源网址和取数日期。不用注册，测算在你的浏览器里完成，结果可以直接导出。",
   "ctas": [
     {
@@ -122,7 +122,7 @@
     "@graph": [
       {
         "@type": "SoftwareApplication",
-        "name": "独立站网页开发：SaaS 与自建建站成本测算器",
+        "name": "独立站网页开发",
         "applicationCategory": "BusinessApplication",
         "operatingSystem": "Web",
         "offers": {
