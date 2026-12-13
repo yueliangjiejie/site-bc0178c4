@@ -1022,24 +1022,24 @@
         {
           "id": "target-url",
           "kind": "text",
-          "label": "页面网址",
+          "label": "Page URL",
           "placeholder": "https://example.com",
           "typical": {
             "kind": "text",
-            "profile": "一个可公开访问的英文站点页面地址"
+            "profile": "A publicly reachable English-language page URL"
           }
         },
         {
           "id": "page-html",
           "kind": "text",
-          "label": "或粘贴页面 HTML",
-          "placeholder": "把页面源码整段粘贴进来",
+          "label": "or paste the page’s HTML",
+          "placeholder": "Paste the page’s full HTML here",
           "multiline": true
         }
       ],
       "output": {
-        "label": "GEO 体检报告",
-        "description": "爬虫访问、结构化数据、标题与层级、可引用内容四类检查各得一个分数，未通过项排在前面，每项附一条具体修改建议；报告可导出留存，数据留在访客设备"
+        "label": "GEO audit report",
+        "description": "Crawler access, structured data, titles and headings and quotable content each get a score, failing checks listed first, each with one concrete fix; the report can be exported and kept, and all data stays on the visitor’s device."
       },
       "acceptance": [
         {
@@ -1050,19 +1050,19 @@
           "expect": [
             {
               "kind": "contains",
-              "value": "爬虫访问"
+              "value": "Crawler access"
             },
             {
               "kind": "contains",
-              "value": "结构化数据"
+              "value": "Structured data"
             },
             {
               "kind": "contains",
-              "value": "标题"
+              "value": "Title & headings"
             },
             {
               "kind": "contains",
-              "value": "可引用"
+              "value": "Quotable content"
             }
           ]
         },
@@ -1075,7 +1075,7 @@
           "expect": [
             {
               "kind": "contains",
-              "value": "网址"
+              "value": "URL"
             }
           ],
           "expectedState": "error"
@@ -1083,7 +1083,7 @@
       ],
       "execution": "client",
       "privacy": "in-browser",
-      "privacyNote": "粘贴的 HTML 在浏览器内解析打分，不上传；填网址时经本站 /api/geo-fetch 只取回该页 HTML 供浏览器分析，不存档"
+      "privacyNote": "Pasted HTML is parsed and scored in your browser and never uploaded; when you enter a URL, this site’s /api/geo-fetch fetches only that page’s HTML plus the domain’s robots.txt and llms.txt for the browser to analyze — used on the fly, never written to disk."
     }
   ],
   "runtimeRequirements": {

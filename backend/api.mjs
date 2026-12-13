@@ -1056,11 +1056,17 @@ async function consumeGeoSearchQuota(env, sub) {
   return row ? Number(row.used) : null;
 }
 
-function collectCitations(message) {
+// A citation is a real url_citation annotation that carries evidence: the URL
+// appears in the answer text, or the annotation has an explicit citation
+// position (start_index/end_index). Candidate web pages the model merely
+// consulted are never counted as citations.
+function collectCitations(message, answer) {
   const out = [];
   const seen = new Set();
+  const answerText = String(answer ?? "");
   for (const ann of Array.isArray(message?.annotations) ? message.annotations : []) {
-    const c = ann?.url_citation ?? ann;
+    const c = ann?.url_citation;
+    if (!c || typeof c !== "object") continue;
     const url = String(c?.url ?? "").trim();
     if (!/^https?:\/\//i.test(url) || seen.has(url)) continue;
     let host = "";
@@ -1070,6 +1076,9 @@ function collectCitations(message) {
       continue;
     }
     if (!host) continue;
+    const hasPosition = Number.isFinite(c.start_index) || Number.isFinite(c.end_index);
+    const quotedInAnswer = url.length > 0 && answerText.includes(url);
+    if (!hasPosition && !quotedInAnswer) continue;
     seen.add(url);
     out.push({ url, title: String(c?.title ?? "").slice(0, 200) || host, host });
   }
@@ -1130,7 +1139,7 @@ async function geoSearch(request, env) {
     return json({
       ok: true,
       answer,
-      citations: collectCitations(message),
+      citations: collectCitations(message, answer),
       model: String(data?.model ?? model),
       webSearches,
       sampledAt: new Date().toISOString(),

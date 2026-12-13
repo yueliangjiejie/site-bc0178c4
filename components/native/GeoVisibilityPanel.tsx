@@ -22,6 +22,10 @@ type Sample = {
   platform: string;
   model: string;
   mode: "manual" | "live";
+  /** Product mode the run actually used: web = it searched the web, none = it did not. Older samples have no value (mode unknown), so they are kept but never count as new web-search evidence. */
+  productMode?: "web" | "none";
+  /** Manual samples recorded as web: true only after the recorder ticked the confirmation that the run really searched the web and the sources were checked. */
+  confirmedWeb?: boolean;
   modeDetail: string;
   recordedAt: string;
   answer: string;
@@ -68,12 +72,17 @@ function sameDomain(url: string, domain: string): boolean {
 function mentionOf(brand: string, text: string): boolean {
   const b = brand.trim();
   if (!b) return false;
+  // URLs come out before the brand is matched: a brand written inside a URL
+  // (in the domain or the path) is not a mention in the answer text.
+  const withoutUrls = text.replace(/https?:\/\/[^\s<>"')\]]+/gi, " ");
   const escaped = b.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return new RegExp(`(^|[^\\p{L}\\p{N}])${escaped}(?!\\p{L}\\p{N})`, "iu").test(text);
+  return new RegExp(`(^|[^\\p{L}\\p{N}])${escaped}(?![\\p{L}\\p{N}])`, "iu").test(withoutUrls);
 }
 
-function compareKey(s: Pick<Sample, "brand" | "domain" | "question" | "market" | "platform" | "mode" | "model">): string {
-  return [s.brand, s.domain, s.question, s.market, s.platform, s.mode, s.model]
+function compareKey(
+  s: Pick<Sample, "brand" | "domain" | "question" | "market" | "platform" | "mode" | "productMode" | "model">,
+): string {
+  return [s.brand, s.domain, s.question, s.market, s.platform, s.mode, s.productMode ?? "", s.model]
     .map((v) => v.trim().toLowerCase())
     .join("||");
 }
@@ -152,6 +161,7 @@ export default function GeoVisibilityPanel() {
   const [answer, setAnswer] = useState("");
   const [sourcesRaw, setSourcesRaw] = useState("");
   const [excludedManual, setExcludedManual] = useState(false);
+  const [confirmedWeb, setConfirmedWeb] = useState(false);
 
   const [samples, setSamples] = useState<Sample[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -181,15 +191,24 @@ export default function GeoVisibilityPanel() {
     // A one-click "re-test" leaves pendingRetest pointing at the earlier
     // sample; the next recorded sample links back to it (before/after) only
     // when the conditions are truly the same — a different brand, domain,
-    // question, market, platform or model never links.
+    // question, market, platform, model, source mode (manual/live) or product
+    // mode (with/without web search) never links, and neither sample may be
+    // excluded.
     const origin = pendingRetest ? samples.find((x) => x.id === pendingRetest) : undefined;
     const same =
       !!origin &&
+      !origin.excluded &&
+      !origin.excludedNote &&
+      !s.excluded &&
+      !s.excludedNote &&
       origin.brand === (s.brand ?? "").trim() &&
       origin.domain === (s.domain ?? "").trim() &&
       origin.question === (s.question ?? "").trim() &&
       origin.market === (s.market ?? "").trim() &&
-      origin.platform === s.platform;
+      origin.platform === s.platform &&
+      origin.mode === s.mode &&
+      (origin.productMode ?? "") === (s.productMode ?? "") &&
+      origin.model === s.model;
     const entry: Sample = { ...s, retestOf: same ? origin?.id : undefined, id: newId() };
     setSamples((prev) => {
       const next = [entry, ...prev];
@@ -199,6 +218,7 @@ export default function GeoVisibilityPanel() {
     setAnswer("");
     setSourcesRaw("");
     setExcludedManual(false);
+    setConfirmedWeb(false);
     setPendingRetest(null);
     return entry;
   }
@@ -208,9 +228,17 @@ export default function GeoVisibilityPanel() {
     const errs = conditionsValid();
     if (!answer.trim() && !excludedManual) errs.answer = "Paste the answer text, or mark the sample as excluded.";
     if (answer.trim().length > 20000) errs.answer = "The answer text is too long (20000 characters max).";
+    if (mode === "web" && !excludedManual && !confirmedWeb)
+      errs.confirm =
+        "Tick the confirmation that this run really used web search and that you checked the sources — or record it as Without web search, which is saved as excluded.";
     setErrors(errs);
     if (Object.keys(errs).length > 0) return;
     const { sources, skipped } = parseSources(sourcesRaw);
+    // Product mode decides whether the sample can ever count: a run without
+    // web search is saved as excluded even when no one ticks the exclude box.
+    const productMode: Sample["productMode"] = mode === "web" ? "web" : "none";
+    const autoExcluded = productMode === "none";
+    const excluded = excludedManual || autoExcluded;
     const entry = addSample({
       brand: brand.trim(),
       domain: normalizeDomain(domain),
@@ -219,19 +247,25 @@ export default function GeoVisibilityPanel() {
       platform,
       model: model.trim(),
       mode: "manual",
+      productMode,
+      confirmedWeb: productMode === "web" && !excludedManual ? confirmedWeb : false,
       modeDetail: "Manually recorded",
       recordedAt: new Date().toISOString(),
       answer: answer.trim(),
       sources,
-      excluded: excludedManual,
-      excludedNote: excludedManual ? "Excluded by you (no web access, failed or incomplete run)" : "",
+      excluded,
+      excludedNote: excludedManual
+        ? "Excluded by you (no web access, failed or incomplete run)"
+        : autoExcluded
+          ? "Recorded without web search — excluded; a run that never searched the web is not evidence"
+          : "",
       action: "",
       actionUrl: "",
       actionDate: "",
     });
     setNotice(
-      excludedManual
-        ? `Sample recorded as excluded (${skipped ? `${skipped} source line(s) had no valid URL and were dropped; ` : ""}it does not count in the denominator).`
+      excluded
+        ? `Sample recorded as excluded${autoExcluded && !excludedManual ? " (recorded without web search)" : ""} (${skipped ? `${skipped} source line(s) had no valid URL and were dropped; ` : ""}it does not count in the denominator).`
         : `Sample recorded${skipped ? ` — ${skipped} source line(s) had no valid URL and were dropped` : ""}. No sources means zero citations.`,
     );
   }
@@ -258,10 +292,15 @@ export default function GeoVisibilityPanel() {
           domain: normalizeDomain(domain),
           question: question.trim(),
           market: market.trim() || "English",
-          platform,
-          model: String(data.model ?? "").slice(0, 120),
-          mode: "live",
-          modeDetail: "Live sample (server, web search)",
+          // A live sample is never filed under the platform a visitor picked in
+      // the form: the answer came from this site's server through OpenRouter,
+      // so it is recorded as OpenRouter with the model the API actually
+      // returned.
+      platform: "OpenRouter",
+      model: String(data.model ?? "").slice(0, 120),
+      mode: "live",
+      productMode: "web",
+      modeDetail: `Live sample (OpenRouter${data.model ? `, ${String(data.model)}` : ""})`,
           recordedAt: data.sampledAt ?? new Date().toISOString(),
           answer: data.answer.trim(),
           sources: Array.isArray(data.citations)
@@ -321,6 +360,8 @@ export default function GeoVisibilityPanel() {
     setMarket(s.market);
     setPlatform(PLATFORMS.includes(s.platform) ? s.platform : PLATFORMS[5]);
     setModel(s.model);
+    setMode(s.productMode === "none" ? "none" : "web");
+    setConfirmedWeb(false);
     setErrors({});
     setNotice(
       "Conditions restored from the earlier sample. Record a new sample under these same conditions and it is compared with the previous one.",
@@ -347,7 +388,7 @@ export default function GeoVisibilityPanel() {
       lines.push(`## ${s.question || "(no question)"}`, "");
       lines.push(
         `- Brand: ${s.brand} · Target domain: ${s.domain} · Market/language: ${s.market}`,
-        `- Platform: ${s.platform}${s.model ? ` · Model: ${s.model}` : ""} · Mode: ${s.modeDetail} · Recorded: ${s.recordedAt}`,
+        `- Platform: ${s.platform}${s.model ? ` · Model: ${s.model}` : ""} · Source mode: ${s.mode} · Product mode: ${s.productMode === "web" ? "with web search" : s.productMode === "none" ? "without web search" : "unknown (older sample)"} · ${s.modeDetail} · Recorded: ${s.recordedAt}`,
         `- ${s.excluded ? "Excluded from the denominator" : ev.citation ? `Mention: ${ev.mention ? "yes" : "no"} · Citation: yes (${ev.citeCount} source(s) on your domain)` : `Mention: ${ev.mention ? "yes" : "no"} · Citation: no`}`,
       );
       if (s.action || s.actionUrl || s.actionDate) {
@@ -361,7 +402,21 @@ export default function GeoVisibilityPanel() {
     download(`geo-visibility-${new Date().toISOString().slice(0, 10)}.md`, lines.join("\n"), "text/markdown");
   }
 
-  const valid = samples.filter((s) => !s.excluded && !s.excludedNote && s.answer.trim() && s.brand.trim() && s.domain.trim());
+  // Valid denominator: complete, non-excluded samples known to have run with
+  // web search — a live sample (the server confirmed the search ran) or a
+  // manual sample whose recorder ticked the web-search confirmation. Older
+  // samples carry no product mode: they stay on screen but their mode is
+  // unknown, so they are never counted as new web-search evidence.
+  const valid = samples.filter(
+    (s) =>
+      !s.excluded &&
+      !s.excludedNote &&
+      s.answer.trim() &&
+      s.brand.trim() &&
+      s.domain.trim() &&
+      s.productMode === "web" &&
+      (s.mode === "live" || s.confirmedWeb === true),
+  );
   const mentionHits = valid.filter((s) => evaluate(s).mention).length;
   const citationHits = valid.filter((s) => evaluate(s).citation).length;
 
@@ -484,6 +539,23 @@ export default function GeoVisibilityPanel() {
           </p>
         </div>
 
+        <label className="geo-check" htmlFor="geo-v-confirm-web">
+          <input
+            id="geo-v-confirm-web"
+            type="checkbox"
+            checked={confirmedWeb}
+            onChange={(e) => setConfirmedWeb(e.target.checked)}
+            aria-invalid={errors.confirm ? true : undefined}
+            aria-describedby={errors.confirm ? "geo-v-confirm-web-err" : undefined}
+          />
+          <span>This run really used web search, and I checked the source links it showed (zero sources is allowed)</span>
+        </label>
+        {errors.confirm && (
+          <p className="geo-err" id="geo-v-confirm-web-err">
+            {errors.confirm}
+          </p>
+        )}
+
         <label className="geo-check">
           <input type="checkbox" checked={excludedManual} onChange={(e) => setExcludedManual(e.target.checked)} />
           <span>Mark this sample as excluded (no web access, failed or incomplete run — it will not count in the denominator)</span>
@@ -513,8 +585,9 @@ export default function GeoVisibilityPanel() {
           </p>
         )}
         <p className="geo-note-small">
-          Samples that differ in question, domain, brand, platform, model, mode or market and language are not comparable —
-          compare only re-tests under the same conditions.
+          Samples that differ in question, domain, brand, platform, model, source mode (manual or live), product mode (with
+          or without web search) or market and language are not comparable — compare only re-tests under the same conditions.
+          Excluded samples are never compared.
         </p>
       </div>
 
@@ -548,7 +621,13 @@ export default function GeoVisibilityPanel() {
           samples.map((s) => {
             const ev = evaluate(s);
             const prev = s.retestOf ? samples.find((x) => x.id === s.retestOf) : undefined;
-            const comparable = prev ? compareKey(prev) === compareKey(s) : false;
+            const comparable =
+              !!prev &&
+              !prev.excluded &&
+              !prev.excludedNote &&
+              !s.excluded &&
+              !s.excludedNote &&
+              compareKey(prev) === compareKey(s);
             return (
               <article key={s.id} className="geo-sample">
                 <div className="geo-sample-head">
@@ -564,6 +643,9 @@ export default function GeoVisibilityPanel() {
                   <span className="geo-chip geo-chip-neutral">{s.platform}</span>
                   {s.model && <span className="geo-chip geo-chip-neutral">model: {s.model}</span>}
                   <span className="geo-chip geo-chip-neutral">{s.market}</span>
+                  <span className={`geo-chip ${s.productMode === "web" ? "geo-chip-neutral" : "geo-chip-warn"}`}>
+                    {s.productMode === "web" ? "With web search" : s.productMode === "none" ? "Without web search" : "Product mode unknown (older sample)"}
+                  </span>
                   <span className={`geo-chip ${s.excluded || s.excludedNote ? "geo-chip-fail" : ev.mention ? "geo-chip-pass" : "geo-chip-warn"}`}>
                     {s.excluded || s.excludedNote ? "Excluded — not in the denominator" : ev.mention ? "Mention: yes" : "Mention: no"}
                   </span>
