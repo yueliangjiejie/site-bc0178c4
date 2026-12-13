@@ -20,6 +20,7 @@ import {
 import { renderSite } from "@/lib/builder/render";
 import { trackExport } from "@/lib/site-events";
 import "./builder.css";
+import "./site-extra.css";
 
 const DRAFT_KEY = "zhuye.drafts.v1";
 const MAX_DRAFTS = 20;
@@ -165,6 +166,9 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
       <main className="container builder-main">
         <p className="eyebrow">{route.navLabel}</p>
         <h1>{content.h1}</h1>
+        {content.dateModified ? (
+          <p className="last-updated">最近更新：<time dateTime={String(content.dateModified)}>{String(content.dateModified)}</time></p>
+        ) : null}
         <p className="section-body builder-lede"><Mdx text={content.heroText} /></p>
         <div className="builder-toolbar">
           <Link href="/#tool" className="body-link">
