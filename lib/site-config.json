@@ -330,7 +330,7 @@
       "path": "/saas-vs-wordpress/",
       "contentKey": "saas-vs-wordpress",
       "title": "SaaS 与自建怎么选 — 独立站网页开发",
-      "description": "SaaS 建站与 WordPress 自建的六维度对照：起步速度、月固定成本、前期投入、数据掌控、迁移与技术要求，并用测算器按你自己的客单价和月订单数算出两栏总额。",
+      "description": "wordpress 还是 saas 建站？本文给 SaaS 建站与 WordPress 自建的六维度成本对照与平台运营风险对照（扣费、断通道、后台被改），并用测算器按你自己的客单价和月订单数当场算出两栏总额，结果可导出。",
       "index": true,
       "canonical": "/saas-vs-wordpress/",
       "navLabel": "SaaS 与自建",
