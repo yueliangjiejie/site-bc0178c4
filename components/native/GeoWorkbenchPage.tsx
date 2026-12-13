@@ -149,6 +149,11 @@ export default function GeoWorkbenchPage({ content, config }: NativeRouteProps) 
             <h2>{t.faqTitle}</h2>
             <Faq items={content.faq ?? []} />
           </section>
+
+          <section className="page-section">
+            <p className="section-body">Enter a URL or paste your HTML, run the audit, and see where your site stands in AI search.</p>
+            <p><a className="btn btn-primary" href="#tool">Run the audit</a></p>
+          </section>
         </div>
       </main>
       <SiteFooter config={config} />
