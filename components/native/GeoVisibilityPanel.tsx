@@ -1,0 +1,655 @@
+"use client";
+
+// AI Search Visibility 面板（#visibility）：与页面规则分分开。
+// - 手工录入：粘贴真实联网回答原文与真实来源 URL，标记 Manually recorded，
+//   保留时间与来源；无来源可记零引用；未联网/缺失/失败可标记排除。
+// - 服务器采样：POST /api/geo-search（未接入时明确 Not measured，不伪造测量）。
+// - 区分品牌文字提及与实际引用：引用只认来源 URL 域名等于目标域名或其子域；
+//   正文里出现 URL 不算引用。
+// - 本机历史：保存、删除、导出（JSON/Markdown）、一键同条件复测与前后差异。
+// - 不同问题/域名/品牌/平台/模型/模式/语言市场不可直接比较。
+
+import { useEffect, useState } from "react";
+
+type Source = { url: string; title: string };
+
+type Sample = {
+  id: string;
+  brand: string;
+  domain: string;
+  question: string;
+  market: string;
+  platform: string;
+  model: string;
+  mode: "manual" | "live";
+  modeDetail: string;
+  recordedAt: string;
+  answer: string;
+  sources: Source[];
+  excluded: boolean;
+  excludedNote: string;
+  action: string;
+  actionUrl: string;
+  actionDate: string;
+  retestOf?: string;
+};
+
+const STORE_KEY = "geo-visibility-v1";
+const PLATFORMS = ["ChatGPT", "Perplexity", "Google AI Overviews", "Claude", "Copilot", "Other engine"];
+const MODE_OPTIONS = [
+  { value: "web", label: "With web search (connected)" },
+  { value: "none", label: "Without web search" },
+];
+
+function normalizeDomain(raw: string): string {
+  return raw
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//i, "")
+    .replace(/\/.*$/, "")
+    .replace(/^www\./, "");
+}
+
+function hostOf(raw: string): string {
+  try {
+    return new URL(raw).hostname.toLowerCase().replace(/^www\./, "");
+  } catch {
+    return "";
+  }
+}
+
+function sameDomain(url: string, domain: string): boolean {
+  const d = normalizeDomain(domain);
+  if (!d || !d.includes(".")) return false;
+  const h = hostOf(url);
+  return h === d || h.endsWith(`.${d}`);
+}
+
+function mentionOf(brand: string, text: string): boolean {
+  const b = brand.trim();
+  if (!b) return false;
+  const escaped = b.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(^|[^\\p{L}\\p{N}])${escaped}(?!\\p{L}\\p{N})`, "iu").test(text);
+}
+
+function compareKey(s: Pick<Sample, "brand" | "domain" | "question" | "market" | "platform" | "mode" | "model">): string {
+  return [s.brand, s.domain, s.question, s.market, s.platform, s.mode, s.model]
+    .map((v) => v.trim().toLowerCase())
+    .join("||");
+}
+
+function parseSources(raw: string): { sources: Source[]; skipped: number } {
+  const sources: Source[] = [];
+  let skipped = 0;
+  for (const line of raw.split(/\r?\n/)) {
+    const t = line.trim();
+    if (!t) continue;
+    const url = t.match(/https?:\/\/[^\s|,;)）\]]+/i)?.[0];
+    if (!url) {
+      skipped += 1;
+      continue;
+    }
+    const title = t.replace(url, "").replace(/^[-–—|:\s]+|[-–—|:\s]+$/g, "").slice(0, 200);
+    sources.push({ url, title });
+  }
+  return { sources, skipped };
+}
+
+function download(name: string, text: string, type: string) {
+  const blob = new Blob([text], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function loadSamples(): Sample[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(STORE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((s) => s && typeof s.id === "string" && typeof s.answer === "string");
+  } catch {
+    return [];
+  }
+}
+
+function saveSamples(samples: Sample[]) {
+  try {
+    window.localStorage.setItem(STORE_KEY, JSON.stringify(samples));
+  } catch {
+    // 存不进去就留在内存里，页面功能不因此中断。
+  }
+}
+
+function newId(): string {
+  return `vis_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+}
+
+function evaluate(s: Sample): { mention: boolean; citation: boolean; citeCount: number } {
+  const citationSources = s.sources.filter((src) => sameDomain(src.url, s.domain));
+  return {
+    mention: mentionOf(s.brand, s.answer),
+    citation: citationSources.length > 0,
+    citeCount: citationSources.length,
+  };
+}
+
+export default function GeoVisibilityPanel() {
+  const [pendingRetest, setPendingRetest] = useState<string | null>(null);
+  const [brand, setBrand] = useState("");
+  const [domain, setDomain] = useState("");
+  const [question, setQuestion] = useState("");
+  const [market, setMarket] = useState("");
+  const [platform, setPlatform] = useState(PLATFORMS[0]);
+  const [model, setModel] = useState("");
+  const [mode, setMode] = useState("web");
+
+  const [answer, setAnswer] = useState("");
+  const [sourcesRaw, setSourcesRaw] = useState("");
+  const [excludedManual, setExcludedManual] = useState(false);
+
+  const [samples, setSamples] = useState<Sample[]>([]);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [notice, setNotice] = useState("");
+  const [liveBusy, setLiveBusy] = useState(false);
+  const [liveNote, setLiveNote] = useState("");
+
+  useEffect(() => {
+    setSamples(loadSamples());
+  }, []);
+
+  function conditionsValid(): Record<string, string> {
+    const errs: Record<string, string> = {};
+    if (!brand.trim()) errs.brand = "Enter the brand name.";
+    else if (brand.trim().length > 120) errs.brand = "Brand name is too long (120 characters max).";
+    if (!domain.trim()) errs.domain = "Enter the target domain.";
+    else if (!normalizeDomain(domain).includes(".")) errs.domain = "Enter a domain, e.g. example.com.";
+    else if (domain.trim().length > 200) errs.domain = "Target domain is too long (200 characters max).";
+    if (!question.trim()) errs.question = "Enter the fixed question that was asked.";
+    else if (question.trim().length < 8) errs.question = "The question is too short (at least 8 characters).";
+    else if (question.trim().length > 500) errs.question = "The question is too long (500 characters max).";
+    if (market.trim().length > 120) errs.market = "Market and language is too long (120 characters max).";
+    return errs;
+  }
+
+  function addSample(s: Omit<Sample, "id">) {
+    // A one-click "re-test" leaves pendingRetest pointing at the earlier
+    // sample; the next recorded sample links back to it (before/after) only
+    // when the conditions are truly the same — a different brand, domain,
+    // question, market, platform or model never links.
+    const origin = pendingRetest ? samples.find((x) => x.id === pendingRetest) : undefined;
+    const same =
+      !!origin &&
+      origin.brand === (s.brand ?? "").trim() &&
+      origin.domain === (s.domain ?? "").trim() &&
+      origin.question === (s.question ?? "").trim() &&
+      origin.market === (s.market ?? "").trim() &&
+      origin.platform === s.platform;
+    const entry: Sample = { ...s, retestOf: same ? origin?.id : undefined, id: newId() };
+    setSamples((prev) => {
+      const next = [entry, ...prev];
+      saveSamples(next);
+      return next;
+    });
+    setAnswer("");
+    setSourcesRaw("");
+    setExcludedManual(false);
+    setPendingRetest(null);
+    return entry;
+  }
+
+  function recordManual() {
+    setLiveNote("");
+    const errs = conditionsValid();
+    if (!answer.trim() && !excludedManual) errs.answer = "Paste the answer text, or mark the sample as excluded.";
+    if (answer.trim().length > 20000) errs.answer = "The answer text is too long (20000 characters max).";
+    setErrors(errs);
+    if (Object.keys(errs).length > 0) return;
+    const { sources, skipped } = parseSources(sourcesRaw);
+    const entry = addSample({
+      brand: brand.trim(),
+      domain: normalizeDomain(domain),
+      question: question.trim(),
+      market: market.trim() || "English",
+      platform,
+      model: model.trim(),
+      mode: "manual",
+      modeDetail: "Manually recorded",
+      recordedAt: new Date().toISOString(),
+      answer: answer.trim(),
+      sources,
+      excluded: excludedManual,
+      excludedNote: excludedManual ? "Excluded by you (no web access, failed or incomplete run)" : "",
+      action: "",
+      actionUrl: "",
+      actionDate: "",
+    });
+    setNotice(
+      excludedManual
+        ? `Sample recorded as excluded (${skipped ? `${skipped} source line(s) had no valid URL and were dropped; ` : ""}it does not count in the denominator).`
+        : `Sample recorded${skipped ? ` — ${skipped} source line(s) had no valid URL and were dropped` : ""}. No sources means zero citations.`,
+    );
+  }
+
+  async function recordLive() {
+    setNotice("");
+    const errs = conditionsValid();
+    setErrors(errs);
+    if (Object.keys(errs).length > 0) return;
+    setLiveBusy(true);
+    setLiveNote("");
+    try {
+      const res = await fetch("/api/geo-search", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ question: question.trim() }),
+      });
+      const data = (await res.json().catch(() => null)) as
+        | { ok?: boolean; error?: string; answer?: string; citations?: Source[]; model?: string; sampledAt?: string }
+        | null;
+      if (res.ok && data?.ok && typeof data.answer === "string" && data.answer.trim()) {
+        const entry = addSample({
+          brand: brand.trim(),
+          domain: normalizeDomain(domain),
+          question: question.trim(),
+          market: market.trim() || "English",
+          platform,
+          model: String(data.model ?? "").slice(0, 120),
+          mode: "live",
+          modeDetail: "Live sample (server, web search)",
+          recordedAt: data.sampledAt ?? new Date().toISOString(),
+          answer: data.answer.trim(),
+          sources: Array.isArray(data.citations)
+            ? data.citations.filter((c) => c && typeof c.url === "string" && /^https?:\/\//i.test(c.url)).slice(0, 50)
+            : [],
+          excluded: false,
+          excludedNote: "",
+          action: "",
+          actionUrl: "",
+          actionDate: "",
+        });
+        setNotice(`Live sample recorded — the server confirmed a real web search ran before storing it (${entry.sources.length} citation(s) returned).`);
+      } else {
+        const error = data?.error ?? "";
+        const notes: Record<string, string> = {
+          openrouter_not_connected:
+            "Not measured: automatic sampling is not connected on this site yet. Record a real answer manually below instead.",
+          auth_required:
+            "Not measured: automatic sampling needs a signed-in account, and sign-in is not available yet. Record a real answer manually instead.",
+          quota_exceeded:
+            "Not measured: today's sampling limit for this account is used up. Record a real answer manually instead.",
+          no_web_search: "Not measured: the engine did not run a web search this time, so there is nothing to record. Try again or record manually.",
+          missing_question: "Enter the fixed question first.",
+          invalid_question: "The question must be between 8 and 500 characters.",
+          storage_unavailable: "Not measured: the server could not record the sampling request. Try again shortly, or record manually.",
+        };
+        setLiveNote(notes[error] ?? "Not measured: the sampling request failed. Record a real answer manually instead.");
+      }
+    } catch {
+      setLiveNote("Not measured: the sampling request could not be sent. Record a real answer manually instead.");
+    } finally {
+      setLiveBusy(false);
+    }
+  }
+
+  function updateSample(id: string, patch: Partial<Sample>) {
+    setSamples((prev) => {
+      const next = prev.map((s) => (s.id === id ? { ...s, ...patch } : s));
+      saveSamples(next);
+      return next;
+    });
+  }
+
+  function deleteSample(id: string) {
+    setSamples((prev) => {
+      const next = prev.filter((s) => s.id !== id);
+      saveSamples(next);
+      return next;
+    });
+    setNotice("Sample deleted.");
+  }
+
+  function retest(s: Sample) {
+    setBrand(s.brand);
+    setDomain(s.domain);
+    setQuestion(s.question);
+    setMarket(s.market);
+    setPlatform(PLATFORMS.includes(s.platform) ? s.platform : PLATFORMS[5]);
+    setModel(s.model);
+    setErrors({});
+    setNotice(
+      "Conditions restored from the earlier sample. Record a new sample under these same conditions and it is compared with the previous one.",
+    );
+    setLiveNote("");
+    setPendingRetest(s.id);
+    if (typeof document !== "undefined") {
+      document.getElementById("geo-vis-form")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  function exportJson() {
+    download(
+      `geo-visibility-${new Date().toISOString().slice(0, 10)}.json`,
+      JSON.stringify({ exportedAt: new Date().toISOString(), samples }, null, 2),
+      "application/json",
+    );
+  }
+
+  function exportMarkdown() {
+    const lines: string[] = ["# AI Search Visibility samples", "", `Exported: ${new Date().toISOString()}`, ""];
+    for (const s of samples) {
+      const ev = evaluate(s);
+      lines.push(`## ${s.question || "(no question)"}`, "");
+      lines.push(
+        `- Brand: ${s.brand} · Target domain: ${s.domain} · Market/language: ${s.market}`,
+        `- Platform: ${s.platform}${s.model ? ` · Model: ${s.model}` : ""} · Mode: ${s.modeDetail} · Recorded: ${s.recordedAt}`,
+        `- ${s.excluded ? "Excluded from the denominator" : ev.citation ? `Mention: ${ev.mention ? "yes" : "no"} · Citation: yes (${ev.citeCount} source(s) on your domain)` : `Mention: ${ev.mention ? "yes" : "no"} · Citation: no`}`,
+      );
+      if (s.action || s.actionUrl || s.actionDate) {
+        lines.push(`- Action: ${s.action || "—"}${s.actionUrl ? ` · Published: ${s.actionUrl}` : ""}${s.actionDate ? ` · Date: ${s.actionDate}` : ""}`);
+      }
+      lines.push("", "```", s.answer, "```", "");
+      if (s.sources.length) {
+        lines.push("Sources:", ...s.sources.map((c) => `- ${c.title || c.url} — ${c.url}`), "");
+      }
+    }
+    download(`geo-visibility-${new Date().toISOString().slice(0, 10)}.md`, lines.join("\n"), "text/markdown");
+  }
+
+  const valid = samples.filter((s) => !s.excluded && !s.excludedNote && s.answer.trim() && s.brand.trim() && s.domain.trim());
+  const mentionHits = valid.filter((s) => evaluate(s).mention).length;
+  const citationHits = valid.filter((s) => evaluate(s).citation).length;
+
+  return (
+    <div className="geo-vis" aria-label="AI Search Visibility tracker">
+      <div id="geo-vis-form" className="geo-vis-controls">
+        <div className="geo-vis-grid">
+          <div className="geo-field">
+            <label htmlFor="geo-v-brand">Brand name</label>
+            <input
+              id="geo-v-brand"
+              value={brand}
+              onChange={(e) => setBrand(e.target.value)}
+              aria-invalid={errors.brand ? true : undefined}
+              aria-describedby={errors.brand ? "geo-v-brand-err" : undefined}
+              placeholder="Your brand, as engines would write it"
+            />
+            {errors.brand && (
+              <p className="geo-err" id="geo-v-brand-err">
+                {errors.brand}
+              </p>
+            )}
+          </div>
+          <div className="geo-field">
+            <label htmlFor="geo-v-domain">Target domain</label>
+            <input
+              id="geo-v-domain"
+              value={domain}
+              onChange={(e) => setDomain(e.target.value)}
+              aria-invalid={errors.domain ? true : undefined}
+              aria-describedby={errors.domain ? "geo-v-domain-err" : undefined}
+              placeholder="example.com"
+            />
+            {errors.domain && (
+              <p className="geo-err" id="geo-v-domain-err">
+                {errors.domain}
+              </p>
+            )}
+          </div>
+          <div className="geo-field geo-span2">
+            <label htmlFor="geo-v-question">Fixed question</label>
+            <input
+              id="geo-v-question"
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+              aria-invalid={errors.question ? true : undefined}
+              aria-describedby={errors.question ? "geo-v-question-err" : undefined}
+              placeholder="The exact question asked, e.g. which website builder is cheapest for a small catalogue"
+            />
+            {errors.question && (
+              <p className="geo-err" id="geo-v-question-err">
+                {errors.question}
+              </p>
+            )}
+          </div>
+          <div className="geo-field">
+            <label htmlFor="geo-v-market">Market and language</label>
+            <input
+              id="geo-v-market"
+              value={market}
+              onChange={(e) => setMarket(e.target.value)}
+              placeholder="e.g. United States — English"
+            />
+          </div>
+          <div className="geo-field">
+            <label htmlFor="geo-v-platform">Platform / engine</label>
+            <select id="geo-v-platform" value={platform} onChange={(e) => setPlatform(e.target.value)}>
+              {PLATFORMS.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="geo-field">
+            <label htmlFor="geo-v-model">Model (optional)</label>
+            <input id="geo-v-model" value={model} onChange={(e) => setModel(e.target.value)} placeholder="e.g. GPT-4o" />
+          </div>
+          <div className="geo-field">
+            <label htmlFor="geo-v-mode">Product mode</label>
+            <select id="geo-v-mode" value={mode} onChange={(e) => setMode(e.target.value)}>
+              {MODE_OPTIONS.map((m) => (
+                <option key={m.value} value={m.value}>
+                  {m.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="geo-field">
+          <label htmlFor="geo-v-answer">Answer text (paste the real answer verbatim)</label>
+          <textarea
+            id="geo-v-answer"
+            className="geo-answer"
+            value={answer}
+            onChange={(e) => setAnswer(e.target.value)}
+            aria-invalid={errors.answer ? true : undefined}
+            aria-describedby={errors.answer ? "geo-v-answer-err" : undefined}
+            placeholder="Paste the full answer exactly as the engine gave it — do not edit or summarise it."
+          />
+          {errors.answer && (
+            <p className="geo-err" id="geo-v-answer-err">
+              {errors.answer}
+            </p>
+          )}
+        </div>
+
+        <div className="geo-field">
+          <label htmlFor="geo-v-sources">Source URLs (one per line, as the engine showed them)</label>
+          <textarea
+            id="geo-v-sources"
+            value={sourcesRaw}
+            onChange={(e) => setSourcesRaw(e.target.value)}
+            placeholder={"https://example.com/guide\nhttps://independent-source.com/review — Review title"}
+          />
+          <p className="geo-note-small">
+            A citation counts only when a source URL&apos;s domain is your target domain or a subdomain of it. A URL written inside
+            the answer text is not a citation. No sources means the sample records zero citations.
+          </p>
+        </div>
+
+        <label className="geo-check">
+          <input type="checkbox" checked={excludedManual} onChange={(e) => setExcludedManual(e.target.checked)} />
+          <span>Mark this sample as excluded (no web access, failed or incomplete run — it will not count in the denominator)</span>
+        </label>
+
+        <div className="geo-btn-row">
+          <button type="button" className="btn btn-primary" onClick={recordManual} disabled={liveBusy}>
+            Record sample (Manually recorded)
+          </button>
+          <button type="button" className="btn btn-secondary" onClick={() => void recordLive()} disabled={liveBusy}>
+            {liveBusy ? "Sampling…" : "Run a live sample"}
+          </button>
+        </div>
+        <p className="geo-note-small">
+          A live sample only runs through the site&apos;s server sampling channel when it is connected and signed in; it is
+          never charged anonymously. Until then it stays &quot;Not measured&quot; and manual recording above is the way to
+          record real measurements.
+        </p>
+        {liveNote && (
+          <p className="geo-notmeasured" role="status">
+            {liveNote}
+          </p>
+        )}
+        {notice && (
+          <p className="geo-ok" role="status">
+            {notice}
+          </p>
+        )}
+        <p className="geo-note-small">
+          Samples that differ in question, domain, brand, platform, model, mode or market and language are not comparable —
+          compare only re-tests under the same conditions.
+        </p>
+      </div>
+
+      <div className="geo-agg" role="status">
+        <span>
+          <strong>Valid samples:</strong> {valid.length}
+        </span>
+        <span>
+          <strong>Brand mentions:</strong> {mentionHits} of {valid.length}
+        </span>
+        <span>
+          <strong>Real citations:</strong> {citationHits} of {valid.length}
+        </span>
+      </div>
+
+      <div className="geo-vis-history">
+        <div className="geo-btn-row">
+          <h3>Samples ({samples.length})</h3>
+          <span className="geo-btn-row">
+            <button type="button" className="geo-mini" onClick={exportJson} disabled={samples.length === 0}>
+              Export JSON
+            </button>
+            <button type="button" className="geo-mini" onClick={exportMarkdown} disabled={samples.length === 0}>
+              Export Markdown
+            </button>
+          </span>
+        </div>
+        {samples.length === 0 ? (
+          <p className="geo-note">No samples yet. Record a real answer above — nothing is pre-filled.</p>
+        ) : (
+          samples.map((s) => {
+            const ev = evaluate(s);
+            const prev = s.retestOf ? samples.find((x) => x.id === s.retestOf) : undefined;
+            const comparable = prev ? compareKey(prev) === compareKey(s) : false;
+            return (
+              <article key={s.id} className="geo-sample">
+                <div className="geo-sample-head">
+                  <strong>{s.question || "(no question)"}</strong>
+                  <span className="geo-arch-meta">
+                    {new Date(s.recordedAt).toLocaleString()} · {s.modeDetail}
+                  </span>
+                </div>
+                <div className="geo-chip-row">
+                  <span className="geo-chip geo-chip-neutral">
+                    {s.brand} · {s.domain}
+                  </span>
+                  <span className="geo-chip geo-chip-neutral">{s.platform}</span>
+                  {s.model && <span className="geo-chip geo-chip-neutral">model: {s.model}</span>}
+                  <span className="geo-chip geo-chip-neutral">{s.market}</span>
+                  <span className={`geo-chip ${s.excluded || s.excludedNote ? "geo-chip-fail" : ev.mention ? "geo-chip-pass" : "geo-chip-warn"}`}>
+                    {s.excluded || s.excludedNote ? "Excluded — not in the denominator" : ev.mention ? "Mention: yes" : "Mention: no"}
+                  </span>
+                  {!s.excluded && !s.excludedNote && (
+                    <span className={`geo-chip ${ev.citation ? "geo-chip-pass" : "geo-chip-warn"}`}>
+                      {ev.citation ? `Citation: yes (${ev.citeCount} source link(s) on your domain)` : "Citation: no"}
+                    </span>
+                  )}
+                </div>
+                {s.excludedNote && <p className="geo-note-small">{s.excludedNote}</p>}
+                <blockquote className="geo-quote">{s.answer}</blockquote>
+                {s.sources.length > 0 && (
+                  <div>
+                    <p className="geo-note-small">Sources ({s.sources.length}):</p>
+                    <ul className="geo-src-list">
+                      {s.sources.map((c, i) => (
+                        <li key={`${s.id}-src-${i}`}>
+                          <a href={c.url} target="_blank" rel="noopener noreferrer nofollow">
+                            {c.title || c.url}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {prev && (
+                  <p className="geo-diff">
+                    {comparable ? (
+                      <>
+                        Same conditions as the {new Date(prev.recordedAt).toLocaleString()} sample — before: mention{" "}
+                        {evaluate(prev).mention ? "yes" : "no"}, citation {evaluate(prev).citation ? "yes" : "no"}; after: mention{" "}
+                        {ev.mention ? "yes" : "no"}, citation {ev.citation ? "yes" : "no"}.
+                      </>
+                    ) : (
+                      <>Recorded under different conditions than the earlier sample — not directly comparable.</>
+                    )}
+                  </p>
+                )}
+                <div className="geo-vis-grid geo-vis-actions">
+                  <div className="geo-field">
+                    <label htmlFor={`geo-v-action-${s.id}`}>Optimisation action taken</label>
+                    <input
+                      id={`geo-v-action-${s.id}`}
+                      value={s.action}
+                      onChange={(e) => updateSample(s.id, { action: e.target.value })}
+                      placeholder="e.g. added FAQ markup to the pricing page"
+                    />
+                  </div>
+                  <div className="geo-field">
+                    <label htmlFor={`geo-v-action-url-${s.id}`}>Published URL</label>
+                    <input
+                      id={`geo-v-action-url-${s.id}`}
+                      value={s.actionUrl}
+                      onChange={(e) => updateSample(s.id, { actionUrl: e.target.value })}
+                      placeholder="https://example.com/pricing"
+                    />
+                  </div>
+                  <div className="geo-field">
+                    <label htmlFor={`geo-v-action-date-${s.id}`}>Publish date</label>
+                    <input
+                      id={`geo-v-action-date-${s.id}`}
+                      type="date"
+                      value={s.actionDate}
+                      onChange={(e) => updateSample(s.id, { actionDate: e.target.value })}
+                    />
+                  </div>
+                </div>
+                <div className="geo-btn-row">
+                  <button
+                    type="button"
+                    className="geo-mini"
+                    onClick={() => {
+                      retest(s);
+                    }}
+                  >
+                    Re-test under the same conditions
+                  </button>
+                  <button type="button" className="geo-mini" onClick={() => deleteSample(s.id)}>
+                    Delete
+                  </button>
+                </div>
+              </article>
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
+}

@@ -1014,6 +1014,132 @@ async function geoFetch(request) {
   }
 }
 
+// ------------------------------------------------- AI Search Visibility (/api/geo-search)
+// One question, one live web search. The target brand and domain never enter
+// the prompt: only the question text is sent. Authentication uses the site's
+// own session (readSession); the daily counter is a separate, atomic table
+// (geo_search_usage) that shares nothing with the paid or document quotas.
+const GEO_SEARCH_DAILY_LIMIT = 10;
+
+let geoSearchSchemaReady = null;
+function ensureGeoSearchSchema(env) {
+  if (!geoSearchSchemaReady) {
+    geoSearchSchemaReady = env.DB
+      .prepare(
+        "CREATE TABLE IF NOT EXISTS geo_search_usage (user_sub TEXT NOT NULL, day TEXT NOT NULL, used INTEGER NOT NULL DEFAULT 0, updated_at TEXT, PRIMARY KEY (user_sub, day))",
+      )
+      .run()
+      .then(() => true)
+      .catch(() => {
+        geoSearchSchemaReady = null;
+        return false;
+      });
+  }
+  return geoSearchSchemaReady;
+}
+
+// Atomic reserve: the INSERT ... ON CONFLICT ... WHERE used < limit RETURNING
+// bumps the day's counter only while it is still under the limit, so two
+// concurrent requests can never pass the limit together. Returns the new
+// count, or null when the visitor's day is used up. Runs only after the key
+// and session checks, so nothing is charged anonymously or without config.
+async function consumeGeoSearchQuota(env, sub) {
+  const day = new Date().toISOString().slice(0, 10);
+  const now = new Date().toISOString();
+  const row = await env.DB.prepare(
+    "INSERT INTO geo_search_usage (user_sub, day, used, updated_at) VALUES (?, ?, 1, ?) " +
+      "ON CONFLICT(user_sub, day) DO UPDATE SET used = geo_search_usage.used + 1, updated_at = ? " +
+      "WHERE geo_search_usage.used < ? RETURNING used",
+  )
+    .bind(sub, day, now, now, GEO_SEARCH_DAILY_LIMIT)
+    .first();
+  return row ? Number(row.used) : null;
+}
+
+function collectCitations(message) {
+  const out = [];
+  const seen = new Set();
+  for (const ann of Array.isArray(message?.annotations) ? message.annotations : []) {
+    const c = ann?.url_citation ?? ann;
+    const url = String(c?.url ?? "").trim();
+    if (!/^https?:\/\//i.test(url) || seen.has(url)) continue;
+    let host = "";
+    try {
+      host = new URL(url).hostname.toLowerCase();
+    } catch {
+      continue;
+    }
+    if (!host) continue;
+    seen.add(url);
+    out.push({ url, title: String(c?.title ?? "").slice(0, 200) || host, host });
+  }
+  return out.slice(0, 30);
+}
+
+async function geoSearch(request, env) {
+  if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
+  let payload = {};
+  try {
+    payload = await request.json();
+  } catch {
+    return json({ ok: false, error: "invalid_json" }, 400);
+  }
+  // Only the question travels to the engine — never the brand, the domain or
+  // anything the visitor pasted.
+  const question = String(payload?.question ?? "").trim();
+  if (!question) return json({ ok: false, error: "missing_question" }, 400);
+  if (question.length < 8) return json({ ok: false, error: "question_too_short" }, 400);
+  if (question.length > 500) return json({ ok: false, error: "question_too_long" }, 400);
+  const session = await readSession(request, env);
+  if (!session || !hasDb(env)) return json({ ok: false, error: "auth_required" }, 401);
+  const key = String(env.OPENROUTER_API_KEY ?? env.LLM_API_KEY ?? "").trim();
+  if (!key) {
+    return json({ ok: false, error: "openrouter_not_connected" }, 503);
+  }
+  await ensureGeoSearchSchema(env);
+  const used = await consumeGeoSearchQuota(env, session.sub).catch(() => null);
+  if (used === null) {
+    return json({ ok: false, error: "quota_exceeded", limit: `${GEO_SEARCH_DAILY_LIMIT}/day` }, 429);
+  }
+  const base = String(env.LLM_BASE_URL ?? "https://openrouter.ai/api/v1").replace(/\/+$/, "");
+  const model = String(env.LLM_MODEL ?? "google/gemini-2.0-flash-001");
+  try {
+    const upstream = await fetch(`${base}/chat/completions`, {
+      method: "POST",
+      headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
+      body: JSON.stringify({
+        model,
+        messages: [{ role: "user", content: question }],
+        tools: [{ type: "openrouter:web_search" }],
+      }),
+    });
+    if (!upstream.ok) {
+      return json({ ok: false, error: "sampling_failed", status: upstream.status }, 502);
+    }
+    const data = await upstream.json().catch(() => null);
+    const message = data?.choices?.[0]?.message;
+    const answer = String(message?.content ?? "").trim();
+    const webSearches = Number(data?.usage?.server_tool_use_details?.web_search_requests ?? 0);
+    if (!webSearches) {
+      return json(
+        { ok: false, error: "no_web_search", detail: "The engine did not run a live web search, so nothing was measured." },
+        502,
+      );
+    }
+    if (!answer) return json({ ok: false, error: "no_answer" }, 502);
+    return json({
+      ok: true,
+      answer,
+      citations: collectCitations(message),
+      model: String(data?.model ?? model),
+      webSearches,
+      sampledAt: new Date().toISOString(),
+    });
+  } catch {
+    return json({ ok: false, error: "sampling_unreachable" }, 502);
+  }
+}
+
 export async function handleApi(request, env) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/api";
@@ -1021,6 +1147,7 @@ export async function handleApi(request, env) {
   if (path === "/api/_site/events") return handleEvents(request, env);
   if (path === "/api/_site/results-week") return handleResultsWeek(request, env);
   if (path === "/api/geo-fetch") return geoFetch(request);
+  if (path === "/api/geo-search") return geoSearch(request, env);
   if (path === "/api/pay/plan") return json(await planPayload(request, env));
   if (path === "/api/pay/status") return json(payStatus(env));
   if (path === "/api/plans") return json(await planPayload(request, env));

@@ -329,3 +329,46 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 /* 未就绪的主按钮：同色降低对比、文字说明在等什么（one-path 规则）。
    按钮保持可按——按下时工具给出指向缺失输入的报错，而不是无声返回。 */
 .btn-primary.not-ready { opacity: 0.55; }
+
+/* ---- GEO workbench: in-page section nav, consultation form, AI Search Visibility panel ---- */
+.geo-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+.geo-nav a { font-size: 14px; color: var(--blue2); text-decoration: none; border: 1px solid var(--line2); border-radius: 999px; padding: 5px 14px; min-height: 28px; background: var(--surface2); }
+.geo-nav a:hover { border-color: var(--accent2); color: var(--accent2); }
+.geo-shortanswer { max-width: 80ch; }
+.geo-back { margin: 0; }
+.geo-closing p { margin: 0; flex: 1 1 24ch; min-width: 0; }
+
+/* shared native form pieces */
+.geo-form { display: grid; gap: 14px; max-width: 560px; }
+.geo-field { display: grid; gap: 6px; min-width: 0; }
+.geo-field label { font-size: 14px; font-weight: 600; color: var(--ink2); }
+.geo-field input, .geo-field select, .geo-field textarea { font: inherit; font-size: 15px; padding: 10px 12px; border: 1px solid var(--line2); border-radius: var(--radius2); background: #fff; color: var(--ink2); min-width: 0; }
+.geo-field input:focus-visible, .geo-field select:focus-visible, .geo-field textarea:focus-visible { outline: 2px solid var(--accent2); outline-offset: 1px; }
+.geo-field textarea { min-height: 110px; resize: vertical; }
+.geo-btn-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+.geo-err { color: var(--bad-ink, #7e2626); background: var(--bad-soft, #f3dede); border-radius: var(--radius2); padding: 8px 12px; font-size: 13px; line-height: 1.55; margin: 0; }
+.geo-ok { color: var(--ok-ink); background: var(--ok-soft); border-radius: var(--radius2); padding: 8px 12px; font-size: 13px; line-height: 1.55; margin: 0; }
+.geo-note-small { font-size: 13px; color: var(--muted2); line-height: 1.55; margin: 0; }
+
+/* AI Search Visibility panel */
+.geo-vis { border: 1px solid var(--line2); border-radius: var(--radius2); padding: 20px; display: grid; gap: 18px; background: var(--surface2); margin-top: 16px; }
+.geo-vis-controls { display: grid; gap: 16px; }
+.geo-vis-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.geo-span2 { grid-column: 1 / -1; }
+.geo-check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--muted2); }
+.geo-check input { width: 18px; height: 18px; accent-color: var(--accent2); margin-top: 1px; flex: none; }
+.geo-vis-actions { display: grid; gap: 10px; justify-items: start; }
+.geo-notmeasured { color: var(--muted2); background: var(--surface-alt2); border-radius: var(--radius2); padding: 10px 14px; font-size: 14px; line-height: 1.6; margin: 0; }
+.geo-answer { font-size: 14px; line-height: 1.6; color: var(--ink2); white-space: pre-wrap; word-break: break-word; background: var(--surface-alt2); border-radius: var(--radius2); padding: 12px 14px; margin: 0; max-width: 80ch; }
+.geo-src-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; word-break: break-all; }
+.geo-quote { font-size: 13px; color: var(--ink2); background: var(--surface2); border: 1px solid var(--line2); border-radius: var(--radius2); padding: 8px 10px; line-height: 1.5; margin: 0; word-break: break-word; }
+.geo-sample { border-top: 1px solid var(--line2); padding-top: 14px; display: grid; gap: 10px; }
+.geo-sample-head { display: flex; gap: 10px; flex-wrap: wrap; align-items: baseline; }
+.geo-chip-row { display: flex; gap: 6px; flex-wrap: wrap; }
+.geo-chip { font-size: 12px; border-radius: 999px; padding: 2px 10px; background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-line); }
+.geo-chip-neutral { font-size: 12px; border-radius: 999px; padding: 2px 10px; background: var(--surface-alt2); color: var(--muted2); border: 1px solid var(--line2); }
+.geo-diff { font-size: 13px; line-height: 1.55; color: var(--ink2); background: var(--accent-soft); border-radius: var(--radius2); padding: 8px 12px; margin: 0; }
+.geo-agg { font-size: 13px; color: var(--muted2); line-height: 1.6; margin: 0; }
+.geo-vis-history { display: grid; gap: 14px; }
+.geo-arch-meta { font-size: 12px; color: var(--muted2); margin: 0; word-break: break-all; }
+@media (max-width: 900px) { .geo-vis-grid { grid-template-columns: 1fr; } }
