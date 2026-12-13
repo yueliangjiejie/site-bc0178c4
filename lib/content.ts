@@ -74,6 +74,7 @@ export type PageContent = {
   ctas: PageCta[];
   sections: PageSection[];
   faq?: { question: string; answer: string }[];
+  closing?: { text: string; label: string; href: string };
   schema?: Record<string, unknown>;
   hero?: PageImage;
   gallery?: PageImage[];

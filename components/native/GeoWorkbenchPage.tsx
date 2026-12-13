@@ -149,6 +149,19 @@ export default function GeoWorkbenchPage({ content, config }: NativeRouteProps) 
             <h2>{t.faqTitle}</h2>
             <Faq items={content.faq ?? []} />
           </section>
+
+          {content.closing && (
+            <section id="geo-closing" className="page-section">
+              <p className="section-body">
+                <Mdx text={content.closing.text} />
+              </p>
+              <p>
+                <a className="btn btn-primary" href={content.closing.href}>
+                  {content.closing.label}
+                </a>
+              </p>
+            </section>
+          )}
         </div>
       </main>
       <SiteFooter config={config} />

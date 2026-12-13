@@ -359,7 +359,7 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
         <section className="page-section builder-section">
           <h2>一句话描述品牌与需求，草稿当场生成</h2>
           <p className="section-body">回到上方的工作台：一句话描述品牌与需求，生成可编辑、可下载的独立站草稿。</p>
-          <p><a className="btn btn-primary" href="#tool">现在开始</a></p>
+          <p><a className="btn btn-primary" href="#tool">一句话生成草稿</a></p>
         </section>
       </main>
       <SiteFooter config={config} />

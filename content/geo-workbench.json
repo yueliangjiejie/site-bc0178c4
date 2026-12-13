@@ -98,6 +98,11 @@
       "answer": "Every score is computed from objective signals on the page, and every failed check comes with a concrete fix. It measures the foundations of visibility — it does not predict how any engine will quote you. Checks that cannot be measured (for example live files in paste mode) are marked “Not measured” and do not count toward the score; the exact arithmetic is on this page under Method."
     }
   ],
+  "closing": {
+    "text": "The workbench is at the top of this page: enter a URL or paste HTML, and the audit scores your page with a concrete fix for every failed check.",
+    "label": "Run the audit",
+    "href": "#tool"
+  },
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebApplication",
