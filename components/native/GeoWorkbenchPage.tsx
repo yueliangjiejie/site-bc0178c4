@@ -3,18 +3,40 @@
 import type { NativeRouteProps } from "./registry";
 import { uiStringsFor } from "@/lib/ui-strings";
 import GeoAuditTool from "./GeoAuditTool";
+import GeoVisibilityPanel from "./GeoVisibilityPanel";
+import GeoConsultForm from "./GeoConsultForm";
 import { Mdx, Faq, type SectionShape } from "@/components/site/prose";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import "./site-extra.css";
 
-// GEO Audit 工作台页：工作台首屏（一行标题压着体检卡），短答案与说明段落在
-// 工具下方；结尾用内容自带的 CTA 回到工具（开始检测 / 先测算建站成本）。
+// GEO Audit 工作台页：工作台首屏（一行标题压着体检卡），页内小导航把
+// Audit → Improve → Track visibility、Method、Consultation 串起来；说明段落在
+// 工具下方；结尾用内容自带的 CTA 回到工具。
+function Body({ text }: { text: string }) {
+  const parts = String(text ?? "")
+    .split(/\n\n+/)
+    .map((p) => p.trim())
+    .filter(Boolean);
+  return (
+    <>
+      {parts.map((p, i) => (
+        <p className="section-body" key={i}>
+          <Mdx text={p} />
+        </p>
+      ))}
+    </>
+  );
+}
+
 export default function GeoWorkbenchPage({ content, config }: NativeRouteProps) {
   const t = uiStringsFor(config.language);
   const sections = (content.sections ?? []) as unknown as SectionShape[];
   const whatIt = sections.find((s) => s.id === "what-it-checks");
   const howTo = sections.find((s) => s.id === "how-to-use");
   const after = sections.find((s) => s.id === "after-audit");
+  const visibility = sections.find((s) => s.id === "visibility");
+  const geoMethod = sections.find((s) => s.id === "geo-method");
+  const consultation = sections.find((s) => s.id === "consultation");
 
   return (
     <>
@@ -23,6 +45,13 @@ export default function GeoWorkbenchPage({ content, config }: NativeRouteProps) 
       <main id="main">
         <div className="container geo-top">
           <h1 className="geo-title">{content.h1}</h1>
+          <nav className="geo-nav" aria-label="Workbench sections">
+            <a href="#tool">Audit</a>
+            <a href="#after-audit">Improve</a>
+            <a href="#visibility">Track visibility</a>
+            <a href="#geo-method">Method</a>
+            <a href="#consultation">Consultation</a>
+          </nav>
           <div className="geo-workbench" id="tool">
             <GeoAuditTool t={t} />
           </div>
@@ -73,9 +102,7 @@ export default function GeoWorkbenchPage({ content, config }: NativeRouteProps) 
           {after && (
             <section id={after.id} className="page-section">
               <h2>{after.title}</h2>
-              <p className="section-body">
-                <Mdx text={String(after.body ?? "")} />
-              </p>
+              <Body text={String(after.body ?? "")} />
               <div className="geo-closing">
                 {(content.ctas ?? []).map((c) =>
                   c.primary ? (
@@ -89,6 +116,32 @@ export default function GeoWorkbenchPage({ content, config }: NativeRouteProps) 
                   ),
                 )}
               </div>
+            </section>
+          )}
+
+          {visibility && (
+            <section id={visibility.id} className="page-section">
+              <h2>{visibility.title}</h2>
+              <Body text={String(visibility.body ?? "")} />
+              <GeoVisibilityPanel />
+            </section>
+          )}
+
+          {geoMethod && (
+            <section id={geoMethod.id} className="page-section">
+              <h2>{geoMethod.title}</h2>
+              <Body text={String(geoMethod.body ?? "")} />
+              <p className="geo-back">
+                <a href="#tool">← Back to the workbench</a>
+              </p>
+            </section>
+          )}
+
+          {consultation && (
+            <section id={consultation.id} className="page-section">
+              <h2>{consultation.title}</h2>
+              <Body text={String(consultation.body ?? "")} />
+              <GeoConsultForm />
             </section>
           )}
 

@@ -1,17 +1,17 @@
 {
   "title": "GEO Workbench: Free AI Search Visibility Audit",
-  "description": "Free GEO audit workbench: enter a URL or paste HTML to check how well AI search engines can read your site — a score per category with a concrete fix for every failed check.",
+  "description": "Free GEO audit workbench: enter a URL or paste HTML to check how well AI search engines can read your site — a score per category with a concrete fix for every failed check, plus a visibility tracker and a GEO consultation.",
   "h1": "GEO Workbench: Audit Your AI Search Visibility",
   "heroText": "GEO Audit: enter a URL or paste a page's HTML to check, item by item, whether AI search engines can read your site. Four categories are scored independently, each failed check comes with one concrete fix.",
   "ctas": [
     {
       "label": "Run the audit",
-      "href": "/geo-workbench/",
+      "href": "#tool",
       "primary": true
     },
     {
       "label": "Request a GEO consultation",
-      "href": "/contact/",
+      "href": "#consultation",
       "primary": false
     },
     {
@@ -66,7 +66,22 @@
     {
       "id": "after-audit",
       "title": "After the audit",
-      "body": "The report tells you what to improve; acting on it can go back through this site's toolchain. The builder turns a one-line brand and requirement description into an editable, exportable site, and the homepage cost calculator works out first-year and three-year costs for the SaaS and self-hosted routes line by line. Usage and paid tiers are on the [pricing page](/pricing/) (in Chinese); the scoring method is documented in the public [MoonAI repository](https://github.com/yueliangjiejie/ai-geo-marketing-service). For GEO work done for your site by our team, [request a GEO consultation](/contact/)."
+      "body": "The report tells you what to improve; acting on it can go back through this site's toolchain. The builder turns a one-line brand and requirement description into an editable, exportable site, and the homepage cost calculator works out first-year and three-year costs for the SaaS and self-hosted routes line by line. Usage and paid tiers are on the [pricing page](/pricing/) (in Chinese); the scoring rules and the page work behind them are documented on this page under [Method](#geo-method). For GEO work done for your site by our team, [request a GEO consultation](#consultation)."
+    },
+    {
+      "id": "visibility",
+      "title": "Track your AI search visibility",
+      "body": "This panel is separate from the page score above: it records what AI engines actually answer about your brand, and whether those answers mention you and cite your site.\n\nRecord a sample from a real answer you received: paste the answer verbatim, with the real source URLs the engine showed, and it is stored as “Manually recorded” with the engine, the product mode and the time. Where the site's server sampling is connected you can also run a live sample; until then the automatic path states “Not measured” instead of inventing a number, and manual recording stays fully available.\n\nA mention is your brand name appearing in the answer text. A citation is stricter: only a listed source URL whose domain is your target domain or a subdomain of it counts — a bare URL written inside the answer text is not a citation. Every sample keeps the verbatim answer and safe source links next to it, hits are counted against the valid sample denominator (empty, failed and no-web samples are excluded), and your optimisation actions with a publish URL and date are kept in this browser's history, with export, delete and a one-click re-test that brings the same question back under the same conditions. Samples that differ in question, domain, brand, platform, model, mode or market and language are not comparable."
+    },
+    {
+      "id": "geo-method",
+      "title": "Method: how the audit measures",
+      "body": "The audit scores the four things an AI engine needs from a page: crawler access, structured data, title and headings, and quotable content.\n\nEvery check scores pass = 1, warning = 0.5, fail = 0. A check that cannot be measured is excluded — unmeasured is never scored. A category's score is the sum of its measured checks as a percentage, rounded to a whole number; the total score is the average of the categories that have a score, rounded to a whole number.\n\nCrawlable is not indexed, indexed is not mentioned, mentioned is not cited. A page the crawlers can read may never enter an index; an indexed page may never be quoted. Take a page that answers “how do I choose a standing desk”: it can be crawlable (robots.txt allows the crawler), quoted as a citation in one engine's answer, and merely mentioned by name in another's — each step is its own fact, and the audit measures them separately instead of adding them up.\n\nThe page work follows one method. Start from the questions buyers actually ask — brand questions and non-brand questions, covering purchase, comparison and risk, written in the target market's language. Fix by evidence priority: the checks with the clearest evidence first, then record the publishing URL and date, and re-test the same question under the same conditions afterwards. Keep sources apart as your own pages, pages that republish you, and independent sources. The audit computes everything from the page you give it; it never invents data, cases or rankings."
+    },
+    {
+      "id": "consultation",
+      "title": "Request a GEO consultation",
+      "body": "For owners who want the GEO work done for their site. A consultation runs the fixed question baseline for your brand — purchase, comparison and risk questions, brand and non-brand, in your market's language — delivers a prioritised list of page fixes, shows the citation evidence behind each finding, and re-tests the same questions after the fixes are live.\n\nDelivery is scoped to the market, language and platforms agreed with you in advance. We do not promise rankings, and we do not promise citations: what we commit to is the measurement, the fixes and the evidence.\n\nUse the form below. It reaches the same inbox as the contact page; the fields say exactly what we need to start."
     }
   ],
   "faq": [
@@ -80,7 +95,7 @@
     },
     {
       "question": "Can I trust the score?",
-      "answer": "Every score is computed from objective signals on the page, and every failed check comes with a concrete fix. It measures the foundations of visibility — it does not predict how any engine will quote you. Checks that cannot be measured (for example live files in paste mode) are marked \u201cNot measured\u201d and do not count toward the score."
+      "answer": "Every score is computed from objective signals on the page, and every failed check comes with a concrete fix. It measures the foundations of visibility — it does not predict how any engine will quote you. Checks that cannot be measured (for example live files in paste mode) are marked “Not measured” and do not count toward the score; the exact arithmetic is on this page under Method."
     }
   ],
   "schema": {
