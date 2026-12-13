@@ -14,6 +14,7 @@ import "./site-extra.css";
 // 导语与入口链接按冻结稿排在工具下方；测算结果落到 #result，云端需求书接在其后。
 export default function HomePage({ content, config }: NativeRouteProps) {
   const t = uiStringsFor(config.language);
+  const dateModified = (content as { dateModified?: string }).dateModified;
   const [calc, setCalc] = useState<CloudCalc | null>(null);
 
   type ResultInput = { bizType: string; market: string; aov: string; sku: string; orders: string };
@@ -53,6 +54,9 @@ export default function HomePage({ content, config }: NativeRouteProps) {
       <main id="main">
         <div className="container home-top">
           <h1 className="home-title">{content.h1}</h1>
+          {dateModified ? (
+            <p className="last-updated">最近更新：<time dateTime={dateModified}>{dateModified}</time></p>
+          ) : null}
           <div className="home-tool" id="tool">
             <BuildCostTool t={t} onResult={handleResult} />
             <CloudProposal strings={t} calc={calc} calcReady={calc !== null} />

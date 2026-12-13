@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { LimitCard, type PaywallOffer } from "@/components/Paywall";
 import type { UiStrings } from "@/lib/ui-strings";
+import { trackExport } from "@/lib/site-events";
 
 /** The cost-calculator payload /api/expand takes (plan/backend-contract.md): the
  * visitor's own inputs plus the itemised rows, each keeping its source and 取数日期. */
@@ -100,6 +101,7 @@ export default function CloudProposal({
   }
 
   function download() {
+    trackExport("txt");
     const blob = new Blob([text], { type: "text/plain;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

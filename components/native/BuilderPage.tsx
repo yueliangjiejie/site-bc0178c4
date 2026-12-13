@@ -18,6 +18,7 @@ import {
   type SiteSpec,
 } from "@/lib/builder/spec";
 import { renderSite } from "@/lib/builder/render";
+import { trackExport } from "@/lib/site-events";
 import "./builder.css";
 
 const DRAFT_KEY = "zhuye.drafts.v1";
@@ -136,6 +137,7 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
   const deleteDraft = (id: string) => persistDrafts(drafts.filter((d) => d.id !== id));
 
   const downloadHtml = () => {
+    trackExport("html");
     const blob = new Blob([html], { type: "text/html;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
