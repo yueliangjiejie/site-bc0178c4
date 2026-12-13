@@ -346,6 +346,7 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 .geo-field input:focus-visible, .geo-field select:focus-visible, .geo-field textarea:focus-visible { outline: 2px solid var(--accent2); outline-offset: 1px; }
 .geo-field textarea { min-height: 110px; resize: vertical; }
 .geo-btn-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
+@media (max-width: 480px) { .geo-btn-row > .btn { flex: 1 1 100%; } }
 .geo-err { color: var(--bad-ink, #7e2626); background: var(--bad-soft, #f3dede); border-radius: var(--radius2); padding: 8px 12px; font-size: 13px; line-height: 1.55; margin: 0; }
 .geo-ok { color: var(--ok-ink); background: var(--ok-soft); border-radius: var(--radius2); padding: 8px 12px; font-size: 13px; line-height: 1.55; margin: 0; }
 .geo-note-small { font-size: 13px; color: var(--muted2); line-height: 1.55; margin: 0; }

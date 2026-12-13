@@ -189,7 +189,7 @@
     {
       "path": "/privacy/",
       "contentKey": "privacy",
-      "title": "隐私说明 — 独立站网页开发",
+      "title": "隐私政策 — 独立站网页开发",
       "description": "测算输入在浏览器内完成计算，生成需求书等 AI 文档时输入会发送到本站服务器；结果保存在你的设备上，可随时清除。",
       "index": true,
       "canonical": "/privacy/",
