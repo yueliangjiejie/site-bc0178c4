@@ -45,6 +45,11 @@ export default function GeoWorkbenchPage({ content, config }: NativeRouteProps) 
       <main id="main">
         <div className="container geo-top">
           <h1 className="geo-title">{content.h1}</h1>
+          {content.dateModified ? (
+            <p className="last-updated">
+              Last updated: <time dateTime={String(content.dateModified)}>{String(content.dateModified)}</time>
+            </p>
+          ) : null}
           <nav className="geo-nav" aria-label="Workbench sections">
             <a href="#tool">Audit</a>
             <a href="#after-audit">Improve</a>
@@ -130,7 +135,19 @@ export default function GeoWorkbenchPage({ content, config }: NativeRouteProps) 
           {geoMethod && (
             <section id={geoMethod.id} className="page-section">
               <h2>{geoMethod.title}</h2>
-              <Body text={String(geoMethod.body ?? "")} />
+              <p className="section-body">
+                <Mdx text={String(geoMethod.body ?? "")} />
+              </p>
+              <ul className="point-list">
+                {(geoMethod.items ?? []).map((it) => (
+                  <li key={it.title}>
+                    <h3 className="point-title">{it.title}</h3>
+                    <p>
+                      <Mdx text={it.body} />
+                    </p>
+                  </li>
+                ))}
+              </ul>
               <p className="geo-back">
                 <a href="#tool">← Back to the workbench</a>
               </p>
