@@ -74,7 +74,7 @@
 .page-section { padding-top: var(--space-section); max-width: 780px; }
 .page-section:has(.section-grid) { max-width: 1040px; }
 .page-section h2 { font-family: var(--font-display, serif); font-size: 24px; margin: 0 0 14px; }
-.section-body { line-height: 1.75; margin: 0 0 14px; }
+.section-body { line-height: 1.75; margin: 0 0 14px; max-width: 80ch; }
 .point-list, .step-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 16px; }
 .step-list { list-style: decimal; padding-left: 22px; }
 .step-list li::marker { color: var(--accent2); font-weight: 600; }
