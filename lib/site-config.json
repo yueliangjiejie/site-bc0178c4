@@ -1276,7 +1276,12 @@
     ]
   },
   "analyticsTags": {
-    "ga4": "G-N1ERGSEKG7"
+    "ga4": "G-N1ERGSEKG7",
+    "cloudflare": "3942f71660fa427991530d4955e0b89a",
+    "plausible": {
+      "src": "https://plausible.shipsolo.io/js/script.js",
+      "domain": "indiewebdev.com"
+    }
   },
   "googleSiteVerification": "gUKGiKbbvoHK0qPMTmCYnuyh97Xqe7yUz8nTu55dzEA"
 }
