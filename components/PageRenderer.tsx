@@ -399,11 +399,12 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <link rel="manifest" href="/site.webmanifest" />
         <meta name="theme-color" content={v?.colors?.background ?? "#0f141a"} />
-        {fontLinks.length ? <link rel="preconnect" href="https://fonts.googleapis.com" /> : null}
-        {fontLinks.length ? <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" /> : null}
+        {fontLinks.some((href) => href.startsWith("https://fonts.googleapis.com")) ? <link rel="preconnect" href="https://fonts.googleapis.com" /> : null}
+        {fontLinks.some((href) => href.startsWith("https://fonts.googleapis.com")) ? <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" /> : null}
         {/* W6-2: preload the font stylesheets so discovery does not wait for
-            HTML parse order — the single cheapest FOUT/CLS cut available
-            without self-hosting. display=swap already rides in each URL. */}
+            HTML parse order. Fonts are self-hosted (/fonts/fonts.css +
+            /fonts/*.woff2), so same-origin; preconnect only fires if an
+            external font link is ever configured again. */}
         {fontLinks.map((href) => <link key={`preload-${href}`} rel="preload" as="style" href={href} />)}
         {fontLinks.map((href) => <link key={href} rel="stylesheet" href={href} />)}
         <meta property="og:site_name" content={config.brandName} />
