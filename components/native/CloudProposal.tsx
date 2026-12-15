@@ -140,6 +140,26 @@ export default function CloudProposal({
         <h3 id="proposal-h">{t.proposalHeading}</h3>
         <p className="proposal-note">{t.proposalNote}</p>
       </div>
+      <div className="proposal-flow" role="img" aria-label={t.proposalFlowAlt}>
+        <div className="proposal-flow-step">
+          <span className="proposal-flow-name">{t.proposalFlow1Name}</span>
+          <span className="proposal-flow-desc">{t.proposalFlow1Desc}</span>
+        </div>
+        <span className="proposal-flow-arrow" aria-hidden="true">
+          →
+        </span>
+        <div className="proposal-flow-step">
+          <span className="proposal-flow-name">{t.proposalFlow2Name}</span>
+          <span className="proposal-flow-desc">{t.proposalFlow2Desc}</span>
+        </div>
+        <span className="proposal-flow-arrow" aria-hidden="true">
+          →
+        </span>
+        <div className="proposal-flow-step">
+          <span className="proposal-flow-name">{t.proposalFlow3Name}</span>
+          <span className="proposal-flow-desc">{t.proposalFlow3Desc}</span>
+        </div>
+      </div>
       <label className="proposal-notes">
         <span>{t.fNotes}</span>
         <textarea

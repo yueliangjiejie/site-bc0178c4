@@ -127,6 +127,14 @@ const primary = {
   phNotesCloud: "例如：需要多币种结算、批发价目、博客或评价模块",
   btnProposalWait: "先完成上方测算",
   proposalExportCalc: "先复制/导出测算结果",
+  // 「生成需求书」一节下方的流程示意（代码画的图，不是素材图）：说明这一步真实发生什么
+  proposalFlowAlt: "需求书生成流程示意：测算结果 → 云端模型扩写 → 完整需求书",
+  proposalFlow1Name: "① 测算结果",
+  proposalFlow1Desc: "四项输入算出成本数字与逐项明细",
+  proposalFlow2Name: "② 云端模型扩写",
+  proposalFlow2Desc: "按档额度计量，写成正式章节",
+  proposalFlow3Name: "③ 完整需求书",
+  proposalFlow3Desc: "保留价格来源，可复制或下载 .txt",
 
   // card-fee（卡费率与平台抽佣计算器）
   feeTitle: "卡费率与平台抽佣计算器",

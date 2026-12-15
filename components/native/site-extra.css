@@ -201,6 +201,12 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 .proposal-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
 .proposal-quiet-link { color: var(--blue2); font-size: 14px; text-decoration: underline; padding: 8px 0; display: inline-block; }
 .proposal-doc { background: var(--surface-alt2); border-radius: var(--radius2); padding: 16px; font-size: 14px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; max-height: 480px; overflow: auto; font-family: inherit; }
+/* 「生成需求书」流程示意：三个节点 + 箭头，代码画图，非素材图 */
+.proposal-flow { display: flex; align-items: stretch; gap: 10px; border: 1px solid var(--line2); background: var(--surface-alt2); border-radius: var(--radius2); padding: 12px 14px; flex-wrap: wrap; }
+.proposal-flow-step { flex: 1 1 180px; display: grid; gap: 2px; align-content: start; min-width: 0; }
+.proposal-flow-name { font-weight: 700; font-size: 14px; color: var(--ink2); }
+.proposal-flow-desc { font-size: 13px; line-height: 1.5; color: var(--muted2); }
+.proposal-flow-arrow { align-self: center; color: var(--accent2); font-size: 18px; flex: none; }
 .paywall-card { background: var(--accent2); color: #ffffff; border-radius: var(--radius-lg2); padding: 20px; display: grid; gap: 10px; }
 .paywall-card h3 { margin: 0; font-size: 18px; }
 .paywall-card p { margin: 0; line-height: 1.6; font-size: 14px; }
