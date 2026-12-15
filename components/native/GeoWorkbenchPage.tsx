@@ -5,7 +5,7 @@ import { uiStringsFor } from "@/lib/ui-strings";
 import GeoAuditTool from "./GeoAuditTool";
 import GeoVisibilityPanel from "./GeoVisibilityPanel";
 import GeoConsultForm from "./GeoConsultForm";
-import { Mdx, Faq, type SectionShape } from "@/components/site/prose";
+import { Mdx, Faq, Blocks, type SectionShape } from "@/components/site/prose";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import "./site-extra.css";
 
@@ -127,7 +127,7 @@ export default function GeoWorkbenchPage({ content, config }: NativeRouteProps) 
           {visibility && (
             <section id={visibility.id} className="page-section">
               <h2>{visibility.title}</h2>
-              <Body text={String(visibility.body ?? "")} />
+              <Blocks section={visibility} />
               <GeoVisibilityPanel />
             </section>
           )}
