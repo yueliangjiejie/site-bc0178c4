@@ -60,7 +60,7 @@
 .home-top { display: grid; justify-items: center; gap: 20px; padding-top: 40px; padding-bottom: 28px; }
 .home-title { font-family: var(--font-display, serif); font-size: clamp(26px, 3.4vw, 38px); line-height: 1.25; margin: 0; text-align: center; text-wrap: balance; max-width: 30ch; }
 .last-updated { color: var(--muted2); font-size: 14px; margin: 0; text-align: center; }
-.lede { font-size: 16px; line-height: 1.7; color: var(--ink2); margin: 0 0 18px; max-width: 42ch; }
+.lede { font-size: 16px; line-height: 1.7; color: var(--ink2); margin: 0 0 18px; max-width: 780px; }
 /* 工具卡要有一条看得见的边：白底对 #f1f4f2 页面对比太弱，窄屏上六个控件
    像是散在页面上（设计检查 tool-card-edge），描边加深并加一层浅投影。 */
 .home-tool { width: 100%; max-width: none; background: var(--surface2); border: 1px solid #8fa39c; border-radius: var(--radius-lg2); padding: 24px; box-shadow: 0 1px 2px rgba(27, 42, 42, 0.06), 0 10px 24px rgba(27, 42, 42, 0.10); }
@@ -75,6 +75,17 @@
 /* 全站各节同一节奏：内容节的上方留白统一走 --space-section（与筑页页 .section 相同）。 */
 .page-section { padding-top: var(--space-section); max-width: 780px; }
 .page-section:has(.section-grid) { max-width: 1040px; }
+/* 页面级标题与正文同一行宽：全站阅读文字一档 780px（与 .page-section 相同），
+   各页大标题、导语、价格页说明不再各用各的宽度，右缘逐块对齐；
+   工具卡与价格档卡内部的控件文字不在此列（column-void / 阅读行宽）。 */
+.home-hero > h1,
+.builder-main > h1,
+.builder-main > .eyebrow,
+.builder-main > .last-updated,
+.plans-section > h2,
+.plans-section > .section-body,
+.plans-section > .plan-note,
+.footer-note > p { max-width: 780px; }
 .page-section h2 { font-family: var(--font-display, serif); font-size: 24px; margin: 0 0 14px; }
 /* 全站正文一个行宽：.section-body 不再自带 72ch 窄栏，直接落满 .page-section 的 780px，
    与同页标题、其余段落共用同一条右缘（设计检查 page-order）。 */
@@ -352,7 +363,7 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 .geo-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0 -15px; }
 .geo-nav a { font-size: 14px; color: var(--blue2); text-decoration: none; border: 1px solid var(--line2); border-radius: 999px; padding: 5px 14px; min-height: 28px; background: var(--surface2); }
 .geo-nav a:hover { border-color: var(--accent2); color: var(--accent2); }
-.geo-shortanswer { max-width: 80ch; }
+.geo-shortanswer { max-width: 780px; }
 .geo-back { margin: 0; }
 .geo-closing p { margin: 0; flex: 1 1 24ch; min-width: 0; }
 
