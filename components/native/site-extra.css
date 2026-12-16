@@ -59,7 +59,10 @@
 /* ---------- 首页首屏：标题一行在上，工具卡居中为首屏主角，导语在工具下方 ---------- */
 .home-top { display: grid; justify-items: center; gap: 20px; padding-top: 40px; padding-bottom: 28px; }
 .home-title { font-family: var(--font-display, serif); font-size: clamp(26px, 3.4vw, 38px); line-height: 1.25; margin: 0; text-align: center; text-wrap: balance; max-width: 30ch; }
-.last-updated { color: var(--muted2); font-size: 14px; margin: 0; text-align: center; }
+/* 时间戳一行跟着它所在块的文字对齐：在筑页与 GEO 页它是 780px 定宽块的
+   整行文字，居中会让首行起点落在半空（1440px 上 x=492，既不居中也不靠边）；
+   首页的它在 .home-top 网格里由 justify-items 居中，不靠这条例。 */
+.last-updated { color: var(--muted2); font-size: 14px; margin: 0; }
 .lede { font-size: 16px; line-height: 1.7; color: var(--ink2); margin: 0 0 18px; max-width: 780px; }
 /* 工具卡要有一条看得见的边：白底对 #f1f4f2 页面对比太弱，窄屏上六个控件
    像是散在页面上（设计检查 tool-card-edge），描边加深并加一层浅投影。 */
@@ -85,7 +88,8 @@
 .plans-section > h2,
 .plans-section > .section-body,
 .plans-section > .plan-note,
-.footer-note > p { max-width: 780px; }
+/* 页脚说明（英文页为整行长句）同收 80ch：与正文同一行宽档，中文页脚在 640px 内不受影响。 */
+.footer-note > p { max-width: 80ch; }
 .page-section h2 { font-family: var(--font-display, serif); font-size: 24px; margin: 0 0 14px; }
 /* 全站正文一个行宽：.section-body 不再自带 72ch 窄栏，直接落满 .page-section 的 780px，
    与同页标题、其余段落共用同一条右缘（设计检查 page-order）。 */
@@ -292,7 +296,8 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 .geo-capability-actions { display: grid; gap: 8px; }
 .geo-status-line { color: var(--muted2); font-size: 14px; display: flex; align-items: center; gap: 10px; min-height: 1.4em; margin: 0; }
 .geo-status-line progress { accent-color: var(--accent2); width: 160px; }
-.geo-privacy { border-top: 1px solid var(--line2); padding-top: 12px; font-size: 13px; color: var(--muted2); line-height: 1.6; margin: 0; }
+/* 英文说明段同收 80ch（约 640px），与 .geo-top .section-body 同一档：13px 下 780px 是每行 100+ 字符。 */
+.geo-top .geo-privacy { border-top: 1px solid var(--line2); padding-top: 12px; font-size: 13px; color: var(--muted2); line-height: 1.6; margin: 0; max-width: 80ch; }
 .geo-out { border-left: 1px solid var(--line2); padding-left: 24px; min-height: 340px; }
 .geo-out[data-filled="false"] { border: 2px dashed var(--line2); border-left: 2px dashed var(--line2); border-radius: var(--radius2); display: grid; place-items: center; padding: 24px; }
 .geo-empty-hint { color: var(--muted2); font-size: 14px; text-align: center; margin: 0; max-width: 34ch; }
@@ -364,6 +369,9 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 .geo-nav a { font-size: 14px; color: var(--blue2); text-decoration: none; border: 1px solid var(--line2); border-radius: 999px; padding: 5px 14px; min-height: 28px; background: var(--surface2); }
 .geo-nav a:hover { border-color: var(--accent2); color: var(--accent2); }
 .geo-shortanswer { max-width: 780px; }
+/* GEO 页是英文页：780px 的中文行宽对英文是每行约 100 字符，读着串行
+   （reading-rhythm）；正文段落收窄到 80ch（约 640px），回到 45–90 字符档。 */
+.geo-top .section-body { max-width: 80ch; }
 .geo-back { margin: 0; }
 .geo-closing p { margin: 0; flex: 1 1 24ch; min-width: 0; }
 
@@ -378,7 +386,7 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 @media (max-width: 480px) { .geo-btn-row > .btn { flex: 1 1 100%; } }
 .geo-err { color: var(--bad-ink, #7e2626); background: var(--bad-soft, #f3dede); border-radius: var(--radius2); padding: 8px 12px; font-size: 13px; line-height: 1.55; margin: 0; }
 .geo-ok { color: var(--ok-ink); background: var(--ok-soft); border-radius: var(--radius2); padding: 8px 12px; font-size: 13px; line-height: 1.55; margin: 0; }
-.geo-note-small { font-size: 13px; color: var(--muted2); line-height: 1.55; margin: 0; }
+.geo-top .geo-note-small { font-size: 13px; color: var(--muted2); line-height: 1.55; margin: 0; max-width: 80ch; }
 
 /* AI Search Visibility panel */
 .geo-vis { border: 1px solid var(--line2); border-radius: var(--radius2); padding: 20px; display: grid; gap: 18px; background: var(--surface2); margin-top: 16px; }
