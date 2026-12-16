@@ -61,7 +61,9 @@
 .home-title { font-family: var(--font-display, serif); font-size: clamp(26px, 3.4vw, 38px); line-height: 1.25; margin: 0; text-align: center; text-wrap: balance; max-width: 30ch; }
 .last-updated { color: var(--muted2); font-size: 14px; margin: 0; text-align: center; }
 .lede { font-size: 16px; line-height: 1.7; color: var(--ink2); margin: 0 0 18px; max-width: 42ch; }
-.home-tool { width: 100%; max-width: none; background: var(--surface2); border: 1px solid var(--line2); border-radius: var(--radius-lg2); padding: 24px; }
+/* 工具卡要有一条看得见的边：白底对 #f1f4f2 页面对比太弱，窄屏上六个控件
+   像是散在页面上（设计检查 tool-card-edge），描边加深并加一层浅投影。 */
+.home-tool { width: 100%; max-width: none; background: var(--surface2); border: 1px solid #8fa39c; border-radius: var(--radius-lg2); padding: 24px; box-shadow: 0 1px 2px rgba(27, 42, 42, 0.06), 0 10px 24px rgba(27, 42, 42, 0.10); }
 .hero-intro { text-align: center; color: var(--muted2); font-size: 15px; line-height: 1.7; max-width: 68ch; margin: 0; text-wrap: pretty; }
 /* 安静链接：下划线文字，无填充无边框，24px 以上可点区域（首屏入口与结尾收束共用）。 */
 .quiet { color: var(--blue2); font-size: 14px; text-decoration: underline; padding: 10px 2px; display: inline-flex; align-items: center; min-height: 24px; }
@@ -74,17 +76,16 @@
 .page-section { padding-top: var(--space-section); max-width: 780px; }
 .page-section:has(.section-grid) { max-width: 1040px; }
 .page-section h2 { font-family: var(--font-display, serif); font-size: 24px; margin: 0 0 14px; }
-.section-body { line-height: 1.75; margin: 0 0 14px; max-width: 72ch; }
+/* 全站正文一个行宽：.section-body 不再自带 72ch 窄栏，直接落满 .page-section 的 780px，
+   与同页标题、其余段落共用同一条右缘（设计检查 page-order）。 */
+.section-body { line-height: 1.75; margin: 0 0 14px; }
 .point-list, .step-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 16px; }
-.step-list { list-style: decimal; padding-left: 22px; }
+.step-list { list-style: decimal inside; padding-left: 0; }
 .step-list li::marker { color: var(--accent2); font-weight: 600; }
 .point-title { font-size: 16px; margin: 0 0 4px; font-weight: 600; }
 .point-list p, .step-list p { margin: 0; line-height: 1.75; color: var(--ink2); }
-/* 宽屏上把「标题+长句」的点列表排成两栏：标签在左、说明在右，每项可扫读。 */
-@media (min-width: 720px) {
-  .point-list li { display: grid; grid-template-columns: minmax(10rem, 15rem) 1fr; column-gap: 16px; align-items: start; }
-  .point-list li .point-title { margin: 0; }
-}
+/* 「标题+长句」的点列表短标题在上、长说明在下占满整行；原来的两栏排法
+   （标签列 + 说明列）会在长标题旁留出一整块空列（设计检查 column-void），不再使用。 */
 .body-link { color: var(--blue2); text-decoration: underline; }
 .body-link:hover { color: var(--accent2); }
 .table-wrap { margin: 16px 0 8px; overflow-x: auto; }
@@ -119,6 +120,14 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 
 /* ---------- 工具卡内部 ---------- */
 .tool-card { display: grid; gap: 16px; }
+/* 工具卡里的整行说明文字与页内正文同一个行宽（780px），不随卡片拉到 1022px。 */
+/* One reading measure page-wide: any text block inside a tool card uses the
+   same 780px measure as the page sections (QA page-order), however deep it sits
+   (archive note, proposal note…). */
+/* One reading measure page-wide: text blocks inside the tool cards use the
+   same 780px measure as the page sections (QA page-order), however deep they
+   sit (archive note, proposal note…). */
+.tool-card :is(p, h3), .home-tool :is(p, h3), .geo-top :is(h1, p) { max-width: 780px; }
 .tool-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .field { display: grid; gap: 6px; font-size: 14px; color: var(--ink2); }
 .field > span { font-weight: 600; }
@@ -221,7 +230,7 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 .page-title { font-family: var(--font-display, serif); font-size: 30px; margin: 0 0 12px; }
 .page-lede { line-height: 1.75; margin: 0 0 8px; }
 .fee-top { padding-top: 48px; }
-.fee-tool { max-width: 780px; background: var(--surface2); border: 1px solid var(--line2); border-radius: var(--radius-lg2); padding: 24px; margin-top: 20px; }
+.fee-tool { max-width: 780px; background: var(--surface2); border: 1px solid #8fa39c; border-radius: var(--radius-lg2); padding: 24px; margin-top: 20px; box-shadow: 0 1px 2px rgba(27, 42, 42, 0.06), 0 10px 24px rgba(27, 42, 42, 0.10); }
 
 /* 卡费计算器 4 个输入排两列，不留一行单格的空洞 */
 .tool-card[data-tool="card-fee"] .tool-grid { grid-template-columns: repeat(2, 1fr); }
@@ -263,7 +272,7 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 /* ---------- GEO Audit 工作台（/geo-workbench/） ---------- */
 .geo-top { padding-top: 40px; }
 .geo-title { font-family: var(--font-display, serif); font-size: 32px; margin: 0 0 16px; text-wrap: balance; }
-.geo-workbench { background: var(--surface2); border: 1px solid var(--line2); border-radius: var(--radius-lg2); padding: 24px; display: grid; gap: 20px; }
+.geo-workbench { background: var(--surface2); border: 1px solid #8fa39c; border-radius: var(--radius-lg2); padding: 24px; display: grid; gap: 20px; box-shadow: 0 1px 2px rgba(27, 42, 42, 0.06), 0 10px 24px rgba(27, 42, 42, 0.10); }
 .geo-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; align-items: start; }
 .geo-inputs { display: grid; gap: 14px; align-content: start; }
 .geo-note { font-size: 13px; color: var(--muted2); line-height: 1.55; margin: 0; }
