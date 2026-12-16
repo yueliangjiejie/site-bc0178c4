@@ -18,6 +18,13 @@ export default function ArticlePage({ content, config }: NativeRouteProps) {
           <div className="home-hero">
             <h1>{content.h1}</h1>
             <p className="lede"><Mdx text={content.heroText ?? ""} /></p>
+            {content.ctas?.length ? (
+              <div className="home-ctas">
+                {content.ctas.map((c) => (
+                  <a key={c.href} className={c.primary ? "btn btn-primary" : "quiet"} href={c.href}>{c.label}</a>
+                ))}
+              </div>
+            ) : null}
           </div>
           {sections.map((s) => (
             <section key={s.id} id={s.id} className="page-section">

@@ -353,6 +353,17 @@
       "verdict": "not_applicable",
       "publicExposure": true,
       "lastModified": "2026-12-12"
+    },
+    {
+      "path": "/launch-checklist/",
+      "contentKey": "launch-checklist",
+      "role": "guide",
+      "title": "独立站上线流程：从准备到上线后的检查清单",
+      "description": "独立站上线流程全清单：上线前的内容与统计准备、必备页面与合规说明，域名解析与 HTTPS 证书的正确顺序与验证方法，上线后自测与解析不生效等常见卡点排查。",
+      "index": true,
+      "navLabel": "上线流程清单",
+      "lastModified": "2026-12-16",
+      "canonical": "/launch-checklist/"
     }
   ],
   "nav": [
@@ -390,6 +401,11 @@
           "label": "开始建站",
           "href": "/builder/",
           "labelEn": "Start building"
+        },
+        {
+          "label": "上线流程清单",
+          "href": "/launch-checklist/",
+          "labelEn": "Launch checklist"
         }
       ],
       "labelEn": "Guides"
