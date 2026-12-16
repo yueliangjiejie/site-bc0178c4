@@ -364,6 +364,17 @@
       "navLabel": "上线流程清单",
       "lastModified": "2026-12-16",
       "canonical": "/launch-checklist/"
+    },
+    {
+      "path": "/cost-guide/",
+      "contentKey": "cost-guide",
+      "role": "guide",
+      "title": "独立站建站费用指南：建站钱花在哪、怎么分笔算 — 独立站网页开发",
+      "description": "独立站建站费用指南：平台订阅、域名、主机、主题、支付通道卡费率与技术维护六部分费用怎么组成，SaaS 与 WordPress 自建两条路线的钱分别花在哪，首年一次性支出与按月支出怎么分开算，常见预算误区盘点；涉及金额一律用首页免费成本测算器按你的数字当场计算。",
+      "index": true,
+      "navLabel": "建站费用指南",
+      "lastModified": "2026-12-16",
+      "canonical": "/cost-guide/"
     }
   ],
   "nav": [
@@ -382,6 +393,11 @@
     {
       "label": "指南",
       "items": [
+        {
+          "label": "建站费用指南",
+          "href": "/cost-guide/",
+          "labelEn": "Cost guide"
+        },
         {
           "label": "测算口径",
           "href": "/methodology/",
