@@ -162,8 +162,9 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
 
   return (
     <div className="page">
+      <a className="skip-link" href="#main">跳到主内容</a>
       <SiteHeader config={config} />
-      <main className="container builder-main">
+      <main id="main" className="container builder-main">
         <p className="eyebrow">{route.navLabel}</p>
         <h1>{content.h1}</h1>
         {content.dateModified ? (
