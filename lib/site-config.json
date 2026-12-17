@@ -1299,6 +1299,7 @@
   "footerNote": "本站为独立运营的测算工具，与 Shopify、Shoplazza、SHOPLINE、WordPress 及任何建站服务商均无隶属或合作关系；测算结果是估算参考，不构成任何一家的正式报价。",
   "brandNameEn": "Independent Site Web Development",
   "footerNoteEn": "This site runs independent estimation tools only. It is not affiliated with or endorsed by Shopify, Shoplazza, SHOPLINE, WordPress or any site-building vendor; results are estimates, not quotes from any vendor.",
+  "contactEmail": "hello@indiewebdev.com",
   "attribution": false,
   "freeFirstLaunch": {
     "reason": "no_domain",

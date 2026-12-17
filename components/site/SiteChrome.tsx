@@ -103,6 +103,11 @@ export function SiteFooter({ config }: { config: SiteConfig }) {
       <div className="container footer-grid">
         <div>
           <p className="footer-brand">{name}</p>
+          {config.contactEmail ? (
+            <p className="footer-contact">
+              <a href={`mailto:${config.contactEmail}`}>{config.contactEmail}</a>
+            </p>
+          ) : null}
           <p className="footer-note footer-note-inline">{t.footerInlineNote}</p>
         </div>
         {groups.map((g) => (

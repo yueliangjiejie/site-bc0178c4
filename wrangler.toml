@@ -77,7 +77,7 @@ enabled = true
 binding = "CF_VERSION_METADATA"
 
 [env.production.vars]
-NEXT_PUBLIC_SITE_URL = "https://prj-ac77d2f9-172-site-bc0178c4.shipsite-preview.dev"
+NEXT_PUBLIC_SITE_URL = "https://indiewebdev.com"
 SHIPSITE_ENVIRONMENT = "production"
 SHIPSITE_PROJECT_ID = "prj_ac77d2f9-172"
 WAFFO_STORE_ID = "STO_0RzdNjcaLIJqoy9u2gAQAV"

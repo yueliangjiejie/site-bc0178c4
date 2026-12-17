@@ -113,6 +113,14 @@ export function publicHostRedirect(request, env) {
   try { site = new URL(env.NEXT_PUBLIC_SITE_URL); } catch { return null; }
   if (site.protocol !== "https:" || site.port || site.pathname !== "/" || url.port || url.protocol !== "https:" ||
       !site.hostname.includes(".") || /(?:^|\.)(?:workers\.dev|pages\.dev|localhost)$/.test(site.hostname)) return null;
+  // The workers.dev address of the production Worker is an alias too: once
+  // the canonical domain serves, a GET or HEAD that lands there moves to the
+  // same path and query on the domain (production only; the preview's
+  // workers.dev host is where the preview is served and never redirects).
+  if (url.hostname.endsWith(".workers.dev")) {
+    url.hostname = site.hostname;
+    return url.href;
+  }
   const twin = site.hostname.startsWith("www.") ? site.hostname.slice(4) : "www." + site.hostname;
   if (url.hostname !== twin || !/^\/(?:[a-z0-9-]+\/)*[a-z0-9-]*$|^\/(?:robots\.txt|sitemap\.xml)$/i.test(url.pathname) ||
       /\/(?:api|auth|oauth|callback|login|logout|sign-?in|sign-?up|account|billing|checkout|pay|payment|webhook|admin)(?:\/|$)/i.test(url.pathname) ||

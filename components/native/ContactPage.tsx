@@ -52,6 +52,9 @@ export default function ContactPage({ content, config }: NativeRouteProps) {
               <a key={c.href} className={c.primary ? "btn btn-primary" : "quiet"} href={c.href}>{c.label}</a>
             ))}
           </div>
+          {config.contactEmail ? (
+            <p className="contact-direct">也可以直接写信到 <a href={`mailto:${config.contactEmail}`}>{config.contactEmail}</a>，站长会回复。</p>
+          ) : null}
         </div>
         <div className="container sections">
           <section id="write" className="page-section">
