@@ -375,6 +375,17 @@
       "navLabel": "建站费用指南",
       "lastModified": "2026-12-16",
       "canonical": "/cost-guide/"
+    },
+    {
+      "path": "/about/",
+      "contentKey": "about",
+      "role": "guide",
+      "title": "关于本站：测算器怎么算、价格来源与联系方式 — 独立站网页开发",
+      "description": "关于本站：我们是谁、免费成本测算器按什么口径把 SaaS 与自建两条路线算清、为什么每条价格都带来源网址与取数日期、你的输入如何只留在本地浏览器；附测算口径、价格说明、服务条款与联系方式的入口。",
+      "index": true,
+      "navLabel": "关于本站",
+      "lastModified": "2026-12-17",
+      "canonical": "/about/"
     }
   ],
   "nav": [
@@ -422,6 +433,11 @@
           "label": "上线流程清单",
           "href": "/launch-checklist/",
           "labelEn": "Launch checklist"
+        },
+        {
+          "label": "关于本站",
+          "href": "/about/",
+          "labelEn": "About"
         }
       ],
       "labelEn": "Guides"
