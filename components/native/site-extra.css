@@ -88,8 +88,8 @@
 .plans-section > h2,
 .plans-section > .section-body,
 .plans-section > .plan-note,
-/* 页脚说明（英文页为整行长句）同收 80ch：与正文同一行宽档，中文页脚在 640px 内不受影响。 */
-.footer-note > p { max-width: 80ch; }
+/* 页脚说明（英文页为整行长句）同收 40em：随字号缩放，13px 下 520px 约每行 84 个英文字符（中文约 40 字），与正文同一行宽档。 */
+.footer-note > p { max-width: 40em; }
 .page-section h2 { font-family: var(--font-display, serif); font-size: 24px; margin: 0 0 14px; }
 /* 全站正文一个行宽：.section-body 不再自带 72ch 窄栏，直接落满 .page-section 的 780px，
    与同页标题、其余段落共用同一条右缘（设计检查 page-order）。 */
@@ -296,8 +296,8 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 .geo-capability-actions { display: grid; gap: 8px; }
 .geo-status-line { color: var(--muted2); font-size: 14px; display: flex; align-items: center; gap: 10px; min-height: 1.4em; margin: 0; }
 .geo-status-line progress { accent-color: var(--accent2); width: 160px; }
-/* 英文说明段同收 80ch（约 640px），与 .geo-top .section-body 同一档：13px 下 780px 是每行 100+ 字符。 */
-.geo-top .geo-privacy { border-top: 1px solid var(--line2); padding-top: 12px; font-size: 13px; color: var(--muted2); line-height: 1.6; margin: 0; max-width: 80ch; }
+/* 英文说明段同收 40em（随字号缩放），与 .geo-top .section-body 同一档：13px 下 780px 是每行 100+ 字符。 */
+.geo-top .geo-privacy { border-top: 1px solid var(--line2); padding-top: 12px; font-size: 13px; color: var(--muted2); line-height: 1.6; margin: 0; max-width: 40em; }
 .geo-out { border-left: 1px solid var(--line2); padding-left: 24px; min-height: 340px; }
 .geo-out[data-filled="false"] { border: 2px dashed var(--line2); border-left: 2px dashed var(--line2); border-radius: var(--radius2); display: grid; place-items: center; padding: 24px; }
 .geo-empty-hint { color: var(--muted2); font-size: 14px; text-align: center; margin: 0; max-width: 34ch; }
@@ -368,10 +368,13 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 .geo-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0 -15px; }
 .geo-nav a { font-size: 14px; color: var(--blue2); text-decoration: none; border: 1px solid var(--line2); border-radius: 999px; padding: 5px 14px; min-height: 28px; background: var(--surface2); }
 .geo-nav a:hover { border-color: var(--accent2); color: var(--accent2); }
-.geo-shortanswer { max-width: 780px; }
-/* GEO 页是英文页：780px 的中文行宽对英文是每行约 100 字符，读着串行
-   （reading-rhythm）；正文段落收窄到 80ch（约 640px），回到 45–90 字符档。 */
-.geo-top .section-body { max-width: 80ch; }
+/* GEO 页是英文页：780px 的中文行宽对英文是每行约 100+ 字符，读着串行
+   （reading-rhythm）；正文段落（导语、分节正文、要点/步骤列表、FAQ 答案、
+   说明段）统一收窄到 40em。40em 随字号缩放（16px 下 640px、13px 下 520px），
+   各字号都是每行约 80–85 个英文字符，回到 45–90 字符档；80ch 是固定 720px，
+   13px 下会回到每行 110+ 字符。本规则与上面 .geo-top :is(h1, p) 的 780px
+   同特异性（0,1,1），按源顺序靠后生效。 */
+.geo-top :is(.section-body, .point-list p, .step-list p, .faq-item dd, .geo-note, .geo-shortanswer) { max-width: 40em; }
 .geo-back { margin: 0; }
 .geo-closing p { margin: 0; flex: 1 1 24ch; min-width: 0; }
 
@@ -386,7 +389,7 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 @media (max-width: 480px) { .geo-btn-row > .btn { flex: 1 1 100%; } }
 .geo-err { color: var(--bad-ink, #7e2626); background: var(--bad-soft, #f3dede); border-radius: var(--radius2); padding: 8px 12px; font-size: 13px; line-height: 1.55; margin: 0; }
 .geo-ok { color: var(--ok-ink); background: var(--ok-soft); border-radius: var(--radius2); padding: 8px 12px; font-size: 13px; line-height: 1.55; margin: 0; }
-.geo-top .geo-note-small { font-size: 13px; color: var(--muted2); line-height: 1.55; margin: 0; max-width: 80ch; }
+.geo-top .geo-note-small { font-size: 13px; color: var(--muted2); line-height: 1.55; margin: 0; max-width: 40em; }
 
 /* AI Search Visibility panel */
 .geo-vis { border: 1px solid var(--line2); border-radius: var(--radius2); padding: 20px; display: grid; gap: 18px; background: var(--surface2); margin-top: 16px; }
@@ -398,7 +401,7 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 .geo-check input { width: 18px; height: 18px; accent-color: var(--accent2); margin-top: 1px; flex: none; }
 .geo-vis-actions { display: grid; gap: 10px; justify-items: start; }
 .geo-notmeasured { color: var(--muted2); background: var(--surface-alt2); border-radius: var(--radius2); padding: 10px 14px; font-size: 14px; line-height: 1.6; margin: 0; }
-.geo-answer { font-size: 14px; line-height: 1.6; color: var(--ink2); white-space: pre-wrap; word-break: break-word; background: var(--surface-alt2); border-radius: var(--radius2); padding: 12px 14px; margin: 0; max-width: 80ch; }
+.geo-answer { font-size: 14px; line-height: 1.6; color: var(--ink2); white-space: pre-wrap; word-break: break-word; background: var(--surface-alt2); border-radius: var(--radius2); padding: 12px 14px; margin: 0; max-width: 40em; }
 .geo-src-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; word-break: break-all; }
 .geo-quote { font-size: 13px; color: var(--ink2); background: var(--surface2); border: 1px solid var(--line2); border-radius: var(--radius2); padding: 8px 10px; line-height: 1.5; margin: 0; word-break: break-word; }
 .geo-sample { border-top: 1px solid var(--line2); padding-top: 14px; display: grid; gap: 10px; }
