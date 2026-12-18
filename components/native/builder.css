@@ -581,3 +581,13 @@
   font-size: 0.9rem;
   color: var(--ss-muted, #52606d);
 }
+
+/* 草稿栏一行按钮较多（含 Review plan），手机上允许换行，输入框不再被挤没。 */
+.bld-drafts > .bld-row {
+  flex-wrap: wrap;
+}
+
+.bld-drafts > .bld-row input[type="text"] {
+  flex: 1 1 12rem;
+  max-width: 100%;
+}
