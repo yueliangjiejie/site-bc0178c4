@@ -1501,12 +1501,6 @@
   "footerNoteEn": "This site runs independent estimation tools only. It is not affiliated with or endorsed by Shopify, Shoplazza, SHOPLINE, WordPress or any site-building vendor; results are estimates, not quotes from any vendor.",
   "contactEmail": "hello@indiewebdev.com",
   "attribution": false,
-  "freeFirstLaunch": {
-    "reason": "accounts_missing",
-    "deferred": [
-      "google_sign_in"
-    ]
-  },
   "analyticsTags": {
     "ga4": "G-N1ERGSEKG7",
     "clarity": "zuap8i2rk9",
@@ -1516,5 +1510,11 @@
       "domain": "indiewebdev.com"
     }
   },
-  "googleSiteVerification": "gUKGiKbbvoHK0qPMTmCYnuyh97Xqe7yUz8nTu55dzEA"
+  "googleSiteVerification": "gUKGiKbbvoHK0qPMTmCYnuyh97Xqe7yUz8nTu55dzEA",
+  "freeFirstLaunch": {
+    "reason": "accounts_missing",
+    "deferred": [
+      "google_sign_in"
+    ]
+  }
 }

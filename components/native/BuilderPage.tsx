@@ -13,12 +13,13 @@ import {
   DEFAULT_SPEC,
   HERO_ART_LABEL,
   generateFromSentence,
+  normalizeModules,
   presetFor,
   type HeroArtId,
   type SiteSpec,
 } from "@/lib/builder/spec";
 import { renderSite } from "@/lib/builder/render";
-import { trackExport } from "@/lib/site-events";
+import { track, trackExport } from "@/lib/site-events";
 import { uiStringsFor } from "@/lib/ui-strings";
 import "./builder.css";
 import "./site-extra.css";
@@ -52,6 +53,10 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
   const [drafts, setDrafts] = useState<Draft[]>([]);
   const [draftName, setDraftName] = useState("");
   const [draftsLoaded, setDraftsLoaded] = useState(false);
+  // 待审计划：一句话/预设先落在这里，Review plan 确认后才 commit 生成。
+  const [pending, setPending] = useState<SiteSpec | null>(null);
+  /** 待审计划的模块开关（老草稿无 modules 时归一化为全开）。 */
+  const pendingModules = pending ? normalizeModules(pending) : undefined;
 
   const lang = config.language === "zh" ? "zh" : "en";
   const html = useMemo(() => renderSite(spec, lang), [spec, lang]);
@@ -122,9 +127,23 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
     setSpec(prev);
   };
 
-  const generate = () => {
-    commit(generateFromSentence(sentence));
+  /** 一句话或预设先生成待审计划（不直接生成）；确认后记一次匿名成功动作，不上传输入内容。 */
+  const openReview = (next: SiteSpec) => {
+    // 老草稿可能没有 modules 字段：进入待审计划前归一化（缺省视为全开）。
+    setPending({ ...next, modules: normalizeModules(next) });
+    setPane("edit");
+  };
+
+  const confirmGenerate = () => {
+    if (!pending) return;
+    commit(pending);
+    setPending(null);
     setPane("preview");
+    track("builder_generate");
+  };
+
+  const generate = () => {
+    openReview(generateFromSentence(sentence));
   };
 
   const saveDraft = () => {
@@ -207,7 +226,7 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
               <span className="bld-presets-label">{t.bldOrPreset}</span>
               <div className="bld-preset-btns" role="group" aria-label={t.bldPresetAria}>
                 {PRESET_BUTTONS.map((p) => (
-                  <button key={p.id} type="button" className="bld-chip" onClick={() => { commit(presetFor(p.id)); setPane("preview"); }}>
+                  <button key={p.id} type="button" className="bld-chip" onClick={() => openReview(presetFor(p.id))}>
                     {p.label(t)}
                   </button>
                 ))}
@@ -223,6 +242,78 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
               {t.bldTabPreview}
             </button>
           </div>
+
+          {pending ? (
+            <div className="bld-group bld-review" role="group" aria-label={t.bldReviewTitle}>
+              <h2 className="bld-group-title">{t.bldReviewTitle}</h2>
+              <p className="bld-review-hint">{t.bldReviewHint}</p>
+              <label htmlFor="bld-review-brand">{t.bldBrandLabel}</label>
+              <input
+                id="bld-review-brand"
+                type="text"
+                value={pending.brand}
+                onChange={(e) => setPending({ ...pending, brand: e.target.value })}
+              />
+              <label htmlFor="bld-review-tagline">{t.bldTaglineLabel}</label>
+              <input
+                id="bld-review-tagline"
+                type="text"
+                value={pending.tagline}
+                onChange={(e) => setPending({ ...pending, tagline: e.target.value })}
+              />
+              <fieldset className="bld-modules">
+                <legend>{t.bldModulesLegend}</legend>
+                <p className="bld-modules-hint">{t.bldModulesHint}</p>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={pendingModules?.services ?? false}
+                    onChange={(e) =>
+                      setPending({
+                        ...pending,
+                        modules: { ...normalizeModules(pending), services: e.target.checked },
+                      })
+                    }
+                  />{" "}
+                  {t.bldModServices}
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={pendingModules?.contact ?? false}
+                    onChange={(e) =>
+                      setPending({
+                        ...pending,
+                        modules: { ...normalizeModules(pending), contact: e.target.checked },
+                      })
+                    }
+                  />{" "}
+                  {t.bldModContact}
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={pendingModules?.inquiry ?? false}
+                    onChange={(e) =>
+                      setPending({
+                        ...pending,
+                        modules: { ...normalizeModules(pending), inquiry: e.target.checked },
+                      })
+                    }
+                  />{" "}
+                  {t.bldModInquiry}
+                </label>
+              </fieldset>
+              <div className="bld-row">
+                <button type="button" className="btn btn-primary bld-btn" onClick={confirmGenerate}>
+                  {t.bldGenerate}
+                </button>
+                <button type="button" className="bld-mini" onClick={() => setPending(null)}>
+                  {t.bldReviewDiscard}
+                </button>
+              </div>
+            </div>
+          ) : null}
 
           <div className="bld-workbench">
             <div className={pane === "edit" ? "bld-editor" : "bld-editor bld-pane-off"}>
@@ -326,6 +417,9 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
               </button>
               <button type="button" className="bld-mini" onClick={() => commit(presetFor("generic"))}>
                 {t.bldDraftNew}
+              </button>
+              <button type="button" className="bld-mini" onClick={() => openReview(spec)}>
+                {t.bldReviewOpen}
               </button>
             </div>
             {drafts.length ? (
