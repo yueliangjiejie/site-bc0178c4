@@ -257,18 +257,41 @@ async function handleContact(request, env) {
     const id = `msg_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`;
     const at = new Date().toISOString();
     if (hasDb(env)) {
-      await env.DB.prepare(
-        "INSERT INTO shipsite_contact_messages (id, path, payload, created_at) VALUES (?, ?, ?, ?)",
-      )
-        .bind(id, String(payload.page ?? "").slice(0, 300), stored, at)
-        .run();
-    } else {
-      await env.MESSAGES.put(`contact/${at.slice(0, 10)}/${id}.json`, stored, {
-        httpMetadata: { contentType: "application/json" },
-      });
+      // D1 writes occasionally fail transiently (queue/lease hand-off), and a
+      // bare catch used to swallow the real error into a 503 — a submitted
+      // message was then lost. Retry the insert once, log every failure, and
+      // only then fall back to the site's R2 bucket so the owner still
+      // receives the message.
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+          await env.DB.prepare(
+            "INSERT INTO shipsite_contact_messages (id, path, payload, created_at) VALUES (?, ?, ?, ?)",
+          )
+            .bind(id, String(payload.page ?? "").slice(0, 300), stored, at)
+            .run();
+          return json({ ok: true });
+        } catch (err) {
+          console.error(
+            `contact_insert_failed attempt=${attempt} id=${id}`,
+            err instanceof Error ? `${err.name}: ${err.message}` : String(err),
+          );
+          if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 250));
+        }
+      }
+      if (env.MESSAGES) {
+        await env.MESSAGES.put(`contact/${at.slice(0, 10)}/${id}.json`, stored, {
+          httpMetadata: { contentType: "application/json" },
+        });
+        return json({ ok: true });
+      }
+      return json({ ok: false, error: "storage_unavailable" }, 503);
     }
+    await env.MESSAGES.put(`contact/${at.slice(0, 10)}/${id}.json`, stored, {
+      httpMetadata: { contentType: "application/json" },
+    });
     return json({ ok: true });
-  } catch {
+  } catch (err) {
+    console.error("contact_store_failed", err instanceof Error ? `${err.name}: ${err.message}` : String(err));
     return json({ ok: false, error: "storage_unavailable" }, 503);
   }
 }
