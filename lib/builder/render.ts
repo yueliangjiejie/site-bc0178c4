@@ -12,10 +12,59 @@ const esc = (s: string) =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 
+/** 生成站点的界面语言：默认英文（本站主语言），/zh/ 用中文。 */
+export type RenderLang = "en" | "zh";
+
+/** 生成站点自身的可见文案（页眉、导航、按钮、图注），按语言给出。 */
+const CHROME: Record<RenderLang, {
+  defaultBrand: string; navServices: string; navContact: string;
+  contactPhone: string; contactEmail: string; contactWeChat: string; contactAddress: string;
+  menuOpenAria: string; heroCta: string; servicesHeading: string; contactHeading: string;
+  artWaves: string; artStudio: string; artCode: string; artMountains: string; htmlLang: string;
+}> = {
+  en: {
+    defaultBrand: "My website",
+    navServices: "Services",
+    navContact: "Contact",
+    contactPhone: "Phone",
+    contactEmail: "Email",
+    contactWeChat: "WeChat",
+    contactAddress: "Address",
+    menuOpenAria: "Open menu",
+    heroCta: "Contact us",
+    servicesHeading: "Our services",
+    contactHeading: "Contact us",
+    artWaves: "Hand-drawn illustration of waves and a sea route",
+    artStudio: "Hand-drawn illustration of a studio composition",
+    artCode: "Hand-drawn illustration of a code window",
+    artMountains: "Hand-drawn illustration of layered mountains and fields",
+    htmlLang: "en",
+  },
+  zh: {
+    defaultBrand: "我的网站",
+    navServices: "服务",
+    navContact: "联系",
+    contactPhone: "电话",
+    contactEmail: "邮箱",
+    contactWeChat: "微信",
+    contactAddress: "地址",
+    menuOpenAria: "打开菜单",
+    heroCta: "联系我们",
+    servicesHeading: "我们的服务",
+    contactHeading: "联系我们",
+    artWaves: "海浪与航路的自绘插图",
+    artStudio: "画板构成的自绘插图",
+    artCode: "代码窗口的自绘插图",
+    artMountains: "层叠山景与田地的自绘插图",
+    htmlLang: "zh-CN",
+  },
+};
+
 /** 自绘 SVG 主图：四种风格，全部手写路径，无外部图片。 */
-export function heroArtSvg(kind: HeroArtId, accent: string): string {
+export function heroArtSvg(kind: HeroArtId, accent: string, lang: RenderLang = "en"): string {
+  const c = CHROME[lang];
   if (kind === "waves") {
-    return `<svg viewBox="0 0 800 420" role="img" aria-label="海浪与航路的自绘插图" xmlns="http://www.w3.org/2000/svg">
+    return `<svg viewBox="0 0 800 420" role="img" aria-label="${esc(c.artWaves)}" xmlns="http://www.w3.org/2000/svg">
 <rect width="800" height="420" fill="${esc(accent)}" opacity="0.12"/>
 <circle cx="620" cy="96" r="52" fill="${esc(accent)}" opacity="0.35"/>
 <path d="M0 300 C 120 250, 220 340, 360 300 S 600 240, 800 290 L 800 420 L 0 420 Z" fill="${esc(accent)}" opacity="0.45"/>
@@ -25,7 +74,7 @@ export function heroArtSvg(kind: HeroArtId, accent: string): string {
 </svg>`;
   }
   if (kind === "studio") {
-    return `<svg viewBox="0 0 800 420" role="img" aria-label="画板构成的自绘插图" xmlns="http://www.w3.org/2000/svg">
+    return `<svg viewBox="0 0 800 420" role="img" aria-label="${esc(c.artStudio)}" xmlns="http://www.w3.org/2000/svg">
 <rect width="800" height="420" fill="${esc(accent)}" opacity="0.1"/>
 <rect x="120" y="70" width="360" height="280" rx="14" fill="#fff" stroke="${esc(accent)}" stroke-width="6"/>
 <circle cx="260" cy="180" r="56" fill="${esc(accent)}" opacity="0.8"/>
@@ -37,7 +86,7 @@ export function heroArtSvg(kind: HeroArtId, accent: string): string {
 </svg>`;
   }
   if (kind === "code") {
-    return `<svg viewBox="0 0 800 420" role="img" aria-label="代码窗口的自绘插图" xmlns="http://www.w3.org/2000/svg">
+    return `<svg viewBox="0 0 800 420" role="img" aria-label="${esc(c.artCode)}" xmlns="http://www.w3.org/2000/svg">
 <rect width="800" height="420" fill="${esc(accent)}" opacity="0.08"/>
 <rect x="110" y="70" width="580" height="300" rx="14" fill="#1e293b"/>
 <circle cx="146" cy="102" r="9" fill="#f87171"/><circle cx="174" cy="102" r="9" fill="#fbbf24"/><circle cx="202" cy="102" r="9" fill="#34d399"/>
@@ -49,7 +98,7 @@ export function heroArtSvg(kind: HeroArtId, accent: string): string {
 </svg>`;
   }
   // mountains：素野庭院首屏的自绘山景
-  return `<svg viewBox="0 0 800 420" role="img" aria-label="层叠山景与田地的自绘插图" xmlns="http://www.w3.org/2000/svg">
+  return `<svg viewBox="0 0 800 420" role="img" aria-label="${esc(c.artMountains)}" xmlns="http://www.w3.org/2000/svg">
 <rect width="800" height="420" fill="${esc(accent)}" opacity="0.1"/>
 <circle cx="610" cy="110" r="46" fill="${esc(accent)}" opacity="0.4"/>
 <path d="M-20 320 L 180 130 L 400 320 Z" fill="${esc(accent)}" opacity="0.35"/>
@@ -103,20 +152,21 @@ footer{border-top:1px solid rgba(0,0,0,.08);padding:28px 24px;text-align:center;
 `;
 
 /** 生成完整独立站点 HTML —— 预览（iframe srcDoc）与导出（下载）共用。 */
-export function renderSite(spec: SiteSpec): string {
-  const brand = esc(spec.brand || "我的网站");
+export function renderSite(spec: SiteSpec, lang: RenderLang = "en"): string {
+  const c = CHROME[lang];
+  const brand = esc(spec.brand || c.defaultBrand);
   const nav = [
-    { href: "#services", label: "服务" },
-    { href: "#contact", label: "联系" },
+    { href: "#services", label: c.navServices },
+    { href: "#contact", label: c.navContact },
   ];
   const contactRows = ([
-    ["电话", spec.contact.phone],
-    ["邮箱", spec.contact.email],
-    ["微信", spec.contact.wechat],
-    ["地址", spec.contact.address],
+    [c.contactPhone, spec.contact.phone],
+    [c.contactEmail, spec.contact.email],
+    [c.contactWeChat, spec.contact.wechat],
+    [c.contactAddress, spec.contact.address],
   ] as const).filter(([, v]) => v && v.trim());
   return `<!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="${c.htmlLang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -127,7 +177,7 @@ export function renderSite(spec: SiteSpec): string {
 <body>
 <header class="top">
   <a class="brand" href="#">${brand}</a>
-  <button class="menu-btn" id="menu-btn" aria-label="打开菜单" aria-expanded="false">☰</button>
+  <button class="menu-btn" id="menu-btn" aria-label="${esc(c.menuOpenAria)}" aria-expanded="false">☰</button>
   <nav id="site-nav" data-open="false">${nav.map((n) => `<a href="${n.href}">${n.label}</a>`).join("")}</nav>
 </header>
 <section class="hero">
@@ -135,12 +185,12 @@ export function renderSite(spec: SiteSpec): string {
     <h1>${esc(spec.tagline || spec.brand)}</h1>
     <p class="tagline">${brand}</p>
     <p class="lead">${esc(spec.description)}</p>
-    <a class="btn" href="#contact">联系我们</a>
+    <a class="btn" href="#contact">${esc(c.heroCta)}</a>
   </div>
-  <div class="art">${heroArtSvg(spec.heroArt, spec.colors.accent)}</div>
+  <div class="art">${heroArtSvg(spec.heroArt, spec.colors.accent, lang)}</div>
 </section>
 <section class="block" id="services">
-  <h2>我们的服务</h2>
+  <h2>${esc(c.servicesHeading)}</h2>
   <div class="cards">
     ${spec.services
       .map((s) => `<div class="card"><h3>${esc(s.name)}</h3><p>${esc(s.body)}</p></div>`)
@@ -148,7 +198,7 @@ export function renderSite(spec: SiteSpec): string {
   </div>
 </section>
 <section class="block" id="contact">
-  <h2>联系我们</h2>
+  <h2>${esc(c.contactHeading)}</h2>
   <ul class="contact-list">
     ${contactRows.map(([k, v]) => `<li><b>${k}</b>${esc(v)}</li>`).join("\n    ")}
   </ul>

@@ -10,6 +10,7 @@
 // - 不同问题/域名/品牌/平台/模型/模式/语言市场不可直接比较。
 
 import { useEffect, useRef, useState } from "react";
+import { useAccount } from "@/components/AccountArea";
 
 type Source = { url: string; title: string };
 
@@ -149,6 +150,7 @@ function evaluate(s: Sample): { mention: boolean; citation: boolean; citeCount: 
 }
 
 export default function GeoVisibilityPanel() {
+  const account = useAccount();
   const [pendingRetest, setPendingRetest] = useState<string | null>(null);
   const [brand, setBrand] = useState("");
   const [domain, setDomain] = useState("");
@@ -329,7 +331,7 @@ export default function GeoVisibilityPanel() {
           openrouter_not_connected:
             "Not measured: automatic sampling is not connected on this site yet. Record a real answer manually below instead.",
           auth_required:
-            "Not measured: automatic sampling needs a signed-in account, and sign-in is not available yet. Record a real answer manually instead.",
+            "Not measured: this run was not signed in, so the server refused to sample. Sign in with Google above, then run the sample again.",
           quota_exceeded:
             "Not measured: today's sampling limit for this account is used up. Record a real answer manually instead.",
           no_web_search: "Not measured: the engine did not run a web search this time, so there is nothing to record. Try again or record manually.",
@@ -583,11 +585,35 @@ export default function GeoVisibilityPanel() {
             {liveBusy ? "Sampling…" : "Run a live sample"}
           </button>
         </div>
-        <p className="geo-note-small">
-          A live sample only runs through the site&apos;s server sampling channel when it is connected and signed in; it is
-          never charged anonymously. Until then it stays &quot;Not measured&quot; and manual recording above is the way to
-          record real measurements.
-        </p>
+        {account.status === "signed-in" ? (
+          <p className="geo-note-small" data-shipsite-account="signed-in">
+            Signed in as {account.user.email}. Live samples below run through the site&apos;s server sampling channel
+            under this account&apos;s daily quota.
+          </p>
+        ) : (
+          <p className="geo-note-small" data-shipsite-account="signed-out">
+            {account.status === "signed-out" && account.signInReady ? (
+              <>
+                <a
+                  href="/api/auth/google/start?returnTo=%2Fgeo-workbench%2F%23visibility"
+                  data-shipsite-google-login="true"
+                  className="btn btn-secondary"
+                >
+                  Sign in with Google
+                </a>{" "}
+                to run live samples through the site&apos;s server channel; without sign-in they stay &quot;Not
+                measured&quot; and manual recording above is the way to record real measurements.
+              </>
+            ) : (
+              <>
+                Live samples need a signed-in account.{" "}
+                {account.status === "loading" ? "Checking sign-in…" : "Sign-in is not available yet, so they stay "}
+                {account.status === "loading" ? "" : <>&quot;Not measured&quot;</>} and manual recording above is the
+                way to record real measurements.
+              </>
+            )}
+          </p>
+        )}
         {liveNote && (
           <p className="geo-notmeasured" role="status">
             {liveNote}
