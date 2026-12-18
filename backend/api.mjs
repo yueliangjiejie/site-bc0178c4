@@ -607,7 +607,7 @@ async function authCallback(request, env) {
         { clearOAuth: true },
       );
     }
-    const session = await createSession(env, sub, email);
+    const session = await createSession(env, { sub, email });
     const headers = new Headers({ Location: next, "Cache-Control": "no-store" });
     headers.append("Set-Cookie", `shipsite_session=${session.token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`);
     // Readable hint: "this browser may hold a session", so pages only ask
@@ -939,7 +939,10 @@ async function expand(request, env) {
       headers,
     );
   }
-  const key = String(env.OPENROUTER_API_KEY || env.LLM_API_KEY || "").trim();
+  // Document generation runs only on the dedicated LLM_API_KEY. It must never
+  // fall back to the sampling key, so an anonymous proposal can never spend
+  // the live-sampling budget.
+  const key = String(env.LLM_API_KEY || "").trim();
   if (!key) return json({ ok: false, error: "openrouter_not_connected" }, 503, headers);
   const base = String(env.LLM_BASE_URL || "https://openrouter.ai/api/v1").replace(/\/+$/, "");
   const model = String(env.LLM_MODEL || "google/gemini-2.0-flash-001");
@@ -960,6 +963,11 @@ async function expand(request, env) {
     });
     if (!upstream.ok) return json({ ok: false, error: "model_failed", status: upstream.status }, 502, headers);
     const data = await upstream.json().catch(() => null);
+    // An answer the model hit its token cap on is incomplete: refuse it instead
+    // of storing a half document, so the attempt never counts as a success.
+    if (String(data?.choices?.[0]?.finish_reason ?? "") === "length") {
+      return json({ ok: false, error: "answer_truncated" }, 502, headers);
+    }
     text = String(data?.choices?.[0]?.message?.content ?? "").trim();
   } catch {
     return json({ ok: false, error: "model_unreachable" }, 502, headers);
@@ -1249,11 +1257,17 @@ async function releaseGeoSearchQuota(env, sub) {
 // operation was submitted twice.
 async function reserveGeoSearchRequest(env, sub, requestId) {
   const now = new Date().toISOString();
+  // A retry of the same operation (the client reuses its request id) may run
+  // again only when the stored attempt ended in a failure outcome whose quota
+  // was already released; a stored 'reserved' or 'sampled' pair still means a
+  // duplicate submission and is refused.
   const row = await env.DB.prepare(
     "INSERT INTO geo_search_requests (user_sub, request_id, outcome, created_at) VALUES (?, ?, 'reserved', ?) " +
-      "ON CONFLICT(user_sub, request_id) DO NOTHING RETURNING request_id",
+      "ON CONFLICT(user_sub, request_id) DO UPDATE SET outcome = 'reserved', created_at = ? " +
+      "WHERE geo_search_requests.outcome IN ('sampling_failed', 'no_web_search', 'no_answer', 'answer_truncated', 'sampling_unreachable', 'quota_exceeded') " +
+      "RETURNING request_id",
   )
-    .bind(sub, requestId, now)
+    .bind(sub, requestId, now, now)
     .first()
     .catch(() => null);
   return Boolean(row);
@@ -1385,6 +1399,17 @@ async function geoSearch(request, env) {
     const data = await upstream.json().catch(() => null);
     const message = data?.choices?.[0]?.message;
     const answer = String(message?.content ?? "").trim();
+    // finish_reason=length means the model hit its token cap mid-answer: the
+    // sample is incomplete evidence, so the quota goes back, the attempt is
+    // marked truncated and nothing is stored or counted.
+    if (String(data?.choices?.[0]?.finish_reason ?? "") === "length") {
+      await releaseGeoSearchQuota(env, session.sub);
+      await markGeoSearchRequest(env, session.sub, requestId, "answer_truncated");
+      return json(
+        { ok: false, error: "answer_truncated", detail: "The engine's answer was cut off before it finished, so it is not usable evidence." },
+        502,
+      );
+    }
     // A sample only counts when the engine really searched: the usage block
     // must carry a positive whole number of web-search requests. Anything else
     // — a cached answer, a tool-less fallback, a zero — releases the quota and

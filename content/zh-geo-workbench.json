@@ -1,0 +1,159 @@
+{
+  "title": "GEO Workbench: Free AI Search Visibility Audit",
+  "description": "Free GEO audit workbench: enter a URL or paste HTML to check how well AI search engines can read your site — a score per category with a concrete fix for every failed check, plus a visibility tracker and a GEO consultation.",
+  "dateModified": "2026-12-12",
+  "h1": "GEO Workbench: Audit Your AI Search Visibility",
+  "heroText": "GEO Audit: enter a URL or paste a page's HTML to check, item by item, whether AI search engines can read your site. Four categories are scored independently, each failed check comes with one concrete fix.",
+  "ctas": [
+    {
+      "label": "Run the audit",
+      "href": "#tool",
+      "primary": true
+    },
+    {
+      "label": "Request a GEO consultation",
+      "href": "#consultation",
+      "primary": false
+    },
+    {
+      "label": "Estimate your site costs first",
+      "href": "/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "what-it-checks",
+      "title": "What it checks",
+      "body": "The audit follows the four steps an AI engine takes when it crawls, reads and quotes a page — each is scored independently.",
+      "items": [
+        {
+          "title": "Crawler access",
+          "body": "Can the AI engines' crawlers read the page? If robots rules or access limits keep them out, even great content never gets quoted. See [robotstxt.org](https://www.robotstxt.org) for how robots.txt works and [llmstxt.org](https://llmstxt.org) for the llms.txt convention."
+        },
+        {
+          "title": "Structured data",
+          "body": "Does the page mark up its entity with Schema.org? Machines need that markup to confirm who you are and what you sell; [Google's structured-data documentation](https://developers.google.com/search/docs/appearance/structured-data) explains the vocabulary."
+        },
+        {
+          "title": "Title & headings",
+          "body": "Do the title and the heading outline state the page's topic in one sentence? AI engines use them to decide which question a page answers."
+        },
+        {
+          "title": "Quotable content",
+          "body": "Are there complete, self-contained question-and-answer passages? AI engines prefer to quote answers that stand on their own."
+        }
+      ]
+    },
+    {
+      "id": "how-to-use",
+      "title": "How to use it",
+      "body": "Three steps to a diagnosis report.",
+      "steps": [
+        {
+          "title": "Enter a URL or paste HTML",
+          "body": "Type the address of the page you want audited, or paste its source directly."
+        },
+        {
+          "title": "Item-by-item scoring",
+          "body": "Each of the four categories gets a score, with failed checks listed first."
+        },
+        {
+          "title": "Apply the fixes",
+          "body": "Every failed check comes with one concrete fix — change it and re-audit to compare."
+        }
+      ]
+    },
+    {
+      "id": "after-audit",
+      "title": "After the audit",
+      "body": "The report tells you what to improve; acting on it can go back through this site's toolchain. The builder turns a one-line brand and requirement description into an editable, exportable site, and the homepage cost calculator works out first-year and three-year costs for the SaaS and self-hosted routes line by line. Usage and paid tiers are on the [pricing page](/pricing/) (in Chinese); the scoring rules and the page work behind them are documented on this page under [Method](#geo-method). For GEO work done for your site by our team, [request a GEO consultation](#consultation)."
+    },
+    {
+      "id": "visibility",
+      "title": "Track your AI search visibility",
+      "body": "This panel is separate from the page score above: it records what AI engines actually answer about your brand, and whether those answers mention you and cite your site.",
+      "items": [
+        {
+          "title": "Record a sample from a real answer",
+          "body": "Paste the answer verbatim, with the real source URLs the engine showed, and it is stored as “Manually recorded” with the engine, the product mode and the time."
+        },
+        {
+          "title": "Stored in this browser, not on a server",
+          "body": "Recording needs no account and sends nothing to a server: the answer and its source links stay in this browser, so the archive travels with this device — export it before you switch machines."
+        },
+        {
+          "title": "A mention is not a citation",
+          "body": "A mention is your brand name appearing in the answer text. A citation is stricter: only a listed source URL whose domain is your target domain or a subdomain of it counts — a bare URL written inside the answer text is not a citation."
+        },
+        {
+          "title": "What each sample keeps",
+          "body": "The verbatim answer and safe source links next to it, hits counted against the valid sample denominator (empty, failed and no-web samples are excluded), and your optimisation actions with a publish URL and date — kept in this browser's history, with export, delete and a one-click re-test that brings the same question back under the same conditions."
+        },
+        {
+          "title": "Compare like with like",
+          "body": "Samples that differ in question, domain, brand, platform, model, mode or market and language are not comparable."
+        }
+      ]
+    },
+    {
+      "id": "geo-method",
+      "title": "The MoonAI GEO method",
+      "body": "The audit scores the four things an AI engine needs from a page: crawler access, structured data, title and headings, and quotable content.",
+      "items": [
+        {
+          "title": "How the score is computed",
+          "body": "Every check scores pass = 1, warning = 0.5, fail = 0. A check that cannot be measured is excluded — unmeasured is never scored. A category's score is the sum of its measured checks as a percentage, rounded to a whole number; the total score is the average of the categories that have a score, rounded to a whole number."
+        },
+        {
+          "title": "One question, one page",
+          "body": "Each visibility sample records one fixed question, asked once, in the buyer's language, and every answer is read in the same order: the direct answer first, then the sources the engine lists. For each source note its date where the engine shows one, and note the answer's limitations — undated sources, links that do not open, answers that read as advertising. Never merge two questions into one sample, and never compare samples that differ in question, domain, brand, platform, model, source mode or product mode."
+        },
+        {
+          "title": "Crawlable is not indexed, indexed is not mentioned, mentioned is not cited",
+          "body": "A page the crawlers can read may never enter an index; an indexed page may never be quoted. Take a page that answers “how do I choose a standing desk”: it can be crawlable (robots.txt allows the crawler), quoted as a citation in one engine's answer, and merely mentioned by name in another's — each step is its own fact, and the audit measures them separately instead of adding them up. The rule score on this page measures only the page you paste into it: it never tells you whether a page is actually indexed, mentioned by name in an answer, or ranked."
+        },
+        {
+          "title": "The page-work loop",
+          "body": "Start from the questions buyers actually ask — brand questions and non-brand questions, covering purchase, comparison and risk, written in the target market's language. Fix by evidence priority: the checks with the clearest evidence first, then record the publishing URL and date, and re-test the same question under the same conditions afterwards. Keep sources apart as your own pages, pages that republish you, and independent sources. The audit computes everything from the page you give it; it never invents data, cases or rankings."
+        }
+      ]
+    },
+    {
+      "id": "consultation",
+      "title": "Request a GEO consultation",
+      "body": "For owners who want the GEO work done for their site. A consultation runs the fixed question baseline for your brand — purchase, comparison and risk questions, brand and non-brand, in your market's language — delivers a prioritised list of page fixes, shows the citation evidence behind each finding, and re-tests the same questions after the fixes are live.\n\nDelivery is scoped to the market, language and platforms agreed with you in advance. We do not promise rankings, and we do not promise citations: what we commit to is the measurement, the fixes and the evidence.\n\nUse the form below. It reaches the same inbox as the contact page; the fields say exactly what we need to start."
+    }
+  ],
+  "faq": [
+    {
+      "question": "How is GEO different from SEO?",
+      "answer": "SEO targets the ranked lists of search engines; GEO targets being quoted by AI search and answer engines. Both rest on crawling and structured data, but GEO puts more weight on whether content can be lifted verbatim into an answer."
+    },
+    {
+      "question": "Which engines does the audit cover?",
+      "answer": "The AI search and answer engines that crawl the web. Whether they can read your page depends on crawler access, structured data, heading structure and the shape of your content."
+    },
+    {
+      "question": "Can I trust the score?",
+      "answer": "Every score is computed from objective signals on the page, and every failed check comes with a concrete fix. It measures the foundations of visibility — it does not predict how any engine will quote you. Checks that cannot be measured (for example live files in paste mode) are marked “Not measured” and do not count toward the score; the exact arithmetic is on this page under Method."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "GEO Workbench",
+    "dateModified": "2026-12-12",
+    "applicationCategory": "WebApplication",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "GEO Workbench"
+    }
+  }
+}

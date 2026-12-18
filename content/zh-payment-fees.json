@@ -1,0 +1,176 @@
+{
+  "title": "独立站卡费率计算器：算清每笔成本 — 独立站网页开发",
+  "description": "独立站卡费率计算：按客单价、目标市场与月订单量，算出每笔卡费率与月度、首年成本，SaaS 与自建两条路线对照，每项明细附来源与取数日期。",
+  "h1": "独立站卡费率计算器",
+  "heroText": "输入业务类型、目标市场、客单价与预计月订单，卡费率计算器算出独立站每笔订单的支付成本，并按 SaaS 与自建两条路线给出首年成本与三年成本对照，每项明细附来源网址与取数日期。免登录即可开始，云端需求书按份计量，更高用量见[价格页](/pricing/)。",
+  "ctas": [
+    {
+      "label": "算我的卡费率",
+      "href": "/payment-fees/",
+      "primary": true
+    },
+    {
+      "label": "看免费版与专业版",
+      "href": "/pricing/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "answer",
+      "title": "计算器给出什么",
+      "body": "结果页给出三层数字：单笔卡费率、每月支付成本、首年成本。它同时算两条路线：SaaS 建站按平台交易费计，自建路线按 WordPress 加独立支付网关计，主机费用单独列出，互不混算。每项明细都带来源网址与取数日期，可以直接核对。完整的 SaaS 与自建建站成本测算在[首页测算器](/)完成。"
+    },
+    {
+      "id": "how-it-computes",
+      "title": "费率怎么算",
+      "body": "每笔卡费率由四部分相加：支付网关基准费率、国际卡附加费、货币转换费和固定每笔费用。以 Stripe 官方标准费率为例，线上收款是每笔 2.9% 加 0.30 美元（[Stripe 价目页](https://stripe.com/pricing)，2026-12-11 取数）；跨境订单常见再加两笔：国际卡交易附加 1.5%，需要货币转换时再加 1%（[Stripe 支付费率说明](https://stripe.com/payments/pricing)，2026-12-11 取数）。下表列出这三项官方费率；一笔订单按它们算出多少，见下方算例。",
+      "items": [
+        {
+          "title": "一笔订单算多少（本站算例，非 Stripe 报价）",
+          "body": "按上列官方费率，一笔客单价 US$50、买家持海外卡的收款：基准费率 2.9%×US$50+US$0.30=US$1.75，国际卡附加 1.5%×US$50=US$0.75，货币转换 1%×US$50=US$0.50，每笔合计约 US$3.00，约合 6.0%。这是本站按公开费率算出的算例，不是 Stripe 的报价。"
+        },
+        {
+          "title": "放大到月度和首年",
+          "body": "按每月 200 单算，支付成本约 600 美元/月，首年成本约 7,200 美元，只算卡费这一项。把这笔钱和建站本身的费用放在一起看，才能判断哪条路线划算。"
+        },
+        {
+          "title": "两条路线差在哪",
+          "body": "SaaS 平台通常内置收款、按交易计费；自建 WordPress 独立站自己接支付网关，费率本身相近，差别在于主机年费和是否被平台再抽一层。工作台把两边逐项摊开对比。"
+        },
+        {
+          "title": "下一步",
+          "body": "算完支付成本，接着用[筑页建站工作台](/builder/)把站点做出来，再对照[测算结果里的上线清单](/#tool)逐项收尾，支付配置也在清单里。"
+        }
+      ],
+      "table": {
+        "caption": "Stripe 官方费率（2026-12-11 取数）",
+        "columns": [
+          "费用项",
+          "官方费率"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "基准费率（线上收款）",
+              "2.9% + US$0.30/笔"
+            ],
+            "status": "working",
+            "recordKey": "fee-base-stripe",
+            "evidenceRefs": [
+              "ev_067",
+              "ev_068"
+            ],
+            "observedAt": "2026-12-11",
+            "sourceUrl": "https://stripe.com/payments/pricing"
+          },
+          {
+            "cells": [
+              "国际卡附加",
+              "+1.5%"
+            ],
+            "status": "working",
+            "recordKey": "fee-intl-card",
+            "evidenceRefs": [
+              "ev_068"
+            ],
+            "observedAt": "2026-12-11",
+            "sourceUrl": "https://stripe.com/payments/pricing"
+          },
+          {
+            "cells": [
+              "货币转换",
+              "+1%"
+            ],
+            "status": "working",
+            "recordKey": "fee-fx",
+            "evidenceRefs": [
+              "ev_068"
+            ],
+            "observedAt": "2026-12-11",
+            "sourceUrl": "https://stripe.com/payments/pricing"
+          }
+        ],
+        "lastCheckedAt": "2026-12-11"
+      }
+    },
+    {
+      "id": "limits",
+      "title": "结果不含什么",
+      "body": "估算不含退款与拒付费：Stripe 每收到一笔争议收 15 美元（[Stripe 争议费率](https://stripe.com/payments/pricing)，2026-12-11 取数）。也不含提现费、收款账户月费、税费和大单量的协议价。结果是估算，不是任何服务商的报价；费率随卡组织和服务商调整，以结算账单为准。要算建站整体预算（域名、主机、主题、收款一起），用[完整建站成本测算器](/)，算出结果后可在测算下方直接生成可发给服务商的中文需求书。站点准备对外时，按[独立站上线流程清单](/launch-checklist/)逐项核对上线前的准备与上线后的自测。建站各项费用的整体构成、首年一次性支出与按月支出怎么分开算，见[建站费用指南](/cost-guide/)。"
+    }
+  ],
+  "faq": [
+    {
+      "question": "自建独立站和 SaaS 平台的卡费率一样吗？",
+      "answer": "基准费率取决于你接的支付服务商，与建站方式无关：同样接 Stripe，WordPress 自建和 SaaS 平台拿到的是同一档标准费率。差别在中间层——部分 SaaS 平台在支付通道之外对订单再抽一笔佣金，或只提供自家的收费方案；自建路线只付网关费本身。逐项对比用本页计算器。"
+    },
+    {
+      "question": "每月订单量大了，费率能谈低吗？",
+      "answer": "能。Stripe 对大交易量提供协议价（custom pricing），包括 IC+ 逐项计费、量级折扣与按国家定价（见其[价目页](https://stripe.com/pricing)，2026-12-11 取数）。月订单量稳定后，拿本页算出的月度支付成本去和支付服务商谈，是谈判里最有说服力的数字。"
+    },
+    {
+      "question": "算出来的成本能直接写进需求书吗？",
+      "answer": "能。工作台可把测算结果扩写成一份可直接发给服务商或开发方的中文需求书，包含站点范围、功能清单、技术要求、预算区间与上线步骤，支付成本这一节保留每条价格常量的来源网址与取数日期，对方可以逐条核对。"
+    },
+    {
+      "question": "怎么把每笔卡费率降下来？",
+      "answer": "三条常见路径：优先支持买家所在地的本地支付方式，比如 Stripe 上 ACH 银行扣款每笔 0.8%、上限 5 美元；用多币种结算避免重复的货币转换费；退款争议控制在低水平，因为每笔争议另收固定费用。各项官方费率见 [Stripe 支付费率页](https://stripe.com/payments/pricing)（2026-12-11 取数）。"
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "独立站网页开发：独立站卡费率计算器",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Web",
+        "offers": {
+          "@type": "AggregateOffer",
+          "lowPrice": "0",
+          "highPrice": "19",
+          "priceCurrency": "USD"
+        },
+        "url": "https://site.example/payment-fees/"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "自建独立站和 SaaS 平台的卡费率一样吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "基准费率取决于你接的支付服务商，与建站方式无关：同样接 Stripe，WordPress 自建和 SaaS 平台拿到的是同一档标准费率。差别在中间层——部分 SaaS 平台在支付通道之外对订单再抽一笔佣金，或只提供自家的收费方案；自建路线只付网关费本身。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "每月订单量大了，费率能谈低吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "能。Stripe 对大交易量提供协议价，包括 IC+ 逐项计费、量级折扣与按国家定价。月订单量稳定后，拿月度支付成本去和支付服务商谈。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "算出来的成本能直接写进需求书吗？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "能。工作台可把测算结果扩写成一份可直接发给服务商或开发方的中文需求书，支付成本这一节保留每条价格常量的来源网址与取数日期。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "怎么把每笔卡费率降下来？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "三条常见路径：优先支持买家所在地的本地支付方式，比如 ACH 银行扣款；用多币种结算避免重复的货币转换费；把退款争议控制在低水平。"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

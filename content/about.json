@@ -1,12 +1,12 @@
 {
-  "title": "关于本站：测算器怎么算、价格来源与联系方式 — 独立站网页开发",
-  "description": "关于本站：我们是谁、免费成本测算器按什么口径把 SaaS 与自建两条路线算清、为什么每条价格都带来源网址与取数日期、你的输入如何只留在本地浏览器；附测算口径、价格说明、服务条款与联系方式的入口。",
+  "title": "About this site: how the calculators work, price sources and contact — Indie Web Dev",
+  "description": "About this site: who we are, how the free cost calculator compares hosted and self-hosted routes, why every price carries a source URL and a retrieval date, and how your input stays in your own browser; with our methodology, pricing, terms and contact links.",
   "dateModified": "2026-12-17",
-  "h1": "关于本站",
-  "heroText": "本站（独立站网页开发）是为正在比较 SaaS 建站与 WordPress 自建路线的跨境卖家与建站团队做的免费工具站：核心工具是[首页的免费成本测算器](/)，把两条路线的首年与三年总成本按你自己的经营数字当场算清。所有工具免费使用、无需注册；本页说明我们是谁、测算器怎么算、每条价格数据从哪来，以及怎么联系我们。",
+  "h1": "About this site",
+  "heroText": "This site (Indie Web Dev) is a free tool site for cross-border sellers and build teams comparing hosted store platforms against self-hosted WordPress. The core tool is the [free cost calculator on the home page](/), which works out the first-year and three-year costs of both routes from your own business numbers. Every tool is free to use and needs no sign-up; this page explains who we are, how the calculators work, where every price figure comes from, and how to reach us.",
   "ctas": [
     {
-      "label": "打开免费成本测算器",
+      "label": "Open the free cost calculator",
       "href": "/",
       "primary": true
     }
@@ -14,76 +14,76 @@
   "sections": [
     {
       "id": "who",
-      "title": "本站是谁",
-      "body": "我们围绕一个具体问题做工具：独立站到底该走 SaaS 订阅路线，还是 WordPress 自建路线，两条路线各自要花多少钱。回答它的核心工具是首页的免费成本测算器；围绕测算器，还有[测算口径与方法](/methodology/)、[SaaS 与 WordPress 自建对比](/saas-vs-wordpress/)、[独立站上线流程清单](/launch-checklist/)等指南，以及 GEO Audit 工作台。所有工具免费使用、无需注册，测算在你的浏览器里完成。对页面内容、测算结果或数据来源有疑问、发现数据过时，欢迎通过[联系页](/contact/)告诉我们，我们据此更新。",
+      "title": "Who runs this site",
+      "body": "We build tools around one concrete question: should an independent online store run on a hosted SaaS subscription or on self-hosted WordPress, and what does each route actually cost. The core tool that answers it is the free cost calculator on the home page; around it there are guides such as [methodology](/methodology/), [hosted vs. self-hosted WordPress](/saas-vs-wordpress/) and the [launch checklist](/launch-checklist/), plus the GEO Audit workbench. Every tool is free to use and needs no sign-up, and the calculation runs in your browser. If you have a question about the content, a result or a data source, or you spot an out-of-date figure, tell us through the [contact page](/contact/) and we will update it.",
       "items": [
         {
-          "title": "给谁用",
-          "body": "正在比较 SaaS 建站与自建路线的独立站负责人、跨境卖家与建站团队；你要带的只是自己的经营数字。"
+          "title": "Who it is for",
+          "body": "Store owners, cross-border sellers and build teams comparing hosted platforms with self-hosting; all you bring are your own business numbers."
         },
         {
-          "title": "做什么",
-          "body": "把两条路线的建站与运营成本按你的数字当场算清，并把每笔钱的花向、口径与来源讲明白。"
+          "title": "What it does",
+          "body": "It works out the build and running costs of both routes from your numbers, and explains where every dollar goes, under what rule, and from what source."
         },
         {
-          "title": "怎么联系",
-          "body": "勘误、疑问与数据更新请求都走[联系页](/contact/)。"
+          "title": "How to reach us",
+          "body": "Corrections, questions and data-update requests all go through the [contact page](/contact/)."
         }
       ]
     },
     {
       "id": "how-calculator-works",
-      "title": "成本测算器怎么算",
-      "body": "测算器只需要你已经知道的四个经营数字：业务类型、客单价、SKU 数量、预计月订单。它内部按固定规则把六部分费用逐项分笔：一次性项目（如域名、主题买断）只计首年，按月或按年的持续项目逐年累计，支付通道费按你的销售额与订单量逐月折算，最后分别给出 SaaS 与自建两栏的首年与三年总成本，附逐项明细。完整计算口径、取数规则与测算边界在[测算口径与方法](/methodology/)页逐条说明。",
+      "title": "How the cost calculator works",
+      "body": "The calculator needs only four business numbers you already know: business type, average order value, SKU count and expected monthly orders. Internally it splits six cost groups line by line under fixed rules: one-time items (such as a domain or a one-off theme license) count toward the first year only, monthly or annual recurring items accumulate year by year, payment processing fees are converted from your sales volume and order count month by month, and you get the first-year and three-year totals for the hosted and self-hosted routes side by side, with a line-item breakdown. The full calculation rules, sourcing rules and limits are set out line by line on the [methodology page](/methodology/).",
       "steps": [
-        { "title": "填四个经营数字", "body": "业务类型、客单价、SKU 数量、预计月订单——都是你已经知道的数，不用注册、不用留联系方式。" },
-        { "title": "按口径分笔计算", "body": "一次性项只计首年，按月按年项逐年累计，按销售额项随订单折算；三年总额按年逐年累计，不用首年乘三。" },
-        { "title": "两栏对照出明细", "body": "SaaS 与自建两栏各给出首年与三年总额，展开逐项明细能看到每一笔钱的花向与节奏。" }
+        { "title": "Enter four business numbers", "body": "Business type, average order value, SKU count and expected monthly orders — numbers you already know. No sign-up, no contact details." },
+        { "title": "Calculated line by line", "body": "One-time items count toward the first year only, monthly and annual items accumulate year by year, sales-based items follow your orders; the three-year total accumulates year by year, never first year times three." },
+        { "title": "Two columns, one breakdown", "body": "The hosted and self-hosted columns each show first-year and three-year totals; expand the breakdown to see where every dollar goes and when." }
       ]
     },
     {
       "id": "sources",
-      "title": "每条价格都带来源与取数日期",
-      "body": "这是本站对数据的基本承诺：测算器逐项明细里的每条价格，都标注来源网址与取数日期，点开就能核对原始出处；没有公开可查来源的价格不上页面，绝不以「按当期价」「大约」这类口径占位。价格随服务商调整会变化，我们按取数日期复查更新；你看到的某条数字与其来源页面不一致时，通过[联系页](/contact/)告诉我们，我们据此修正。",
+      "title": "Every price carries a source and a retrieval date",
+      "body": "This is the site's basic commitment on data: every price in the calculator's line-item breakdown is marked with a source URL and a retrieval date, so you can open it and check the original; a price with no publicly checkable source never reaches the page, and we never fill a gap with wording like \"at the current rate\" or \"roughly\". Prices change as providers adjust theirs, and we re-check and update them by retrieval date. If a number you see no longer matches its source page, tell us through the [contact page](/contact/) and we will correct it.",
       "items": [
         {
-          "title": "来源网址",
-          "body": "每条价格链到服务商自己公布的价格页，以服务商页面为准，不转述二手报价。"
+          "title": "Source URL",
+          "body": "Every price links to the provider's own published pricing page; the provider's page is authoritative, never a second-hand quote."
         },
         {
-          "title": "取数日期",
-          "body": "每条价格标注采集当天的日期，说明这组数字在什么时候核对过；过期数据会复查更新。"
+          "title": "Retrieval date",
+          "body": "Every price is marked with the date it was collected, so you know when that set of numbers was last verified; out-of-date data is re-checked and updated."
         },
         {
-          "title": "没有来源就不显示",
-          "body": "拿不到有来源网址与取数日期的真实数字的那一项不展示，宁缺毋错。"
+          "title": "No source, no display",
+          "body": "A line with no real number backed by a source URL and retrieval date is left out rather than guessed."
         }
       ]
     },
     {
       "id": "entries",
-      "title": "站内入口",
-      "body": "从这里继续：直接用[首页的免费成本测算器](/)算自己的账；先弄清每个数字怎么来的，读[测算口径与方法](/methodology/)；使用本站的约定见[服务条款](/terms/)；当前的方案安排与后续计划见[价格页](/pricing/)；有任何疑问或勘误，走[联系页](/contact/)。",
+      "title": "Where to go next",
+      "body": "Continue from here: run your own numbers in the [free cost calculator on the home page](/); read the [methodology](/methodology/) to see how each figure is derived; the [terms](/terms/) set out the agreement for using the site; current plans and what comes next are on the [pricing page](/pricing/); questions and corrections go through the [contact page](/contact/).",
       "items": [
         {
-          "title": "免费成本测算器",
-          "body": "[首页](/)：填四个经营数字，当场看到 SaaS 与自建两条路线的首年与三年总成本。"
+          "title": "Free cost calculator",
+          "body": "[Home](/): enter four business numbers and see the first-year and three-year costs of the hosted and self-hosted routes side by side."
         },
         {
-          "title": "测算口径与方法",
-          "body": "[/methodology/](/methodology/)：测算器的计算口径、取数规则与测算边界逐条说明。"
+          "title": "Methodology",
+          "body": "[/methodology/](/methodology/): the calculator's calculation rules, sourcing rules and limits, line by line."
         },
         {
-          "title": "服务条款",
-          "body": "[/terms/](/terms/)：使用本站工具与内容时双方的约定。"
+          "title": "Terms",
+          "body": "[/terms/](/terms/): the agreement between you and the site when using its tools and content."
         },
         {
-          "title": "价格页",
-          "body": "[/pricing/](/pricing/)：免费版与付费档在每月额度与结算方式上的逐项差异对照表，以及每一档各适合谁。"
+          "title": "Pricing",
+          "body": "[/pricing/](/pricing/): a line-by-line comparison of the free and paid tiers' monthly quotas and billing, and who each tier fits."
         },
         {
-          "title": "联系我们",
-          "body": "[/contact/](/contact/)：勘误、疑问与数据更新请求的入口。"
+          "title": "Contact",
+          "body": "[/contact/](/contact/): corrections, questions and data-update requests."
         }
       ]
     }

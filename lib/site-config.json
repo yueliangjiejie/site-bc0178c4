@@ -1,19 +1,187 @@
 {
-  "title": "独立站网页开发：建站成本测算、AI 建站与 GEO 体检工具",
-  "description": "在浏览器里免费测算独立站建站成本、一句话生成独立站草稿、并对任意网页做免登录的 GEO 体检；每个价格带来源网址与取数日期。",
-  "brandName": "独立站网页开发",
+  "title": "Indie Web Dev: Store Cost Calculator, AI Site Builder & GEO Audit",
+  "description": "Estimate the true cost of launching an online store in your browser, generate a site draft from one sentence, and run a free GEO audit on any page — no sign-in required. Every price carries its source URL and retrieval date.",
+  "brandName": "Indie Web Dev",
   "domain": "site-bc0178c4.shipsite-preview.dev",
-  "language": "zh",
-  "locales": [],
+  "language": "en",
+  "locales": [
+    {
+      "code": "zh",
+      "label": "中文",
+      "ogLocale": "zh_CN",
+      "routes": [
+        {
+          "path": "/",
+          "contentKey": "zh-home",
+          "title": "Indie Web Dev",
+          "description": "Free calculator: enter your business type, average order value and monthly orders to compare hosted-store vs self-hosted-WordPress first-year and three-year totals, every price with its source URL and retrieval date. No sign-up needed to export.",
+          "index": true,
+          "navLabel": "Home",
+          "translates": "/",
+          "lastModified": "2026-12-12"
+        },
+        {
+          "path": "/builder/",
+          "contentKey": "zh-builder",
+          "title": "Website Builder: One Sentence to an Editable, Exportable Store — Indie Web Dev",
+          "description": "Describe your business in one sentence and get an editable, exportable online store draft. The free plan needs no sign-in: 1 document per day.",
+          "index": true,
+          "navLabel": "Website Builder",
+          "translates": "/builder/",
+          "lastModified": "2026-12-12"
+        },
+        {
+          "path": "/geo-workbench/",
+          "contentKey": "zh-geo-workbench",
+          "title": "GEO Workbench: Free AI Search Visibility Audit — Independent Site Web Development",
+          "description": "GEO Audit workbench: enter a URL or paste page HTML to check AI search visibility item by item, scored, with a concrete fix for every failed check.",
+          "index": true,
+          "navLabel": "GEO Audit",
+          "translates": "/geo-workbench/",
+          "lastModified": "2026-12-12"
+        },
+        {
+          "path": "/pricing/",
+          "contentKey": "zh-pricing",
+          "title": "Pricing: Free & Pro Plans for the Store Cost Calculator — Indie Web Dev",
+          "description": "The free plan estimates both hosted-store and self-hosted costs; Pro generates more AI documents every month. US$9 first month for new customers, cancel anytime, secure payment via Stripe.",
+          "index": true,
+          "navLabel": "Pricing",
+          "translates": "/pricing/",
+          "lastModified": "2026-12-12"
+        },
+        {
+          "path": "/payment-fees/",
+          "contentKey": "zh-payment-fees",
+          "title": "Card Fee Calculator for Online Stores — Indie Web Dev",
+          "description": "Estimate card processing fees by order value, target market and monthly orders — per-transaction fee plus monthly and first-year cost, hosted vs self-hosted side by side, every line with its source and retrieval date.",
+          "index": true,
+          "navLabel": "Card Fees",
+          "translates": "/payment-fees/",
+          "lastModified": "2026-12-12"
+        },
+        {
+          "path": "/contact/",
+          "contentKey": "zh-contact",
+          "title": "Contact Us — Indie Web Dev",
+          "description": "Wrong numbers, feature ideas or billing questions: leave a message for the site owner through this form. Mention which tool you used, your inputs and the result you expected so we can check faster.",
+          "index": true,
+          "navLabel": "Contact",
+          "translates": "/contact/",
+          "lastModified": "2026-12-12"
+        },
+        {
+          "path": "/privacy/",
+          "contentKey": "zh-privacy",
+          "title": "Privacy Policy — Indie Web Dev",
+          "description": "Calculator inputs are computed in your browser; AI documents such as requirement briefs send inputs to this site's server. Results stay on your device and can be cleared anytime.",
+          "index": true,
+          "navLabel": "Privacy",
+          "translates": "/privacy/",
+          "lastModified": "2026-12-12"
+        },
+        {
+          "path": "/terms/",
+          "contentKey": "zh-terms",
+          "title": "Terms of Service — Indie Web Dev",
+          "description": "Tool output on this site is an estimate, not a formal quote. These terms cover proper use, ownership of generated content, the independent-operation statement and limitation of liability.",
+          "index": true,
+          "navLabel": "Terms",
+          "translates": "/terms/",
+          "lastModified": "2026-12-12"
+        },
+        {
+          "path": "/refund/",
+          "contentKey": "zh-refund",
+          "title": "Refund & Cancellation Policy — Indie Web Dev",
+          "description": "Indie Web Dev's refund and cancellation policy: cancel your subscription anytime; refund requests go through the contact form.",
+          "index": true,
+          "navLabel": "Refunds",
+          "translates": "/refund/",
+          "lastModified": "2026-12-12"
+        },
+        {
+          "path": "/cookies/",
+          "contentKey": "zh-cookies",
+          "title": "Cookie Notice — Indie Web Dev",
+          "description": "How this site uses cookies: strictly necessary cookies only, plus the third-party cookies sign-in and payment require, and how to control or delete them.",
+          "index": true,
+          "navLabel": "Cookies",
+          "translates": "/cookies/",
+          "lastModified": "2026-12-12"
+        },
+        {
+          "path": "/methodology/",
+          "contentKey": "zh-methodology",
+          "title": "Methodology & Data Sources — Indie Web Dev",
+          "description": "How the calculator gets its numbers: the public source URL and retrieval date behind every price constant, the rules for first-year and three-year totals, and how to re-verify when a vendor changes prices.",
+          "index": true,
+          "navLabel": "Methodology",
+          "translates": "/methodology/",
+          "lastModified": "2026-12-12"
+        },
+        {
+          "path": "/saas-vs-wordpress/",
+          "contentKey": "zh-saas-vs-wordpress",
+          "title": "Hosted Store vs Self-Hosted WordPress — Indie Web Dev",
+          "description": "WordPress or a hosted SaaS store? A six-dimension cost comparison plus a platform-risk comparison (fee changes, cut-off access, a backend you don't control), with a live calculator that totals both routes from your own order value and monthly orders, exportable.",
+          "index": true,
+          "navLabel": "Hosted vs Self-Hosted",
+          "translates": "/saas-vs-wordpress/",
+          "lastModified": "2026-12-12"
+        },
+        {
+          "path": "/launch-checklist/",
+          "contentKey": "zh-launch-checklist",
+          "title": "Store Launch Checklist: Preparation, Go-Live and Post-Launch Checks",
+          "description": "A complete launch checklist: content and analytics prep, required pages and compliance copy, the right order for DNS and HTTPS certificates with verification steps, post-launch self-tests, and fixes for DNS not taking effect.",
+          "index": true,
+          "navLabel": "Launch Checklist",
+          "translates": "/launch-checklist/",
+          "lastModified": "2026-12-16"
+        },
+        {
+          "path": "/cost-guide/",
+          "contentKey": "zh-cost-guide",
+          "title": "Online Store Cost Guide: Where the Money Goes — Indie Web Dev",
+          "description": "What building an online store costs: how platform subscription, domain, hosting, theme, card processing fees and technical maintenance add up; where the hosted-SaaS and self-hosted-WordPress routes spend differently; how to split first-year one-time costs from monthly costs; and common budgeting mistakes. Every amount is computed live by the free homepage calculator from your own numbers.",
+          "index": true,
+          "navLabel": "Cost Guide",
+          "translates": "/cost-guide/",
+          "lastModified": "2026-12-16"
+        },
+        {
+          "path": "/updates/",
+          "contentKey": "zh-updates",
+          "title": "Price Change Log: How Every Price Is Verified and Updated — Indie Web Dev",
+          "description": "Why every price on this site carries a source URL and retrieval date; how we re-check and correct after a vendor changes prices; how you can verify our numbers on the vendor's own site; and how to report an outdated price through the contact page. No amounts are listed here — use the free homepage calculator to price your own store.",
+          "index": true,
+          "navLabel": "Price Log",
+          "translates": "/updates/",
+          "lastModified": "2026-12-18"
+        },
+        {
+          "path": "/about/",
+          "contentKey": "zh-about",
+          "title": "About This Site: How the Calculator Works — Indie Web Dev",
+          "description": "Who we are, how the free cost calculator totals the hosted-SaaS and self-hosted routes, why every price carries a source URL and retrieval date, and how your inputs stay in your local browser; with links to the methodology, price log, terms and contact pages.",
+          "index": true,
+          "navLabel": "About",
+          "translates": "/about/",
+          "lastModified": "2026-12-17"
+        }
+      ]
+    }
+  ],
   "routes": [
     {
       "path": "/",
       "contentKey": "home",
-      "title": "独立站网页开发",
-      "description": "独立站网页开发免费测算器：输入业务类型、客单价与预计月订单，当场对比 SaaS 建站与 WordPress 自建的首年与三年总成本，每项价格附来源网址与取数日期，免注册即可导出。",
+      "title": "Indie Web Dev",
+      "description": "Free calculator: enter your business type, average order value and monthly orders to compare hosted-store vs self-hosted-WordPress first-year and three-year totals, every price with its source URL and retrieval date. No sign-up needed to export.",
       "index": true,
       "canonical": "/",
-      "navLabel": "首页",
+      "navLabel": "Home",
       "role": "home",
       "routeArchetype": "home_tool",
       "indexPolicy": "index",
@@ -47,11 +215,11 @@
     {
       "path": "/builder/",
       "contentKey": "builder",
-      "title": "筑页建站工作台：一句话生成可编辑、可导出的独立站 — 独立站网页开发",
-      "description": "一句话描述你的生意，生成可编辑、可导出的独立站。免费版无需登录，每天 1 份文档。",
+      "title": "Website Builder: One Sentence to an Editable, Exportable Store — Indie Web Dev",
+      "description": "Describe your business in one sentence and get an editable, exportable online store draft. The free plan needs no sign-in: 1 document per day.",
       "index": true,
       "canonical": "/builder/",
-      "navLabel": "开始建站",
+      "navLabel": "Website Builder",
       "role": "tool",
       "routeArchetype": "article_guide",
       "indexPolicy": "index",
@@ -104,11 +272,11 @@
     {
       "path": "/pricing/",
       "contentKey": "pricing",
-      "title": "独立站网页开发价格：建站成本估算工具免费版与专业版",
-      "description": "免费版即可测算 SaaS 与自建两条路线的建站费用，专业版每月生成更多 AI 文档。新客户首月 US$9，随时取消，Stripe 安全收款。",
+      "title": "Pricing: Free & Pro Plans for the Store Cost Calculator — Indie Web Dev",
+      "description": "The free plan estimates both hosted-store and self-hosted costs; Pro generates more AI documents every month. US$9 first month for new customers, cancel anytime, secure payment via Stripe.",
       "index": true,
       "canonical": "/pricing/",
-      "navLabel": "价格",
+      "navLabel": "Pricing",
       "role": "pricing",
       "routeArchetype": "pricing",
       "indexPolicy": "index",
@@ -133,11 +301,11 @@
     {
       "path": "/payment-fees/",
       "contentKey": "payment-fees",
-      "title": "独立站卡费率计算器：算清每笔成本 — 独立站网页开发",
-      "description": "独立站卡费率计算：按客单价、目标市场与月订单量，算出每笔卡费率与月度、首年成本，SaaS 与自建两条路线对照，每项明细附来源与取数日期。",
+      "title": "Card Fee Calculator for Online Stores — Indie Web Dev",
+      "description": "Estimate card processing fees by order value, target market and monthly orders — per-transaction fee plus monthly and first-year cost, hosted vs self-hosted side by side, every line with its source and retrieval date.",
       "index": true,
       "canonical": "/payment-fees/",
-      "navLabel": "卡费率计算",
+      "navLabel": "Card Fees",
       "role": "tool",
       "routeArchetype": "article_guide",
       "indexPolicy": "index",
@@ -161,11 +329,11 @@
     {
       "path": "/contact/",
       "contentKey": "contact",
-      "title": "联系本站 — 独立站网页开发",
-      "description": "测算结果异常、功能建议或扣费疑问，都可通过本页表单留言给站长；说明所用工具、输入内容与期望结果，更便于核对。",
+      "title": "Contact Us — Indie Web Dev",
+      "description": "Wrong numbers, feature ideas or billing questions: leave a message for the site owner through this form. Mention which tool you used, your inputs and the result you expected so we can check faster.",
       "index": true,
       "canonical": "/contact/",
-      "navLabel": "联系",
+      "navLabel": "Contact",
       "role": "contact",
       "routeArchetype": "article_guide",
       "indexPolicy": "index",
@@ -189,11 +357,11 @@
     {
       "path": "/privacy/",
       "contentKey": "privacy",
-      "title": "隐私政策 — 独立站网页开发",
-      "description": "测算输入在浏览器内完成计算，生成需求书等 AI 文档时输入会发送到本站服务器；结果保存在你的设备上，可随时清除。",
+      "title": "Privacy Policy — Indie Web Dev",
+      "description": "Calculator inputs are computed in your browser; AI documents such as requirement briefs send inputs to this site's server. Results stay on your device and can be cleared anytime.",
       "index": true,
       "canonical": "/privacy/",
-      "navLabel": "隐私",
+      "navLabel": "Privacy",
       "role": "legal",
       "routeArchetype": "legal",
       "indexPolicy": "index",
@@ -217,11 +385,11 @@
     {
       "path": "/terms/",
       "contentKey": "terms",
-      "title": "使用条款 — 独立站网页开发",
-      "description": "本站工具输出为估算而非正式报价；这里约定正确使用方式、生成内容的归属、独立运营声明与责任限制。",
+      "title": "Terms of Service — Indie Web Dev",
+      "description": "Tool output on this site is an estimate, not a formal quote. These terms cover proper use, ownership of generated content, the independent-operation statement and limitation of liability.",
       "index": true,
       "canonical": "/terms/",
-      "navLabel": "条款",
+      "navLabel": "Terms",
       "role": "legal",
       "routeArchetype": "legal",
       "indexPolicy": "index",
@@ -245,11 +413,11 @@
     {
       "path": "/refund/",
       "contentKey": "refund",
-      "title": "退款与取消政策 — 独立站网页开发",
-      "description": "独立站网页开发的退款与取消政策：订阅可随时取消，退款申请通过联系页表单提交。",
+      "title": "Refund & Cancellation Policy — Indie Web Dev",
+      "description": "Indie Web Dev's refund and cancellation policy: cancel your subscription anytime; refund requests go through the contact form.",
       "index": true,
       "canonical": "/refund/",
-      "navLabel": "退款",
+      "navLabel": "Refunds",
       "role": "legal",
       "routeArchetype": "legal",
       "indexPolicy": "index",
@@ -273,11 +441,11 @@
     {
       "path": "/cookies/",
       "contentKey": "cookies",
-      "title": "独立站网页开发 Cookie 说明",
-      "description": "本站 Cookie 使用说明：仅必要 Cookie 与登录、支付所需的第三方 Cookie，如何控制与删除。",
+      "title": "Cookie Notice — Indie Web Dev",
+      "description": "How this site uses cookies: strictly necessary cookies only, plus the third-party cookies sign-in and payment require, and how to control or delete them.",
       "index": true,
       "canonical": "/cookies/",
-      "navLabel": "Cookie 说明",
+      "navLabel": "Cookies",
       "role": "legal",
       "routeArchetype": "legal",
       "indexPolicy": "index",
@@ -301,11 +469,11 @@
     {
       "path": "/methodology/",
       "contentKey": "methodology",
-      "title": "测算口径与方法 — 独立站网页开发",
-      "description": "独立站网页开发测算器的取数口径：每个价格常量的公开来源网址与取数日期，首年与三年总额的计算规则，以及报价变动时如何自行核对。",
+      "title": "Methodology & Data Sources — Indie Web Dev",
+      "description": "How the calculator gets its numbers: the public source URL and retrieval date behind every price constant, the rules for first-year and three-year totals, and how to re-verify when a vendor changes prices.",
       "index": true,
       "canonical": "/methodology/",
-      "navLabel": "测算口径",
+      "navLabel": "Methodology",
       "role": "tool",
       "routeArchetype": "article_guide",
       "indexPolicy": "index",
@@ -329,11 +497,11 @@
     {
       "path": "/saas-vs-wordpress/",
       "contentKey": "saas-vs-wordpress",
-      "title": "SaaS 与自建怎么选 — 独立站网页开发",
-      "description": "wordpress 还是 saas 建站？本文给 SaaS 建站与 WordPress 自建的六维度成本对照与平台运营风险对照（扣费、断通道、后台被改），并用测算器按你自己的客单价和月订单数当场算出两栏总额，结果可导出。",
+      "title": "Hosted Store vs Self-Hosted WordPress — Indie Web Dev",
+      "description": "WordPress or a hosted SaaS store? A six-dimension cost comparison plus a platform-risk comparison (fee changes, cut-off access, a backend you don't control), with a live calculator that totals both routes from your own order value and monthly orders, exportable.",
       "index": true,
       "canonical": "/saas-vs-wordpress/",
-      "navLabel": "SaaS 与自建",
+      "navLabel": "Hosted vs Self-Hosted",
       "role": "tool",
       "routeArchetype": "article_guide",
       "indexPolicy": "index",
@@ -358,10 +526,10 @@
       "path": "/launch-checklist/",
       "contentKey": "launch-checklist",
       "role": "guide",
-      "title": "独立站上线流程：从准备到上线后的检查清单",
-      "description": "独立站上线流程全清单：上线前的内容与统计准备、必备页面与合规说明，域名解析与 HTTPS 证书的正确顺序与验证方法，上线后自测与解析不生效等常见卡点排查。",
+      "title": "Store Launch Checklist: Preparation, Go-Live and Post-Launch Checks",
+      "description": "A complete launch checklist: content and analytics prep, required pages and compliance copy, the right order for DNS and HTTPS certificates with verification steps, post-launch self-tests, and fixes for DNS not taking effect.",
       "index": true,
-      "navLabel": "上线流程清单",
+      "navLabel": "Launch Checklist",
       "lastModified": "2026-12-16",
       "canonical": "/launch-checklist/"
     },
@@ -369,10 +537,10 @@
       "path": "/cost-guide/",
       "contentKey": "cost-guide",
       "role": "guide",
-      "title": "独立站建站费用指南：建站钱花在哪、怎么分笔算 — 独立站网页开发",
-      "description": "独立站建站费用指南：平台订阅、域名、主机、主题、支付通道卡费率与技术维护六部分费用怎么组成，SaaS 与 WordPress 自建两条路线的钱分别花在哪，首年一次性支出与按月支出怎么分开算，常见预算误区盘点；涉及金额一律用首页免费成本测算器按你的数字当场计算。",
+      "title": "Online Store Cost Guide: Where the Money Goes — Indie Web Dev",
+      "description": "What building an online store costs: how platform subscription, domain, hosting, theme, card processing fees and technical maintenance add up; where the hosted-SaaS and self-hosted-WordPress routes spend differently; how to split first-year one-time costs from monthly costs; and common budgeting mistakes. Every amount is computed live by the free homepage calculator from your own numbers.",
       "index": true,
-      "navLabel": "建站费用指南",
+      "navLabel": "Cost Guide",
       "lastModified": "2026-12-16",
       "canonical": "/cost-guide/"
     },
@@ -380,10 +548,10 @@
       "path": "/updates/",
       "contentKey": "updates",
       "role": "guide",
-      "title": "建站价格变动记录：每条价格怎么核对与更新 — 独立站网页开发",
-      "description": "建站价格变动记录：为什么本站每条建站价格都带来源网址与取数日期，服务商调价后本站怎么重查与更正，读者如何拿着本站的数字到服务商官网自行核对，发现过期价格怎么通过联系页面反馈；本页不列任何具体金额，算价请用首页免费成本测算器。",
+      "title": "Price Change Log: How Every Price Is Verified and Updated — Indie Web Dev",
+      "description": "Why every price on this site carries a source URL and retrieval date; how we re-check and correct after a vendor changes prices; how you can verify our numbers on the vendor's own site; and how to report an outdated price through the contact page. No amounts are listed here — use the free homepage calculator to price your own store.",
       "index": true,
-      "navLabel": "价格变动记录",
+      "navLabel": "Price Log",
       "lastModified": "2026-12-18",
       "canonical": "/updates/"
     },
@@ -391,42 +559,42 @@
       "path": "/about/",
       "contentKey": "about",
       "role": "guide",
-      "title": "关于本站：测算器怎么算、价格来源与联系方式 — 独立站网页开发",
-      "description": "关于本站：我们是谁、免费成本测算器按什么口径把 SaaS 与自建两条路线算清、为什么每条价格都带来源网址与取数日期、你的输入如何只留在本地浏览器；附测算口径、价格说明、服务条款与联系方式的入口。",
+      "title": "About This Site: How the Calculator Works — Indie Web Dev",
+      "description": "Who we are, how the free cost calculator totals the hosted-SaaS and self-hosted routes, why every price carries a source URL and retrieval date, and how your inputs stay in your local browser; with links to the methodology, price log, terms and contact pages.",
       "index": true,
-      "navLabel": "关于本站",
+      "navLabel": "About",
       "lastModified": "2026-12-17",
       "canonical": "/about/"
     }
   ],
   "nav": [
     {
-      "label": "成本测算",
+      "label": "Cost Calculator",
       "href": "/",
       "labelEn": "Cost calculator"
     },
     {
-      "label": "价格",
+      "label": "Pricing",
       "href": "/pricing/",
       "labelEn": "Pricing"
     }
   ],
   "navGroups": [
     {
-      "label": "指南",
+      "label": "Guides",
       "items": [
         {
-          "label": "建站费用指南",
+          "label": "Cost Guide",
           "href": "/cost-guide/",
           "labelEn": "Cost guide"
         },
         {
-          "label": "价格变动记录",
+          "label": "Price Log",
           "href": "/updates/",
           "labelEn": "Price change log"
         },
         {
-          "label": "测算口径",
+          "label": "Methodology",
           "href": "/methodology/",
           "labelEn": "Methodology"
         },
@@ -436,22 +604,22 @@
           "labelEn": "GEO Audit"
         },
         {
-          "label": "SaaS 与自建",
+          "label": "Hosted vs Self-Hosted",
           "href": "/saas-vs-wordpress/",
           "labelEn": "SaaS vs WordPress"
         },
         {
-          "label": "开始建站",
+          "label": "Website Builder",
           "href": "/builder/",
           "labelEn": "Start building"
         },
         {
-          "label": "上线流程清单",
+          "label": "Launch Checklist",
           "href": "/launch-checklist/",
           "labelEn": "Launch checklist"
         },
         {
-          "label": "关于本站",
+          "label": "About",
           "href": "/about/",
           "labelEn": "About"
         }
@@ -468,24 +636,24 @@
     "font": "system-ui, sans-serif"
   },
   "visual": {
-    "layoutArchetype": "工作台：每页一张通栏主卡承载该页的主任务，说明性内容以左文右图或左文右卡的对称分栏跟在卡后",
-    "navigationModel": "页眉左字标、四链接成组紧随靠左，右端一枚描边按钮回首页工具；页脚三组补全全部路由；内页与工具之间靠页内链接与页脚往返",
-    "heroComposition": "一行紧凑工具标题直接压在工具卡上方，无导语、无徽章、无图片；短答案在工具卡下方",
-    "radiusFamily": "一个圆角族：卡片 14px、控件与按钮 8px、图片 12px，不做胶囊",
-    "buttonGeometry": "实心矩形，48px 高、8px 圆角、左右 24px 内边距；主按钮唯一深松绿填充，次动作是 1.5px 描边或带下划线",
-    "surfaceTreatment": "两级明度：冷青纸地上一张纯白工具卡，内页区块用比地面亮一阶的白卡；不描边不投影，阴影只给真悬浮的菜单与对话框",
-    "backgroundTexture": "无纹理：纸地保持平净，唯一的『质地』是代码绘制的来源戳与差额条",
-    "dataDisplay": "结果一律是账本：行标签左对齐、金额右对齐等宽字，每行一枚来源戳；对照用差额条，表格行间明度交替，≤900px 转带行标签",
-    "iconLanguage": "1.5px 描边线性小图标（24 栅格）：复制、下载、外链、勾；不给每张卡配图标",
+    "layoutArchetype": "Workbench: each page one full-width main card carrying the page's primary task, followed by symmetric two-column explanatory content (text beside a visual or a card)",
+    "navigationModel": "Header with wordmark left and a group of four links beside it, one outlined button at the right back to the home tool; the footer's three groups cover every route; inner pages and tools connect through in-page links and the footer",
+    "heroComposition": "One compact tool-title line sits directly above the tool card, no lede, no badge, no image; the short answer sits below the tool card",
+    "radiusFamily": "One radius family: cards 14px, controls and buttons 8px, images 12px, no pills",
+    "buttonGeometry": "Solid rectangles, 48px tall, 8px radius, 24px side padding; the primary button is the only dark pine-green fill, secondary actions are a 1.5px outline or underlined",
+    "surfaceTreatment": "Two brightness levels: a pure-white tool card on a cool sage paper ground; inner-page blocks use a white card one step brighter than the ground; no borders or shadows, shadow only for truly floating menus and dialogs",
+    "backgroundTexture": "No texture: the paper ground stays flat; the only 'texture' is code-drawn source stamps and difference bars",
+    "dataDisplay": "Results are always a ledger: row labels left-aligned, amounts right-aligned in monospace, one source stamp per row; comparisons use difference bars, table rows alternate brightness, ≤900px switches to labeled rows",
+    "iconLanguage": "1.5px outline linear mini icons (24 grid): copy, download, external link, check; no per-card icons",
     "sectionSequence": [
       "faq"
     ],
     "density": "comfortable",
     "motion": "subtle",
     "motionMotifs": [
-      "结果行逐行淡入上移 200ms",
-      "差额条宽度随数值展开 240ms",
-      "按钮按压加深一档底色"
+      "Result rows fade in and rise 200ms, one by one",
+      "Difference bar width expands with the value, 240ms",
+      "Button press darkens the fill one step"
     ],
     "typeScale": 1.45,
     "headingWeight": 500,
@@ -507,20 +675,20 @@
       "headingFont": "\"ZCOOL XiaoWei\",\"Noto Serif SC\",\"Songti SC\",serif"
     },
     "variantDefaults": {
-      "hero": "ZCOOL XiaoWei 500，clamp(30px,3.6vw,46px)，行高 1.3，左对齐一行；无导语无徽章",
-      "cards": "白卡：24px 内边距、无描边无投影、等高；推荐卡以主色 2px 描边与唯一实心按钮区分",
-      "faq": "单列问答：问句 600 加粗同字号，答句正文色，问答靠 24px 间距分隔，不画线不折叠",
-      "table": "真表格：行标签左对齐、数字列右对齐等宽；行间明度交替，≤900px 转带行标签的行卡",
-      "input": "数字/文本输入：白底、1.5px #5F7A6C 边、8px 圆角、48px 高、16px 字；hover 底色浮出 #",
-      "select": "自绘下拉（appearance:none）：白底、1.5px #5F7A6C 边（对白底 ≥3:1）、8px 圆角、48",
-      "slider": "6px 可见轨道、22px 深松绿圆 thumb 白描边，旁边随动数值文本",
-      "upload": "2px 虚线 #9FB4A9 可见边界、浅底、区内「选择文件」实心小按钮，拖过边界转主色",
-      "button": "主按钮：深松绿 #0B5D4E 实心、浅字 #F4FAF7、48px 高、8px 圆角，hover 加深、按压再深、未就",
-      "statusStrip": "工具卡内底缘一行 13px 次级色小字，与卡内容靠间距分隔，不画线",
-      "media": "照片一律 12px 圆角、saturate .9、brightness .96 融入冷青纸地；图注 13px 次级色、一",
-      "primary": "唯一实心主动作（PrimaryAction）：#0B5D4E 填充、#F4FAF7 字、48px 高、8px 圆角、左右"
+      "hero": "Display face 500, clamp(30px,3.6vw,46px), line-height 1.3, left-aligned one line; no lede, no badge",
+      "cards": "White cards: 24px padding, no border no shadow, equal height; the recommended card is set apart by a 2px primary outline and the only solid button",
+      "faq": "Single-column Q&A: question 600 bold same size, answer in body color, Q&A separated by 24px spacing, no lines no accordion",
+      "table": "Real table: row labels left-aligned, number columns right-aligned monospace; rows alternate brightness, ≤900px becomes labeled row cards",
+      "input": "Number/text input: white ground, 1.5px #5F7A6C border, 8px radius, 48px tall, 16px text; hover lifts the ground toward #",
+      "select": "Custom dropdown (appearance:none): white ground, 1.5px #5F7A6C border (≥3:1 on white), 8px radius, 48px tall",
+      "slider": "6px visible track, 22px dark pine-green round thumb with white outline, value text beside it",
+      "upload": "2px dashed #9FB4A9 visible boundary, light ground, a solid small 'Choose file' button in the area, turns primary when dragged over",
+      "button": "Primary button: solid dark pine-green #0B5D4E, light text #F4FAF7, 48px tall, 8px radius; hover darkens, pressed darkens more",
+      "statusStrip": "One line of 13px secondary-color small text at the tool card's inner bottom edge, separated from card content by spacing, no line",
+      "media": "Photos always 12px radius, saturate .9, brightness .96, blended into the cool teal-paper ground; captions 13px secondary color",
+      "primary": "The one solid primary action (PrimaryAction): #0B5D4E fill, #F4FAF7 text, 48px tall, 8px radius, left/right padding per spacing token"
     },
-    "aestheticDirection": "来源账本（ledger, stamped）",
+    "aestheticDirection": "Source ledger (stamped)",
     "customDialect": {
       "space": {
         "related": 1,
@@ -537,8 +705,8 @@
     },
     "firstScreenBrief": "",
     "brandVoice": {
-      "headline": "先把三年的账算清，再动工。",
-      "lede": "输入四个经营数字，当场对比 SaaS 建站与 WordPress 自建的首年与三年总成本，每条价格附来源。"
+      "headline": "Get the three-year ledger clear before you build.",
+      "lede": "Enter four business numbers and compare hosted-store vs self-hosted-WordPress first-year and three-year totals on the spot, every price with its source."
     },
     "signatureObject": "",
     "subjectInventory": []
@@ -555,20 +723,20 @@
           "children": [
             {
               "type": "hero",
-              "variant": "一行紧凑工具标题压在账本卡上方，无导语无徽章",
+              "variant": "One compact tool-title line above the ledger card, no lede no badge",
               "emphasis": "lead"
             },
             {
               "type": "tool",
-              "variant": "通栏白色账本卡：左输入列、右结果列，算完展开两栏来源账本与差额条",
+              "variant": "Full-width white ledger card: inputs column left, results column right; when computed it expands into two source ledgers and a difference bar",
               "capability": "cost-calculator",
-              "motion": "结果行逐行淡入上移 200ms，差额条宽度随数值展开"
+              "motion": "Result rows fade in and rise 200ms one by one; difference bar width expands with the value"
             },
             {
               "type": "statusStrip",
-              "variant": "账本卡内底缘一行 13px 次级色小字",
+              "variant": "One line of 13px secondary-color small text at the ledger card's inner bottom edge",
               "source": "limits",
-              "label": "免登录可测算；导出需求书按份计量"
+              "label": "Calculating needs no sign-in; requirement brief exports are metered per document"
             }
           ]
         },
@@ -592,7 +760,7 @@
               "children": [
                 {
                   "type": "media",
-                  "variant": "小幅 4:3 木桌核算照片，降饱和融入冷青纸地，一行图注",
+                  "variant": "Small 4:3 desk-ledger photo, desaturated into the cool sage ground, one caption line",
                   "source": "answer"
                 }
               ]
@@ -609,7 +777,7 @@
             },
             {
               "type": "cards",
-              "variant": "示例输入与两条路线各列什么的四条横条卡，卡面比地面亮一阶，无描边无投影",
+              "variant": "Four horizontal cards: the sample inputs and what each route lists; card one step brighter than the ground, no border no shadow",
               "source": "default-example"
             }
           ]
@@ -633,7 +801,7 @@
             },
             {
               "type": "actions",
-              "variant": "一枚主按钮样式的页内链接回本页工具，文字用工具自己的动词：现在就算一笔",
+              "variant": "One primary-button-style in-page link back to this page's tool, worded with the tool's own verb: Run a calculation now",
               "source": "start"
             }
           ]
@@ -660,19 +828,19 @@
             "children": [
               {
                 "type": "hero",
-                "variant": "一行紧凑工具标题压在体检卡上方",
+                "variant": "One compact tool-title line above the audit card",
                 "emphasis": "lead"
               },
               {
                 "type": "tool",
-                "variant": "白色体检卡：网址输入与粘贴框并列、深松绿实心「开始检测」，结果区原位展开四类评分与修复建议",
+                "variant": "White audit card: URL input beside a paste box, dark pine-green solid 'Run the audit'; the result area expands in place into four category scores with fixes",
                 "capability": "geo-audit",
-                "motion": "评分行逐行淡入，未通过项排前"
+                "motion": "Score rows fade in one by one, failed checks first"
               },
               {
                 "type": "statusStrip",
                 "source": "how-to-use",
-                "label": "检测在浏览器内完成，报告留在你的设备上"
+                "label": "The audit runs in your browser; the report stays on your device"
               }
             ]
           },
@@ -696,7 +864,7 @@
                 "children": [
                   {
                     "type": "cards",
-                    "variant": "四类检查各一条横条卡，无图标无描边",
+                    "variant": "One horizontal card per check category, no icons no borders",
                     "source": "what-it-checks"
                   }
                 ]
@@ -708,7 +876,7 @@
             "children": [
               {
                 "type": "steps",
-                "variant": "三步以正文同字号普通序号竖排，无徽章",
+                "variant": "Three steps stacked as plain numbers in body type, no badges",
                 "source": "how-to-use"
               }
             ]
@@ -723,7 +891,7 @@
               },
               {
                 "type": "actions",
-                "variant": "一枚安静的页内链接回本页工具，文字用工具自己的动词：再测一个页面",
+                "variant": "One quiet in-page link back to this page's tool, worded with the tool's own verb: Audit another page",
                 "source": "after-audit"
               }
             ]
@@ -749,19 +917,19 @@
             "children": [
               {
                 "type": "hero",
-                "variant": "一行标题加月付/年付切换，价格并排可见",
+                "variant": "One title line with a monthly/annual toggle, prices side by side",
                 "emphasis": "lead"
               }
             ]
           },
           {
             "type": "cards",
-            "variant": "三档方案卡并排：免费版更安静，专业版以主色描边与唯一实心按钮突出；首月优惠价做大字、原价划线并写「次月起 US$19/月",
+            "variant": "Three plan cards side by side: the free plan quieter, Pro set off by a primary outline and the only solid button; the first-month intro price in large type with the original struck through and 'US$19/month from month 2' written out",
             "source": "plans"
           },
           {
             "type": "table",
-            "variant": "真表格：对比项、免费版、专业版、工作室版，推荐列着色",
+            "variant": "Real table: comparison rows, Free, Pro, Studio columns, recommended column tinted",
             "source": "differences",
             "mobilePresentation": "cards"
           },
@@ -796,20 +964,20 @@
             "children": [
               {
                 "type": "hero",
-                "variant": "一行紧凑工具标题压在账本卡上方，无导语无徽章",
+                "variant": "One compact tool-title line above the ledger card, no lede no badge",
                 "emphasis": "lead"
               },
               {
                 "type": "tool",
-                "variant": "通栏白色账本卡：左输入列、右结果列，算完展开两栏来源账本与差额条",
+                "variant": "Full-width white ledger card: inputs column left, results column right; when computed it expands into two source ledgers and a difference bar",
                 "capability": "cost-calculator",
-                "motion": "结果行逐行淡入上移 200ms，差额条宽度随数值展开"
+                "motion": "Result rows fade in and rise 200ms one by one; difference bar width expands with the value"
               },
               {
                 "type": "statusStrip",
-                "variant": "账本卡内底缘一行 13px 次级色小字",
+                "variant": "One line of 13px secondary-color small text at the ledger card's inner bottom edge",
                 "source": "limits",
-                "label": "免登录可测算；导出需求书按份计量"
+                "label": "Calculating needs no sign-in; requirement brief exports are metered per document"
               }
             ]
           },
@@ -833,7 +1001,7 @@
                 "children": [
                   {
                     "type": "media",
-                    "variant": "小幅 4:3 木桌核算照片，降饱和融入冷青纸地，一行图注",
+                    "variant": "Small 4:3 desk-ledger photo, desaturated into the cool sage ground, one caption line",
                     "source": "answer"
                   }
                 ]
@@ -850,7 +1018,7 @@
               },
               {
                 "type": "cards",
-                "variant": "示例输入与两条路线各列什么的四条横条卡，卡面比地面亮一阶，无描边无投影",
+                "variant": "Four horizontal cards: the sample inputs and what each route lists; card one step brighter than the ground, no border no shadow",
                 "source": "default-example"
               }
             ]
@@ -874,7 +1042,7 @@
               },
               {
                 "type": "actions",
-                "variant": "一枚主按钮样式的页内链接回本页工具，文字用工具自己的动词：现在就算一笔",
+                "variant": "One primary-button-style in-page link back to this page's tool, worded with the tool's own verb: Run a calculation now",
                 "source": "start"
               }
             ]
@@ -893,71 +1061,71 @@
   "toolSpecs": [
     {
       "id": "cost-calculator",
-      "title": "SaaS 与自建建站成本测算器",
-      "jtbd": "根据访客填写的业务类型、目标市场、客单价、SKU 数量与预计月订单，在浏览器内同时算出 SaaS 与自建两条路线首年与三年的总成本及逐项明细，每项明细附来源网址与取数日期。",
+      "title": "Store Cost Calculator: Hosted vs Self-Hosted",
+      "jtbd": "From the visitor's business type, target market, average order value, SKU count and expected monthly orders, compute in the browser the first-year and three-year totals with a line-item ledger for both the hosted-store and self-hosted routes, every line with its source URL and retrieval date.",
       "inputs": [
         {
           "id": "biz",
           "kind": "select",
-          "label": "业务类型",
+          "label": "Business type",
           "required": true,
           "options": [
             {
               "value": "b2b",
-              "label": "B2B 询盘站"
+              "label": "B2B inquiry site"
             },
             {
               "value": "b2c",
-              "label": "B2C 零售/品牌站"
+              "label": "B2C retail / brand store"
             },
             {
               "value": "saas",
-              "label": "订阅制 SaaS 官网"
+              "label": "Subscription SaaS site"
             }
           ]
         },
         {
           "id": "mkt",
           "kind": "select",
-          "label": "目标市场",
+          "label": "Target market",
           "required": true,
           "options": [
             {
               "value": "eu-us",
-              "label": "欧美"
+              "label": "US & Europe"
             },
             {
               "value": "sea",
-              "label": "东南亚"
+              "label": "Southeast Asia"
             },
             {
               "value": "mena",
-              "label": "中东"
+              "label": "Middle East"
             }
           ]
         },
         {
           "id": "aov",
           "kind": "number",
-          "label": "平均客单价（美元）",
+          "label": "Average order value (USD)",
           "required": true
         },
         {
           "id": "sku",
           "kind": "number",
-          "label": "SKU 数量",
+          "label": "Number of SKUs",
           "required": true
         },
         {
           "id": "mo",
           "kind": "number",
-          "label": "预计月订单",
+          "label": "Expected monthly orders",
           "required": true
         }
       ],
       "output": {
-        "label": "两条路线的成本账本",
-        "description": "SaaS 与自建各一栏的首年与三年总额，下面是逐项明细账本：平台订阅、域名、主机、主题、卡费率等单独立项，每行右端一枚「来源 · 取数日期」小戳并链接来源网址；底部一条差额条标出哪条路线更省，附上线步骤清单与导出/复制控件"
+        "label": "Cost ledger for both routes",
+        "description": "First-year and three-year totals for hosted and self-hosted side by side, then the line-item ledger: platform subscription, domain, hosting, theme, card fees each as its own row, each row ending in a 'source · retrieved' stamp linking the source URL; a difference bar at the bottom shows which route is cheaper, with a launch checklist and copy/export controls"
       },
       "acceptance": [
         {
@@ -976,19 +1144,19 @@
             },
             {
               "kind": "contains",
-              "value": "自建"
+              "value": "Self-hosted"
             },
             {
               "kind": "contains",
-              "value": "首年"
+              "value": "First year"
             },
             {
               "kind": "contains",
-              "value": "三年"
+              "value": "Three years"
             },
             {
               "kind": "contains",
-              "value": "取数"
+              "value": "Retrieved"
             }
           ]
         },
@@ -1024,7 +1192,7 @@
           "expect": [
             {
               "kind": "contains",
-              "value": "客单价"
+              "value": "average order value"
             }
           ],
           "expectedState": "error"
@@ -1032,34 +1200,34 @@
       ],
       "execution": "client",
       "privacy": "in-browser",
-      "privacyNote": "测算输入与计算全部在访客浏览器内完成，不上传；价格常量取自站内带来源网址与取数日期的常量表"
+      "privacyNote": "All calculation happens in the visitor's browser; nothing is uploaded. Price constants come from the site's own table with a source URL and retrieval date per constant."
     },
     {
       "id": "proposal-builder",
-      "title": "中文需求书生成",
-      "jtbd": "把当前测算结果扩写成一份可直接发给服务商或开发方的中文需求书，包含站点范围、功能清单、技术要求、预算区间与上线步骤，并保留每条价格常量的来源与取数日期。",
+      "title": "Requirement Brief Generator",
+      "jtbd": "Expand the current cost estimate into a brief you can send straight to a vendor or developer — site scope, feature list, technical requirements, budget range and launch steps — keeping every price constant's source and retrieval date.",
       "inputs": [
         {
           "id": "extra",
           "kind": "text",
-          "label": "补充要求（可选）",
-          "placeholder": "例如：需要多币种、支持批发价目",
+          "label": "Additional requirements (optional)",
+          "placeholder": "e.g. multi-currency support and wholesale price lists",
           "multiline": true,
           "typical": {
             "kind": "text",
-            "profile": "一两句补充要求，50 字以内"
+            "profile": "One or two sentences, under 50 words"
           }
         }
       ],
       "output": {
-        "label": "中文需求书文档",
-        "description": "分节的需求书文本（站点范围/功能清单/技术要求/预算区间/上线步骤），可复制与下载 .txt；价格常量的来源与取数日期原样保留"
+        "label": "Requirement brief document",
+        "description": "A sectioned brief (site scope / feature list / technical requirements / budget range / launch steps) you can copy and download as .txt; each price constant's source and retrieval date are kept verbatim"
       },
       "acceptance": [
         {
           "id": "gen",
           "given": {
-            "extra": "需要支持多币种结算"
+            "extra": "Needs multi-currency settlement support"
           },
           "expect": [
             {
@@ -1076,11 +1244,11 @@
       ],
       "execution": "server",
       "privacy": "upload-ephemeral",
-      "privacyNote": "本次摘要与请求时间发送到本站服务器，由本站配置的文本模型提供商处理，只用于本次文档、不长期保存；模型密钥未接通时如实显示「暂未接通」并给重试与先导出测算两条路，绝不输出模板假文档"
+      "privacyNote": "A summary of your inputs and the request time are sent to this site's server and processed by the site's configured text-model provider, used only for this document and not stored long-term; when the model key is not connected the tool says so honestly and offers retry and export-the-estimate-first paths, never a template fake document"
     },
     {
       "id": "geo-audit",
-      "title": "GEO Audit 工作台",
+      "title": "GEO Audit Workbench",
       "jtbd": "Audit a URL or pasted HTML in the browser for AI-engine visibility — crawler access files, structured data, titles and headings, quotable-content signals — each check scored with a concrete fix; all data stays on the visitor's device.",
       "inputs": [
         {
@@ -1155,8 +1323,8 @@
     "requiredCapabilityOperations": [],
     "toolPromises": [
       "Audit a URL or pasted HTML in the browser for AI-engine visibility — crawler access files, structured data, titles and headings, quotable-content signals — each check scored with a concrete fix; all data stays on the visitor's device.",
-      "根据访客填写的业务类型、目标市场、客单价、SKU 数量与预计月订单，在浏览器内同时算出 SaaS 与自建两条路线首年与三年的总成本及逐项明细，每项明细附来源网址与取数日期。",
-      "把当前测算结果扩写成一份可直接发给服务商或开发方的中文需求书，包含站点范围、功能清单、技术要求、预算区间与上线步骤，并保留每条价格常量的来源与取数日期。"
+      "From the visitor's business type, target market, average order value, SKU count and expected monthly orders, compute in the browser the first-year and three-year totals with a line-item ledger for both the hosted-store and self-hosted routes, every line with its source URL and retrieval date.",
+      "Expand the current cost estimate into a brief you can send straight to a vendor or developer — site scope, feature list, technical requirements, budget range and launch steps — keeping every price constant's source and retrieval date."
     ],
     "requiresAuth": true,
     "requiresBilling": false
@@ -1260,15 +1428,15 @@
   "brandLogo": "/brand/logo.svg",
   "footerGroups": [
     {
-      "title": "工具",
+      "title": "Tools",
       "links": [
         {
-          "label": "成本测算",
+          "label": "Cost Calculator",
           "href": "/",
           "labelEn": "Cost calculator"
         },
         {
-          "label": "卡费率计算",
+          "label": "Card Fees",
           "href": "/payment-fees/",
           "labelEn": "Card fee calculator"
         },
@@ -1278,7 +1446,7 @@
           "labelEn": "GEO Audit"
         },
         {
-          "label": "开始建站",
+          "label": "Website Builder",
           "href": "/builder/",
           "labelEn": "Start building"
         }
@@ -1286,15 +1454,15 @@
       "titleEn": "Tools"
     },
     {
-      "title": "支持",
+      "title": "Support",
       "links": [
         {
-          "label": "价格",
+          "label": "Pricing",
           "href": "/pricing/",
           "labelEn": "Pricing"
         },
         {
-          "label": "联系",
+          "label": "Contact",
           "href": "/contact/",
           "labelEn": "Contact"
         }
@@ -1302,25 +1470,25 @@
       "titleEn": "Support"
     },
     {
-      "title": "规则",
+      "title": "Legal",
       "links": [
         {
-          "label": "隐私",
+          "label": "Privacy",
           "href": "/privacy/",
           "labelEn": "Privacy"
         },
         {
-          "label": "条款",
+          "label": "Terms",
           "href": "/terms/",
           "labelEn": "Terms"
         },
         {
-          "label": "退款",
+          "label": "Refunds",
           "href": "/refund/",
           "labelEn": "Refunds"
         },
         {
-          "label": "Cookie 说明",
+          "label": "Cookies",
           "href": "/cookies/",
           "labelEn": "Cookies"
         }
@@ -1328,8 +1496,8 @@
       "titleEn": "Policies"
     }
   ],
-  "footerNote": "本站为独立运营的测算工具，与 Shopify、Shoplazza、SHOPLINE、WordPress 及任何建站服务商均无隶属或合作关系；测算结果是估算参考，不构成任何一家的正式报价。",
-  "brandNameEn": "Independent Site Web Development",
+  "footerNote": "This site is an independently operated estimation tool, not affiliated with Shopify, Shoplazza, SHOPLINE, WordPress or any other store platform; results are estimates for reference and are not a formal quote from any vendor.",
+  "brandNameEn": "Indie Web Dev",
   "footerNoteEn": "This site runs independent estimation tools only. It is not affiliated with or endorsed by Shopify, Shoplazza, SHOPLINE, WordPress or any site-building vendor; results are estimates, not quotes from any vendor.",
   "contactEmail": "hello@indiewebdev.com",
   "attribution": false,

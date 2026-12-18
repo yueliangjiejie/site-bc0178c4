@@ -8,6 +8,7 @@ One line per entry: `- date · what — why: reason (from where)`.
 An owner decision that relays your words reads `- date · intent — owner's words: "…" — examples, not rules: … — why: …`: your words kept verbatim, the intent in one sentence, and what you named only as an example.
 
 ## Owner decisions
+- 2026-12-18 · 未来生成及维护一律默认英文，中文仅经显式语言选择或 /zh/ 保留；保留工具、账号、采样、清单，不回退 — owner's words: "更新项目持久规则，未来生成及维护默认英文，保留工具、账号、采样、清单，不回退。" — why: 站长第二阶段授权中明确要求更新项目持久规则，防止未来改动回退默认中文 (from dijiang:turn_2f58e10a35e04410a696)
 - 2026-12-12 · GEO 工具并入本站：定位海外英文用户，为海外用户做网站的 GEO 服务，采用工作台形式（dashboard/工作台形态），不单独优化 MoonAI 仓库代码。 — owner's words: "定位做海外英文用户版，为海外用户做网站的 GEO 服务，采用工作台的形式。" — why: 业主在「优化 MoonAI 还是本站做」之间选了本站方向，并给出定位与产品形态；此决定决定后续 PRD 与建页方向。 (from dijiang:turn_4b485ec8aea6422f921e)
 - 2026-12-12 · 本项目服务海外用户：所有分析与推荐（尤其域名）一律按海外/英文用户视角，不从中文角度分析 — owner's words: "这个项目是服务于海外用户，你不要从中文角度去分析。" — examples, not rules: 域名候选按海外用户阅读习惯评估; 面向海外用户的业务分析不用中文关键词贴合度 — why: 此前按中文关键词推荐了拼音域名 dulizhansite.com，业主明确纠正：受众在海外，评估视角要换成英文/海外用户 (from dijiang:turn_0e6c51c7e0f04c67b6ee)
 - 2026-12-12 · 所有工作只落在同一个项目、同一份源码、同一个验收入口（本站的预览与线上）；不产出第二个产品；与外部工具（如 Codex）协作时，通过同一个 GitHub 仓库共享同一份源码，验收只看本站入口。 — owner's words: "你们两边不能各做各的，应该是你和 codex 做同一个项目，得到最终结，而不是两个产品。这次目标定为同一个项目、同一份源码、同一个验收入口。" — why: 业主明确要求我与 Codex 收敛为一个项目、一份源码、一个验收入口，不能两边各做各的产出两个产品。 (from dijiang:turn_470d2f7424cf456896d6)
