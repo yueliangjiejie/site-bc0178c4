@@ -178,7 +178,12 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
   const [here, setHere] = useState("/");
   const menuId = useId();
   const root = useRef<HTMLDivElement | null>(null);
-  useEffect(() => { setHere(`${window.location.pathname}${window.location.search}`); }, []);
+  useEffect(() => {
+    // Path, query and hash: the visitor comes back to the exact view they
+    // left, current tool tab included. The form itself never travels into the
+    // login URL — it stays in this tab's state.
+    setHere(`${window.location.pathname}${window.location.search}${window.location.hash}`);
+  }, []);
   useEffect(() => {
     if (!open) return;
     const away = (event: MouseEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(false); };

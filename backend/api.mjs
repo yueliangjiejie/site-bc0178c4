@@ -13,10 +13,45 @@ function json(body, status = 200, extra = {}) {
   return new Response(JSON.stringify(body), { status, headers: { ...JSON_HEADERS, ...extra } });
 }
 
-function html(body, status = 200) {
+
+// The OAuth handshake cookies: the random anti-forgery state and the validated
+// return path. Both live minutes only and are cleared on every callback
+// outcome, success or failure.
+const OAUTH_COOKIES = ["shipsite_oauth_state", "shipsite_oauth_next"];
+
+function clearCookie(name) {
+  return `${name}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
+}
+
+// A redirect target must stay on this site: a relative path that starts with a
+// single slash, never a protocol-relative "//", a scheme or a backslash. Query
+// and hash ride along, so a signed-in visitor lands back on the exact view —
+// including the workbench tab they had open — that they left.
+function sameOriginPath(value) {
+  const path = String(value ?? "");
+  if (!path.startsWith("/") || path.startsWith("//") || path.startsWith("/\\")) return false;
+  if (path.includes("\\") || /[\u0000-\u001f\u007f]/.test(path)) return false;
+  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(path)) return false;
+  return true;
+}
+
+function sanitizeNext(value) {
+  const path = String(value ?? "");
+  return sameOriginPath(path) ? path : "/";
+}
+
+// Human-facing auth and checkout pages. English throughout — the site serves
+// overseas visitors. A failure page names what happened in plain words, never
+// a provider's raw error, credential or token, and gives the visitor a way
+// back: the page they came from when that is known, else the home page.
+function html(body, status = 200, options = {}) {
+  const backHref = sanitizeNext(body.back || "/");
+  const backLabel = backHref === "/" ? "← Back to home" : "← Back to the page you were on";
+  const headers = new Headers({ "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+  if (options.clearOAuth) for (const name of OAUTH_COOKIES) headers.append("Set-Cookie", clearCookie(name));
   return new Response(
-    `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${escapeHtml(body.title)}</title><style>body{margin:0;background:#1f2618;color:#eff1e7;font:17px/1.7 "Noto Sans SC",system-ui,sans-serif}main{max-width:640px;margin:0 auto;padding:64px 24px}a{color:#e0b661}h1{font-size:28px;line-height:1.3;margin:0 0 16px}p{margin:0 0 16px}</style></head><body><main><h1>${escapeHtml(body.title)}</h1><p>${escapeHtml(body.body)}</p><p><a href="/">${escapeHtml("回到首页")}</a></p></main></body></html>`,
-    { status, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } },
+    `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${escapeHtml(body.title)}</title><style>body{margin:0;background:#1f2618;color:#eff1e7;font:17px/1.7 system-ui,sans-serif}main{max-width:640px;margin:0 auto;padding:64px 24px}a{color:#e0b661}h1{font-size:28px;line-height:1.3;margin:0 0 16px}p{margin:0 0 16px}.back{display:inline-block;margin-top:8px;font-weight:600}</style></head><body><main><h1>${escapeHtml(body.title)}</h1><p>${escapeHtml(body.body)}</p><p><a class="back" href="${escapeHtml(backHref)}">${escapeHtml(backLabel)}</a></p></main></body></html>`,
+    { status, headers },
   );
 }
 
@@ -416,84 +451,188 @@ function originOf(request) {
   return `${url.protocol}//${url.host}`;
 }
 
+
 function authStart(request, env) {
+  if (request.method !== "GET") return json({ ok: false, error: "method_not_allowed" }, 405);
   const url = new URL(request.url);
-  const next = url.searchParams.get("next") ?? "/";
+  // The page may pass the target as returnTo (workbench) or next (older
+  // links); both mean the same thing and both are validated the same way. The
+  // hash rides along percent-encoded, so the visitor returns to the exact tab.
+  const requested = url.searchParams.get("returnTo") ?? url.searchParams.get("next") ?? "/";
+  const next = sanitizeNext(requested);
   if (!googleConfigured(env)) {
     return html(
       {
-        title: "登录还没有接通",
-        body: "站点还没有配置 Google 登录的密钥，所以现在还不能登录。免费测算不需要登录，可以直接使用；需要登录的功能会在接通后开放。",
+        title: "Sign-in is not connected yet",
+        body: "This site has not finished setting up Google sign-in, so you cannot sign in right now. The free tools do not need an account and keep working; anything that needs sign-in opens once it is connected.",
+        back: next,
       },
       503,
     );
   }
-  const redirectUri = `${originOf(request)}/api/auth/google/callback`;
+  // The state parameter carries a random one-time value, never the return
+  // path: the path travels in its own short-lived HttpOnly cookie and is
+  // checked against the state on the way back (authCallback).
+  const state = randomToken(16);
   const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   authUrl.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
-  authUrl.searchParams.set("redirect_uri", redirectUri);
+  authUrl.searchParams.set("redirect_uri", `${originOf(request)}/api/auth/google/callback`);
   authUrl.searchParams.set("response_type", "code");
   authUrl.searchParams.set("scope", "openid email profile");
   authUrl.searchParams.set("prompt", "select_account");
-  authUrl.searchParams.set("state", next);
-  return new Response(null, {
-    status: 302,
-    headers: {
-      Location: authUrl.toString(),
-      "Cache-Control": "no-store",
-      "Set-Cookie": `shipsite_oauth_next=${encodeURIComponent(next)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`,
-    },
-  });
+  authUrl.searchParams.set("state", state);
+  const headers = new Headers({ Location: authUrl.toString(), "Cache-Control": "no-store" });
+  headers.append("Set-Cookie", `shipsite_oauth_state=${state}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`);
+  headers.append("Set-Cookie", `shipsite_oauth_next=${encodeURIComponent(next)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`);
+  return new Response(null, { status: 302, headers });
 }
 
-function decodeJwtPayload(token) {
-  const part = String(token ?? "").split(".")[1];
-  if (!part) return null;
-  const padded = part.replaceAll("-", "+").replaceAll("_", "/");
-  const decoded = atob(padded + "=".repeat((4 - (padded.length % 4)) % 4));
+
+
+async function authCallback(request, env) {
+  if (request.method !== "GET") return json({ ok: false, error: "method_not_allowed" }, 405);
+  const url = new URL(request.url);
+  const cookies = parseCookies(request);
+  // The return path travels in its own short-lived cookie, never through
+  // Google, and is validated again here.
+  const next = sanitizeNext(cookies.shipsite_oauth_next);
+  // The visitor cancelled or Google refused the request: say so plainly,
+  // clear the handshake cookies, never surface the provider's raw message.
+  if (url.searchParams.get("error")) {
+    return html(
+      {
+        title: "Sign-in was cancelled",
+        body: "You cancelled the Google sign-in, or Google stopped it, so nothing was signed in. You can try again from the page you came from.",
+        back: next,
+      },
+      400,
+      { clearOAuth: true },
+    );
+  }
+  const code = url.searchParams.get("code");
+  const state = url.searchParams.get("state");
+  const expectedState = cookies.shipsite_oauth_state ?? "";
+  // The state must be the random value this site handed out minutes ago: a
+  // mismatch means the link was forged, replayed or stale, and no session is
+  // ever created from one.
+  if (!code || !state || !expectedState || state !== expectedState) {
+    return html(
+      {
+        title: "This sign-in link has expired",
+        body: "The sign-in handshake did not match the request this site sent, so for your safety nothing was signed in. Please go back and click the sign-in button once more.",
+        back: next,
+      },
+      400,
+      { clearOAuth: true },
+    );
+  }
+  if (!googleConfigured(env) || !hasDb(env)) {
+    return html(
+      {
+        title: "Sign-in is not connected yet",
+        body: "This site has not finished setting up Google sign-in, so you cannot sign in right now. The free tools do not need an account and keep working.",
+        back: next,
+      },
+      503,
+      { clearOAuth: true },
+    );
+  }
   try {
-    return JSON.parse(decoded);
+    const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({
+        code,
+        client_id: env.GOOGLE_CLIENT_ID,
+        client_secret: env.GOOGLE_CLIENT_SECRET,
+        redirect_uri: `${originOf(request)}/api/auth/google/callback`,
+        grant_type: "authorization_code",
+      }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!tokenResponse.ok) {
+      return html(
+        {
+          title: "Sign-in did not complete",
+          body: "Google did not accept this sign-in attempt. Please go back and try once more.",
+          back: next,
+        },
+        400,
+        { clearOAuth: true },
+      );
+    }
+    const tokens = await tokenResponse.json().catch(() => null);
+    const accessToken = String(tokens?.access_token ?? "");
+    if (!accessToken) {
+      return html(
+        {
+          title: "Sign-in did not complete",
+          body: "Google did not return an access token, so nothing was signed in. Please go back and try once more.",
+          back: next,
+        },
+        400,
+        { clearOAuth: true },
+      );
+    }
+    // The account is only trusted after Google's own OpenID UserInfo endpoint
+    // vouches for it over an authenticated call with the exchanged access
+    // token. Decoding the id_token alone proves nothing and is never used to
+    // sign anyone in.
+    const infoResponse = await fetch("https://openidconnect.googleapis.com/v1/userinfo", {
+      headers: { Authorization: `Bearer ${accessToken}` },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!infoResponse.ok) {
+      return html(
+        {
+          title: "Sign-in did not complete",
+          body: "Google did not confirm the account details, so nothing was signed in. Please go back and try once more.",
+          back: next,
+        },
+        400,
+        { clearOAuth: true },
+      );
+    }
+    const info = await infoResponse.json().catch(() => null);
+    const sub = String(info?.sub ?? "");
+    const email = String(info?.email ?? "");
+    if (!sub || info?.email_verified !== true) {
+      return html(
+        {
+          title: "A verified email is needed",
+          body: "Sign-in needs a Google account with a verified email address. Verify the address in your Google account settings, then try again.",
+          back: next,
+        },
+        403,
+        { clearOAuth: true },
+      );
+    }
+    const session = await createSession(env, sub, email);
+    const headers = new Headers({ Location: next, "Cache-Control": "no-store" });
+    headers.append("Set-Cookie", `shipsite_session=${session.token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`);
+    // Readable hint: "this browser may hold a session", so pages only ask
+    // /api/auth/me for visitors who signed in at least once.
+    headers.append("Set-Cookie", "shipsite_session_hint=1; Path=/; SameSite=Lax; Max-Age=2592000");
+    for (const name of OAUTH_COOKIES) headers.append("Set-Cookie", clearCookie(name));
+    return new Response(null, { status: 302, headers });
   } catch {
-    return null;
+    return html(
+      {
+        title: "Sign-in did not complete",
+        body: "The sign-in request timed out or failed part-way, so nothing was signed in. Please go back and try once more.",
+        back: next,
+      },
+      502,
+      { clearOAuth: true },
+    );
   }
 }
 
-async function authCallback(request, env) {
-  const url = new URL(request.url);
-  const code = url.searchParams.get("code");
-  if (!code) return html({ title: "登录没有完成", body: "Google 没有返回授权码，请回到站点重新点一次登录。" }, 400);
-  if (!googleConfigured(env)) return html({ title: "登录还没有接通", body: "站点还没有配置 Google 登录的密钥。" }, 503);
-  const body = new URLSearchParams({
-    code,
-    client_id: env.GOOGLE_CLIENT_ID,
-    client_secret: env.GOOGLE_CLIENT_SECRET,
-    redirect_uri: `${originOf(request)}/api/auth/google/callback`,
-    grant_type: "authorization_code",
-  });
-  const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST",
-    headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body,
-  });
-  if (!tokenResponse.ok) return html({ title: "登录没有完成", body: "Google 没有接受这次登录，请回到站点再试一次。" }, 400);
-  const tokens = await tokenResponse.json();
-  const claims = decodeJwtPayload(tokens.id_token);
-  if (!claims?.sub) return html({ title: "登录没有完成", body: "Google 没有返回账号信息，请回到站点再试一次。" }, 400);
-  if (!hasDb(env)) return html({ title: "登录还没有接通", body: "站点还没有绑定数据库，登录暂时用不了。" }, 503);
-  const session = await createSession(env, { sub: claims.sub, email: claims.email });
-  const cookies = parseCookies(request);
-  const next = cookies.shipsite_oauth_next && cookies.shipsite_oauth_next.startsWith("/") ? cookies.shipsite_oauth_next : "/";
-  return new Response(null, {
-    status: 302,
-    headers: {
-      Location: next,
-      "Cache-Control": "no-store",
-      "Set-Cookie": `shipsite_session=${session.token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`,
-    },
-  });
-}
 
 async function authLogout(request, env) {
+  // Signing out is a state change, so only POST clears the server session.
+  // The page's fetch gets JSON; a plain browser navigation goes home instead.
+  if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
   const cookies = parseCookies(request);
   const token = cookies.shipsite_session;
   if (token && hasDb(env)) {
@@ -501,16 +640,21 @@ async function authLogout(request, env) {
       const tokenHash = await sha256Hex(token);
       await env.DB.prepare("DELETE FROM shipsite_sessions WHERE token_hash = ?").bind(tokenHash).run();
     } catch {
-      // Signing out locally is enough.
+      // Clearing the browser cookie is what signs the visitor out; a storage
+      // hiccup must not leave them stuck on an error page.
     }
   }
-  return new Response(null, {
-    status: 302,
-    headers: {
-      Location: "/",
-      "Cache-Control": "no-store",
-      "Set-Cookie": "shipsite_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0",
-    },
+  const wantsJson =
+    (request.headers.get("Sec-Fetch-Mode") ?? "") === "cors" ||
+    String(request.headers.get("Accept") ?? "").includes("application/json");
+  const headers = wantsJson
+    ? new Headers(JSON_HEADERS)
+    : new Headers({ Location: "/", "Cache-Control": "no-store" });
+  headers.append("Set-Cookie", clearCookie("shipsite_session"));
+  headers.append("Set-Cookie", clearCookie("shipsite_session_hint"));
+  return new Response(wantsJson ? JSON.stringify({ ok: true }) : null, {
+    status: wantsJson ? 200 : 303,
+    headers,
   });
 }
 
@@ -1052,6 +1196,13 @@ function ensureGeoSearchSchema(env) {
         "CREATE TABLE IF NOT EXISTS geo_search_usage (user_sub TEXT NOT NULL, day TEXT NOT NULL, used INTEGER NOT NULL DEFAULT 0, updated_at TEXT, PRIMARY KEY (user_sub, day))",
       )
       .run()
+      .then(() =>
+        env.DB.prepare(
+          "CREATE TABLE IF NOT EXISTS geo_search_requests (user_sub TEXT NOT NULL, request_id TEXT NOT NULL, outcome TEXT, created_at TEXT, PRIMARY KEY (user_sub, request_id))",
+        )
+          .run()
+          .then(() => true),
+      )
       .then(() => true)
       .catch(() => {
         geoSearchSchemaReady = null;
@@ -1077,6 +1228,42 @@ async function consumeGeoSearchQuota(env, sub) {
     .bind(sub, day, now, now, GEO_SEARCH_DAILY_LIMIT)
     .first();
   return row ? Number(row.used) : null;
+}
+
+// A failed, interrupted or non-sampled attempt must never eat the visitor's
+// daily budget: the atomic reserve is given straight back before the failure
+// answer leaves the server. Only counted successes keep their slot.
+async function releaseGeoSearchQuota(env, sub) {
+  const day = new Date().toISOString().slice(0, 10);
+  const now = new Date().toISOString();
+  await env.DB.prepare(
+    "UPDATE geo_search_usage SET used = used - 1, updated_at = ? WHERE user_sub = ? AND day = ? AND used > 0",
+  )
+    .bind(now, sub, day)
+    .run()
+    .catch(() => {});
+}
+
+// The (user, request id) pair is stored before anything is charged — never the
+// question or the answer. A pair that is already there means the same
+// operation was submitted twice.
+async function reserveGeoSearchRequest(env, sub, requestId) {
+  const now = new Date().toISOString();
+  const row = await env.DB.prepare(
+    "INSERT INTO geo_search_requests (user_sub, request_id, outcome, created_at) VALUES (?, ?, 'reserved', ?) " +
+      "ON CONFLICT(user_sub, request_id) DO NOTHING RETURNING request_id",
+  )
+    .bind(sub, requestId, now)
+    .first()
+    .catch(() => null);
+  return Boolean(row);
+}
+
+async function markGeoSearchRequest(env, sub, requestId, outcome) {
+  await env.DB.prepare("UPDATE geo_search_requests SET outcome = ? WHERE user_sub = ? AND request_id = ?")
+    .bind(String(outcome).slice(0, 40), sub, requestId)
+    .run()
+    .catch(() => {});
 }
 
 // A citation is a real url_citation annotation that carries evidence: the URL
@@ -1110,6 +1297,21 @@ function collectCitations(message, answer) {
 
 async function geoSearch(request, env) {
   if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
+  // Same-origin only: the tool's own page calls this route with fetch, so the
+  // Origin header (or Referer on the same-origin referrer policy) must name
+  // this deployment's own host. A cross-site form post or fetch is refused
+  // before anything is read, reserved or charged.
+  const requestUrl = new URL(request.url);
+  const originHeader = String(request.headers.get("origin") ?? "");
+  const refererHeader = String(request.headers.get("referer") ?? "");
+  let sameOrigin = false;
+  try {
+    if (originHeader) sameOrigin = new URL(originHeader).host === requestUrl.host;
+    else if (refererHeader) sameOrigin = new URL(refererHeader).host === requestUrl.host;
+  } catch {
+    sameOrigin = false;
+  }
+  if (!sameOrigin) return json({ ok: false, error: "cross_origin_forbidden" }, 403);
   let payload = {};
   try {
     payload = await request.json();
@@ -1122,43 +1324,87 @@ async function geoSearch(request, env) {
   if (!question) return json({ ok: false, error: "missing_question" }, 400);
   if (question.length < 8) return json({ ok: false, error: "question_too_short" }, 400);
   if (question.length > 500) return json({ ok: false, error: "question_too_long" }, 400);
+  // One operation, one UUID: every new run (a re-test included) arrives with a
+  // fresh id the client generates. The server refuses anything else, so a
+  // retried fetch with the same id can never spend a second sample.
+  const requestId = String(payload?.requestId ?? "").trim();
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(requestId)) {
+    return json({ ok: false, error: "missing_request_id" }, 400);
+  }
   const session = await readSession(request, env);
   if (!session || !hasDb(env)) return json({ ok: false, error: "auth_required" }, 401);
-  const key = String(env.OPENROUTER_API_KEY ?? env.LLM_API_KEY ?? "").trim();
+  // The sampling key only ever powers live sampling: document generation keeps
+  // its own LLM_API_KEY and never falls back to this one, so a sampling run can
+  // never trigger the paid proposal path or any other spend.
+  const key = String(env.OPENROUTER_API_KEY ?? "").trim();
   if (!key) {
     return json({ ok: false, error: "openrouter_not_connected" }, 503);
   }
   await ensureGeoSearchSchema(env);
+  // Deduplicate on (user, request id) BEFORE reserving quota or calling the
+  // engine: the same operation submitted twice answers duplicate_request and
+  // spends nothing.
+  const fresh = await reserveGeoSearchRequest(env, session.sub, requestId);
+  if (!fresh) return json({ ok: false, error: "duplicate_request" }, 409);
   const used = await consumeGeoSearchQuota(env, session.sub).catch(() => null);
   if (used === null) {
+    await markGeoSearchRequest(env, session.sub, requestId, "quota_exceeded");
     return json({ ok: false, error: "quota_exceeded", limit: `${GEO_SEARCH_DAILY_LIMIT}/day` }, 429);
   }
   const base = String(env.LLM_BASE_URL ?? "https://openrouter.ai/api/v1").replace(/\/+$/, "");
-  const model = String(env.LLM_MODEL ?? "google/gemini-2.0-flash-001");
+  const model = String(env.GEO_SEARCH_MODEL ?? "openai/gpt-4.1-mini");
   try {
     const upstream = await fetch(`${base}/chat/completions`, {
       method: "POST",
       headers: { "content-type": "application/json", authorization: `Bearer ${key}` },
+      signal: AbortSignal.timeout(40000),
       body: JSON.stringify({
         model,
-        messages: [{ role: "user", content: question }],
-        tools: [{ type: "openrouter:web_search" }],
+        max_tokens: 1200,
+        messages: [
+          {
+            role: "system",
+            content:
+              "You are a search-visibility sampler. You MUST run a live web search before answering and cite the sources you used as url citations. Answer in plain English, under 400 words. Never answer from memory alone: if the live search did not run, say so instead of answering.",
+          },
+          { role: "user", content: question },
+        ],
+        tools: [
+          {
+            type: "openrouter:web_search",
+            parameters: { engine: "exa", max_results: 3, max_total_results: 3 },
+          },
+        ],
       }),
     });
     if (!upstream.ok) {
+      await releaseGeoSearchQuota(env, session.sub);
+      await markGeoSearchRequest(env, session.sub, requestId, "sampling_failed");
       return json({ ok: false, error: "sampling_failed", status: upstream.status }, 502);
     }
     const data = await upstream.json().catch(() => null);
     const message = data?.choices?.[0]?.message;
     const answer = String(message?.content ?? "").trim();
-    const webSearches = Number(data?.usage?.server_tool_use_details?.web_search_requests ?? 0);
+    // A sample only counts when the engine really searched: the usage block
+    // must carry a positive whole number of web-search requests. Anything else
+    // — a cached answer, a tool-less fallback, a zero — releases the quota and
+    // never enters the visitor's denominator.
+    const rawSearches = data?.usage?.server_tool_use_details?.web_search_requests;
+    const webSearches = Number.isInteger(rawSearches) && rawSearches > 0 ? rawSearches : 0;
     if (!webSearches) {
+      await releaseGeoSearchQuota(env, session.sub);
+      await markGeoSearchRequest(env, session.sub, requestId, "no_web_search");
       return json(
         { ok: false, error: "no_web_search", detail: "The engine did not run a live web search, so nothing was measured." },
         502,
       );
     }
-    if (!answer) return json({ ok: false, error: "no_answer" }, 502);
+    if (!answer) {
+      await releaseGeoSearchQuota(env, session.sub);
+      await markGeoSearchRequest(env, session.sub, requestId, "no_answer");
+      return json({ ok: false, error: "no_answer" }, 502);
+    }
+    await markGeoSearchRequest(env, session.sub, requestId, "sampled");
     return json({
       ok: true,
       answer,
@@ -1168,6 +1414,8 @@ async function geoSearch(request, env) {
       sampledAt: new Date().toISOString(),
     });
   } catch {
+    await releaseGeoSearchQuota(env, session.sub);
+    await markGeoSearchRequest(env, session.sub, requestId, "sampling_unreachable");
     return json({ ok: false, error: "sampling_unreachable" }, 502);
   }
 }
@@ -1186,6 +1434,15 @@ export async function handleApi(request, env) {
   if (path === "/api/pay/checkout") return checkout(request, env);
   if (path === "/api/pay/portal") return portal(request, env);
   if (path === "/api/pay/webhook") return webhook(request, env);
+  if (path === "/api/auth/config") {
+    // Booleans only: a page asks whether sign-in and live sampling are wired
+    // on this deployment. No capability detail, no error text, no keys.
+    return json({
+      ok: true,
+      sign_in_ready: googleConfigured(env),
+      sampling_ready: Boolean(String(env.OPENROUTER_API_KEY ?? "").trim()),
+    });
+  }
   if (path === "/api/auth/me") {
     const session = await readSession(request, env);
     const payload = await planPayload(request, env);
