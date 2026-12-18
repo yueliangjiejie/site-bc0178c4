@@ -1,5 +1,6 @@
 import type { ComponentType } from "react";
 
+import { localePublicPath, normalizeRoutePath, siteConfig } from "../../lib/site-config";
 import type { Route, SiteConfig } from "../../lib/site-config";
 
 import type { PageContent } from "../../lib/content";
@@ -44,4 +45,16 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/refund/": RefundPage,
   "/terms/": TermsPage,
 };
+
+// Locale routes (e.g. /zh/pricing/) render the same native page as the primary
+// route they translate; the localized content/<code>-*.json copy drives the text.
+// The map's literal keys carry trailing slashes ("/pricing/"), so look the
+// source route up with its raw path first, then the normalized one.
+for (const locale of siteConfig.locales ?? []) {
+  for (const route of locale.routes) {
+    const source = route.translates || route.path;
+    const component = nativeRoutes[source] ?? nativeRoutes[normalizeRoutePath(source)];
+    if (component) nativeRoutes[normalizeRoutePath(localePublicPath(locale.code, route.path))] = component;
+  }
+}
 

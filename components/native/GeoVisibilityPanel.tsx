@@ -9,7 +9,7 @@
 // - 本机历史：保存、删除、导出（JSON/Markdown）、一键同条件复测与前后差异。
 // - 不同问题/域名/品牌/平台/模型/模式/语言市场不可直接比较。
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Source = { url: string; title: string };
 
@@ -270,6 +270,10 @@ export default function GeoVisibilityPanel() {
     );
   }
 
+  // The request id for /api/geo-search: one id per operation, reused when the
+  // same failed operation is retried so the server can dedupe safely.
+  const liveRequestIdRef = useRef<{ question: string; id: string } | null>(null);
+
   async function recordLive() {
     setNotice("");
     const errs = conditionsValid();
@@ -277,11 +281,16 @@ export default function GeoVisibilityPanel() {
     if (Object.keys(errs).length > 0) return;
     setLiveBusy(true);
     setLiveNote("");
+    const q = question.trim();
+    if (!liveRequestIdRef.current || liveRequestIdRef.current.question !== q) {
+      liveRequestIdRef.current = { question: q, id: crypto.randomUUID() };
+    }
+    const requestId = liveRequestIdRef.current.id;
     try {
       const res = await fetch("/api/geo-search", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ question: question.trim() }),
+        body: JSON.stringify({ question: q, requestId }),
       });
       const data = (await res.json().catch(() => null)) as
         | { ok?: boolean; error?: string; answer?: string; citations?: Source[]; model?: string; sampledAt?: string }
@@ -312,6 +321,7 @@ export default function GeoVisibilityPanel() {
           actionUrl: "",
           actionDate: "",
         });
+        liveRequestIdRef.current = null;
         setNotice(`Live sample recorded — the server confirmed a real web search ran before storing it (${entry.sources.length} citation(s) returned).`);
       } else {
         const error = data?.error ?? "";
@@ -323,6 +333,10 @@ export default function GeoVisibilityPanel() {
           quota_exceeded:
             "Not measured: today's sampling limit for this account is used up. Record a real answer manually instead.",
           no_web_search: "Not measured: the engine did not run a web search this time, so there is nothing to record. Try again or record manually.",
+          answer_truncated:
+            "Not measured: the engine's answer was cut off before it finished, so it is not usable evidence. Try again or record manually.",
+          duplicate_request:
+            "Not measured: this sampling request is already recorded, so it was not run again. Record a real answer manually instead.",
           missing_question: "Enter the fixed question first.",
           invalid_question: "The question must be between 8 and 500 characters.",
           storage_unavailable: "Not measured: the server could not record the sampling request. Try again shortly, or record manually.",

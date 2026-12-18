@@ -1,112 +1,153 @@
-// 筑页建站工作台 —— 站点规格与示例。
-// 全部在本机（浏览器）运算：示例、一句话推断、草稿都不离开访客设备，
-// 不需要登录，也没有任何 /api 调用。预览与导出共用 render.ts。
-
-export type SiteSpec = {
-  /** 行业标识，决定示例服务与主图风格 */
-  industry: IndustryId;
-  brand: string;
-  /** 品牌一句话（首屏大标题下的副题） */
-  tagline: string;
-  /** 品牌与业务描述（首屏导语 + meta description） */
-  description: string;
-  /** 服务/产品列表，生成的站点的「服务」区 */
-  services: { name: string; body: string }[];
-  /** 联系方式：写了哪项就展示哪项 */
-  contact: { phone: string; email: string; wechat: string; address: string };
-  /** 配色：页面底色、正文色、主色（按钮/链接/强调） */
-  colors: { background: string; text: string; accent: string };
-  /** 主图（自绘 SVG 插图风格） */
-  heroArt: HeroArtId;
-};
+// Builder workbench (/builder/) — site spec and presets.
+// Everything runs locally in the browser: presets, one-sentence inference and
+// drafts never leave the visitor's device, no sign-in and no /api calls.
+// Preview and export share render.ts.
 
 export type IndustryId = "garden" | "trade" | "design" | "software" | "generic";
 export type HeroArtId = "mountains" | "waves" | "studio" | "code";
 
+/** Which page modules the generated site includes. The hero is always present;
+ *  Services, Contact and the inquiry form are optional and decided in the
+ *  site plan. A deselected module renders no section and no nav anchor. */
+export type SiteModules = { services: boolean; contact: boolean; inquiry: boolean };
+
+export const DEFAULT_MODULES: SiteModules = { services: true, contact: true, inquiry: true };
+
+export type SiteSpec = {
+  /** Industry id: picks the sample services and hero art style */
+  industry: IndustryId;
+  brand: string;
+  /** One-line headline (under the hero H1) */
+  tagline: string;
+  /** Brand and business description (hero lead + meta description) */
+  description: string;
+  /** Service/product cards: the generated site's "Services" section */
+  services: { name: string; body: string }[];
+  /** Contact details: every filled field is shown */
+  contact: { phone: string; email: string; wechat: string; address: string };
+  /** Colors: page background, text, accent (buttons/links) */
+  colors: { background: string; text: string; accent: string };
+  /** Hero illustration (SVG drawn in code) */
+  heroArt: HeroArtId;
+  /** Which modules this site includes (see SiteModules) */
+  modules: SiteModules;
+  /** Optional POST endpoint that receives inquiry form submissions. The
+   *  exported file is a static page with no backend: without an endpoint the
+   *  form's submit button stays disabled and says so — it never fakes a
+   *  successful submission. */
+  formEndpoint: string;
+};
+
+/** Old drafts (saved before modules existed) keep working: every module that
+ *  the draft already rendered stays selected. */
+export function withModules(spec: Partial<SiteSpec> & { industry: IndustryId } & Pick<SiteSpec, "brand" | "tagline" | "description" | "services" | "contact" | "colors" | "heroArt">): SiteSpec {
+  return {
+    ...(spec as SiteSpec),
+    modules: spec.modules ?? { ...DEFAULT_MODULES },
+    formEndpoint: spec.formEndpoint ?? "",
+  };
+}
+
 export const HERO_ART_LABEL: Record<HeroArtId, string> = {
-  mountains: "山景（自绘）",
-  waves: "海浪航路",
-  studio: "画板构成",
-  code: "代码窗口",
+  mountains: "Mountain scene (drawn in code)",
+  waves: "Sea route",
+  studio: "Studio shapes",
+  code: "Code window",
 };
 
 export const INDUSTRY_LABEL: Record<IndustryId, string> = {
-  garden: "庭院与家居",
-  trade: "外贸批发",
-  design: "设计工作室",
-  software: "软件产品",
-  generic: "通用企业",
+  garden: "Gardens & outdoor living",
+  trade: "Export & wholesale",
+  design: "Design studio",
+  software: "Software product",
+  generic: "General business",
+};
+
+export const MODULE_LABEL: Record<keyof SiteModules, string> = {
+  services: "Services section (cards)",
+  contact: "Contact details section",
+  inquiry: "Inquiry form",
 };
 
 const PRESETS: Record<IndustryId, Omit<SiteSpec, "industry">> = {
   garden: {
-    brand: "素野庭院",
-    tagline: "把院子还给生活",
+    brand: "Evergreen Courtyard",
+    tagline: "Bring the yard back to life",
     description:
-      "素野庭院做庭院设计与养护：低维护的植物搭配、手绘平面方案与四季养护计划，让小院和阳台四季有景。",
+      "Evergreen Courtyard designs and maintains gardens: low-care planting plans, hand-drawn layouts and a four-season care schedule, so small yards and balconies look good all year.",
     services: [
-      { name: "庭院设计", body: "量房后手绘平面方案，植物、步道与座位区一次定稿。" },
-      { name: "植物搭配", body: "按光照与朝向选低维护植物，四季有花开。" },
-      { name: "四季养护", body: "季度上门养护计划，修剪、施肥与病虫害预防。" },
+      { name: "Garden design", body: "A hand-drawn layout after the site visit — plants, paths and seating settled in one pass." },
+      { name: "Planting plans", body: "Low-maintenance plants chosen for your light and aspect, with something in bloom each season." },
+      { name: "Seasonal care", body: "A quarterly care plan: pruning, feeding and pest prevention on a fixed schedule." },
     ],
-    contact: { phone: "138-0000-0000", email: "hello@suye-garden.example", wechat: "suyegarden", address: "杭州市西湖区" },
+    contact: { phone: "555-010-0400", email: "hello@evergreen-courtyard.example", wechat: "", address: "Portland, OR" },
     colors: { background: "#f6f5f0", text: "#26332a", accent: "#3f7d4e" },
     heroArt: "mountains",
+    modules: { ...DEFAULT_MODULES },
+    formEndpoint: "",
   },
   trade: {
-    brand: "海桥外贸",
-    tagline: "面向海外买家的批发与定制",
+    brand: "SeaBridge Trade",
+    tagline: "Wholesale and custom manufacturing for overseas buyers",
     description:
-      "海桥外贸为海外批发商与品牌方供货：OEM/ODM 定制、小单起订、全流程出口单证与物流跟进。",
+      "SeaBridge Trade supplies overseas wholesalers and brands: OEM/ODM production, low minimum orders, and end-to-end export documents and logistics follow-up.",
     services: [
-      { name: "OEM / ODM 定制", body: "按买家图纸与规格打样，7 天出首样。" },
-      { name: "小单起订", body: "首批 300 件起订，支持混款拼柜。" },
-      { name: "出口与物流", body: "报关单证、海运与空运方案全程跟进。" },
+      { name: "OEM / ODM production", body: "Samples made to your drawings and specs — first sample within 7 days." },
+      { name: "Low minimum orders", body: "First orders from 300 units, mixed styles in one container." },
+      { name: "Export & logistics", body: "Customs paperwork, sea and air freight options, followed to delivery." },
     ],
-    contact: { phone: "+86 571-8888-8888", email: "sales@haiqiao.example", wechat: "haiqiao-export", address: "宁波市鄞州区" },
+    contact: { phone: "+1 555-010-0888", email: "sales@seabridge.example", wechat: "", address: "Long Beach, CA" },
     colors: { background: "#f4f7fb", text: "#1e2b3c", accent: "#1f6fb2" },
     heroArt: "waves",
+    modules: { ...DEFAULT_MODULES },
+    formEndpoint: "",
   },
   design: {
-    brand: "白石设计",
-    tagline: "为小品牌做完整的视觉系统",
+    brand: "WhiteStone Studio",
+    tagline: "A complete visual system for small brands",
     description:
-      "白石设计工作室服务新品牌与小店：logo 与 VI、包装与菜单、门店物料，一套视觉从头管到尾。",
+      "WhiteStone Studio works with new brands and small shops: logo and identity, packaging and menus, retail collateral — one visual system managed end to end.",
     services: [
-      { name: "品牌 VI", body: "logo、字体、配色与使用规范，一次交付全套文件。" },
-      { name: "包装与印刷", body: "包装结构与印刷物料设计，跟印到出成品。" },
-      { name: "门店物料", body: "菜单、招牌、名片与展架，风格统一。" },
+      { name: "Brand identity", body: "Logo, type, color and usage rules, delivered as a complete kit." },
+      { name: "Packaging & print", body: "Packaging structure and print design, press-checked to the finished piece." },
+      { name: "Retail collateral", body: "Menus, signage, cards and displays in one consistent style." },
     ],
-    contact: { phone: "137-0000-0000", email: "hi@baishi.example", wechat: "baishi-design", address: "上海市徐汇区" },
+    contact: { phone: "555-010-0700", email: "hi@whitestone.example", wechat: "", address: "Austin, TX" },
     colors: { background: "#f7f4f1", text: "#2b2622", accent: "#b05c3f" },
     heroArt: "studio",
+    modules: { ...DEFAULT_MODULES },
+    formEndpoint: "",
   },
   software: {
-    brand: "简表软件",
-    tagline: "给小团队用的轻量工具",
+    brand: "LiteSheet",
+    tagline: "Lightweight tools for small teams",
     description:
-      "简表软件为 5–50 人团队做轻量数据工具：无需部署的在线表格应用、开放 API 与私有化导出。",
+      "LiteSheet builds lightweight data tools for teams of 5–50: spreadsheet apps that need no deployment, an open API, and export you can host yourself.",
     services: [
-      { name: "在线表格应用", body: "把表格变成团队协作的小应用，免部署。" },
-      { name: "开放 API", body: "REST API 与 webhook，接入现有系统。" },
-      { name: "数据导出", body: "随时导出全部数据，私有化不受限。" },
+      { name: "Web spreadsheet apps", body: "Turn a spreadsheet into a small team app — no deployment needed." },
+      { name: "Open API", body: "REST API and webhooks that plug into the systems you already run." },
+      { name: "Data export", body: "Export all of your data at any time; self-hosting is never restricted." },
     ],
-    contact: { phone: "", email: "support@jianbiao.example", wechat: "jianbiao", address: "深圳市南山区" },
+    contact: { phone: "", email: "support@litesheet.example", wechat: "", address: "" },
     colors: { background: "#f3f6fa", text: "#1c2430", accent: "#2563eb" },
     heroArt: "code",
+    modules: { ...DEFAULT_MODULES },
+    formEndpoint: "",
   },
   generic: {
-    brand: "示例企业",
-    tagline: "一句话，生成本站草稿",
-    description: "这是一个由筑页生成的企业站草稿：介绍业务、展示服务、留下联系方式，可继续编辑并导出。",
+    brand: "Example Business",
+    tagline: "One sentence is enough to start",
+    description: "A business site draft generated by the builder: introduces the business, shows its services and leaves contact details — ready to edit and export.",
     services: [
-      { name: "核心业务", body: "写清你主要卖什么、服务谁。" },
-      { name: "优势一", body: "写一条客户选你的理由。" },
-      { name: "联系与咨询", body: "写清怎么找到你。" },
+      { name: "Core service", body: "State clearly what you sell and who you serve." },
+      { name: "Why choose us", body: "One reason customers pick you over the alternative." },
+      { name: "Contact & inquiries", body: "Make it obvious how to reach you." },
     ],
     contact: { phone: "", email: "hello@example.com", wechat: "", address: "" },
     colors: { background: "#f4f6f8", text: "#222831", accent: "#2563eb" },
     heroArt: "mountains",
+    modules: { ...DEFAULT_MODULES },
+    formEndpoint: "",
   },
 };
 
@@ -116,29 +157,30 @@ export function presetFor(industry: IndustryId): SiteSpec {
   return { industry, ...PRESETS[industry] };
 }
 
-/** 行业关键词 → 推断行业（按命中数取最多者） */
+/** Industry keywords → inferred industry (the industry with the most hits). */
 const INDUSTRY_HINTS: { industry: IndustryId; words: string[] }[] = [
-  { industry: "trade", words: ["外贸", "出口", "跨境", "批发", "询盘", "B2B", "b2b", "工厂", "供货", "OEM", "odm", "阿里", "亚马逊"] },
-  { industry: "design", words: ["设计", "工作室", "摄影", "视觉", "品牌设计", "装修", "室内", "插画", "画"] },
-  { industry: "software", words: ["软件", "SaaS", "saas", "App", "app", "应用", "开发者", "系统", "工具", "小程序", "IT", "科技"] },
-  { industry: "garden", words: ["庭院", "园艺", "花园", "绿植", "院子", "阳台", "景观", "养护"] },
+  { industry: "trade", words: ["外贸", "出口", "跨境", "批发", "询盘", "B2B", "b2b", "工厂", "供货", "OEM", "ODM", "odm", "阿里", "亚马逊", "export", "wholesale", "factory", "supplier", "overseas", "freight", "trading"] },
+  { industry: "design", words: ["设计", "工作室", "摄影", "视觉", "品牌设计", "装修", "室内", "插画", "画", "design", "studio", "photography", "illustration", "interior", "branding", "visual"] },
+  { industry: "software", words: ["软件", "SaaS", "saas", "App", "app", "应用", "开发者", "系统", "工具", "小程序", "IT", "科技", "software", "developer", "platform", "web app", "tool", "tech"] },
+  { industry: "garden", words: ["庭院", "园艺", "花园", "绿植", "院子", "阳台", "景观", "养护", "garden", "gardening", "landscap", "plants", "planting", "yard", "courtyard", "balcony", "lawn", "greenery"] },
 ];
 
-/** 主图关键词（配色与行业无关时可单独指定） */
+/** Hero-art keywords (art can differ from the industry's default). */
 const ART_HINTS: { art: HeroArtId; words: string[] }[] = [
-  { art: "waves", words: ["海", "船", "港", "外贸", "跨境", "出口"] },
-  { art: "studio", words: ["设计", "画", "视觉", "摄影"] },
-  { art: "code", words: ["软件", "代码", "SaaS", "saas", "应用", "系统", "工具"] },
-  { art: "mountains", words: ["山", "庭院", "园艺", "自然", "景观"] },
+  { art: "waves", words: ["海", "船", "港", "外贸", "跨境", "出口", "sea", "ocean", "ship", "port", "export", "freight", "harbor", "harbour"] },
+  { art: "studio", words: ["设计", "画", "视觉", "摄影", "design", "studio", "visual", "photography", "art"] },
+  { art: "code", words: ["软件", "代码", "SaaS", "saas", "应用", "系统", "工具", "software", "code", "app", "developer", "platform", "tool"] },
+  { art: "mountains", words: ["山", "庭院", "园艺", "自然", "景观", "mountain", "garden", "nature", "landscape", "outdoor"] },
 ];
 
 const BRAND_SUFFIXES = ["工作室", "公司", "品牌", "店"];
 const BRAND_ACTION_WORDS = ["做", "建", "生成", "搭", "开", "的网站", "官网", "展示站点", "网站", "页面"];
 const LEAD_WORDS = ["帮我", "帮", "给", "为", "我要", "我想", "需要", "想"];
 
-/** 从一句话里取品牌名：优先取行业后缀词（工作室/公司/店）结尾的完整短语，
- * 没有后缀词时取首个动作词之前的短语；再去掉开头的助词（最多 12 字）。 */
-function guessBrand(sentence: string): string {
+/** Brand name from a one-sentence brief: prefer a phrase ending in an industry
+ *  suffix word; otherwise take the phrase before the first action word; strip
+ *  leading particles (max 12 characters). */
+function guessBrandZh(sentence: string): string {
   let s = sentence.trim();
   for (const w of LEAD_WORDS) {
     if (s.startsWith(w)) {
@@ -168,9 +210,29 @@ function guessBrand(sentence: string): string {
   return name.length >= 1 && name.length <= 12 ? name : "";
 }
 
+// English briefs: "Make a website for Acme Design Studio showing our portfolio."
+const EN_TRAILING = /\b(?:website|web\s*site|site|page|landing\s+page)\b/gi;
+const EN_CUT = /\s+(?:showing|show|showcasing|that|which|with|featuring|featuring|displaying|including|selling|to|and|so|i|we|,|\.|!|\?|;|:)/i;
+const EN_LEAD =
+  /^(?:please\s+|hey\s+|hi\s+)?(?:(?:help\s+(?:me\s+)?)|(?:i\s+(?:want|need|would\s+like)\s+(?:a|an|the)?\s*)|(?:we\s+(?:want|need)\s+(?:a|an|the)?\s*))?(?:build|make|create|generate|design|set\s+up)?\s*(?:a\s+|an\s+|the\s+|my\s+|our\s+)?/i;
+
+/** Brand name from an English brief: strip the lead verbs, cut the phrase after
+ *  "for"/"of", and stop at the first describing clause (max 32 characters). */
+function guessBrandEn(sentence: string): string {
+  let s = sentence.trim().replace(EN_LEAD, "");
+  s = s.replace(/^(?:a\s+|an\s+|the\s+)?(?:website|web\s*site|site|page|landing\s*page)\s+(?:for|of)\s+/i, "");
+  const forAt = s.match(/\b(?:for|of)\s+/i);
+  if (forAt && forAt.index !== undefined && forAt.index < 40) s = s.slice(forAt.index + forAt[0].length);
+  const cut = s.search(EN_CUT);
+  if (cut > 0) s = s.slice(0, cut);
+  s = s.replace(EN_TRAILING, "").replace(/[\s,.;:!?"'（）()「」]+$/g, "").trim();
+  return s.length >= 2 && s.length <= 32 ? s : "";
+}
+
 /**
- * 一句话生成站点草稿：按关键词推断行业与主图，从句中取品牌名（取不到时
- * 用该行业的示例品牌）。全部在本机推断，无网络请求。
+ * Generate a site draft from a one-sentence brief: infer industry and hero art
+ * from keywords, take the brand name from the sentence (falling back to the
+ * industry's sample brand). Inference is local; there are no network requests.
  */
 export function generateFromSentence(sentence: string): SiteSpec {
   const s = sentence.trim();
@@ -193,7 +255,7 @@ export function generateFromSentence(sentence: string): SiteSpec {
     }
   }
   if (art) spec.heroArt = art;
-  const brand = guessBrand(s);
+  const brand = guessBrandZh(s) || guessBrandEn(s);
   if (brand) spec.brand = brand;
   return spec;
 }

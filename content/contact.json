@@ -1,11 +1,11 @@
 {
-  "title": "联系本站 — 独立站网页开发",
-  "description": "测算结果异常、功能建议或扣费疑问，都可通过本页表单留言给站长；说明所用工具、输入内容与期望结果，更便于核对。",
-  "h1": "联系本站",
-  "heroText": "本站由站长独立运营，页面下方的表单会直接把留言送到站长手上。写得越具体，越容易核对与回复。",
+  "title": "Contact the site — Indie Web Dev",
+  "description": "Got a wrong result, a feature suggestion or a billing question? Leave a message for the site owner through the form on this page; name the tool you used, your inputs and the result you expected, and it is much easier to check and answer.",
+  "h1": "Contact the site",
+  "heroText": "This site is run independently by its owner, and the form below sends your message straight to them. The more specific you are, the easier it is to check and reply.",
   "ctas": [
     {
-      "label": "查看价格方案",
+      "label": "See plans and pricing",
       "href": "/pricing/",
       "primary": false
     }
@@ -13,49 +13,49 @@
   "sections": [
     {
       "id": "what-to-write",
-      "title": "可以写什么",
-      "body": "每类留言附上对应信息，问题就能一次性说清。",
+      "title": "What to write",
+      "body": "Include the matching details for your kind of message and your question can be settled in one round.",
       "items": [
         {
-          "title": "结果看起来不对",
-          "body": "附上你在[成本测算器](/)或 [GEO 体检](/geo-workbench/)里填的输入、得到的数值和你预期的结果，站长按同一输入复算核对。"
+          "title": "A result looks wrong",
+          "body": "Attach the inputs you entered in the [cost calculator](/) or the [GEO audit](/geo-workbench/), the numbers you got and the result you expected; the owner re-runs the same inputs to check."
         },
         {
-          "title": "功能建议",
-          "body": "说明你想完成的任务和现在卡住的一步；缺的常量、行业或建站平台报价也可以直接提出。"
+          "title": "A feature suggestion",
+          "body": "Describe the task you want to finish and the step where you are stuck; you can also request a missing constant, industry or platform price directly."
         },
         {
-          "title": "付费与扣费",
-          "body": "写明扣费大致时间、所用方案（月付或年付）和问题本身，站长会逐条核对。"
+          "title": "Payment and billing",
+          "body": "State roughly when the charge happened, which plan you were on (monthly or annual) and the problem itself; the owner checks each item one by one."
         },
         {
-          "title": "隐私与删除",
-          "body": "要求删除数据时，说明涉及的账号或设备，处理方式见[隐私说明](/privacy/)。"
+          "title": "Privacy and deletion",
+          "body": "When you ask for data to be deleted, name the account or device involved; how it is handled is described in the [privacy notice](/privacy/)."
         }
       ]
     },
     {
       "id": "cannot-help",
-      "title": "本站不承接的事",
-      "body": "本站不提供建站开发外包，也不是任何 SaaS 建站平台的官方客服；你在某个建站平台下的订单、退款或账号问题，请直接联系对应服务商。"
+      "title": "What this site does not take on",
+      "body": "This site does not offer outsourced site development, and it is not the official support desk of any hosted store platform; for orders, refunds or account issues on a store platform, contact that provider directly."
     },
     {
       "id": "how",
-      "title": "怎么写更有效",
-      "body": "留言里写明：你在用哪个工具、输入了什么、期望得到什么；付费问题再加扣费时间。不用留电话，表单回复即可。"
+      "title": "How to write an effective message",
+      "body": "In your message, say which tool you were using, what you entered and what you expected; for billing questions, add when the charge happened. No phone number needed — the form's reply is enough."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "联系本站",
+    "headline": "Contact the site",
     "author": {
       "@type": "Organization",
-      "name": "独立站网页开发"
+      "name": "Indie Web Dev"
     },
     "publisher": {
       "@type": "Organization",
-      "name": "独立站网页开发"
+      "name": "Indie Web Dev"
     }
   }
 }

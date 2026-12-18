@@ -99,6 +99,38 @@ export function trackExport(format: string): void {
   track("export", { attempt_id: attempt(), format });
 }
 
+// —— Named conversion events (orq_r1uft78u52) ——
+// One event per success, fired at the success point only; a failed attempt
+// never reports success. Anonymous action labels only: never an email, URL,
+// question or answer. No new trackers — these reuse track() and the backend's
+// allowed event names, and still honour the visitor's privacy choice via
+// mayReport() at the POST layer.
+
+/** A builder draft was generated successfully. */
+export function trackGeneration(tool: string): void {
+  track("generation", { attempt_id: attempt(), tool });
+}
+
+/** A diagnosis (GEO audit) completed successfully. */
+export function trackDiagnosisSuccess(tool: string): void {
+  track("diagnosis_success", { attempt_id: attempt(), tool });
+}
+
+/** A sample/draft was saved successfully. */
+export function trackSampleSaved(tool: string): void {
+  track("sample_saved", { attempt_id: attempt(), tool });
+}
+
+/** A valid re-test (repeat audit of the same target) completed successfully. */
+export function trackValidRetest(tool: string): void {
+  track("valid_retest", { attempt_id: attempt(), tool });
+}
+
+/** The consultation backend confirmed a consult request. */
+export function trackConsultConfirmed(): void {
+  track("consult_confirmed", { attempt_id: attempt() });
+}
+
 /** 结果或失败之后的第一个动作，一次 job 报一条 tool_job（next 是那个动作）。 */
 export function trackToolJob(next: string, extra: EventProps = {}): void {
   if (!jobActive || jobNextReported) return;
