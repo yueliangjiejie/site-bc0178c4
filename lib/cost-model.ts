@@ -18,20 +18,20 @@ export type Market = "us-ca" | "eu" | "sea";
 export const OBSERVED_AT = "2026-11-30";
 
 export const SOURCES = {
-  shopify: { label: "shopify.com/zh/pricing", url: "https://www.shopify.com/zh/pricing" },
+  shopify: { label: "shopify.com/pricing", url: "https://www.shopify.com/pricing" },
   namecheap: { label: "namecheap.com/domains", url: "https://www.namecheap.com/domains/" },
-  themeforest: { label: "themeforest.net（Flatsome 主题）", url: "https://themeforest.net/item/flatsome-multipurpose-responsive-woocommerce-theme" },
-  hosting: { label: "hostinger.com（Premium 托管）", url: "https://www.hostinger.com/" },
-  szlogic: { label: "szlogic.net（WordPress 技术维护）", url: "https://szlogic.net/" },
+  themeforest: { label: "themeforest.net (Flatsome theme)", url: "https://themeforest.net/item/flatsome-multipurpose-responsive-woocommerce-theme" },
+  hosting: { label: "hostinger.com (Premium hosting)", url: "https://www.hostinger.com/" },
+  szlogic: { label: "szlogic.net (WordPress maintenance)", url: "https://szlogic.net/" },
 } as const;
 
 export type SourceRef = { label: string; url: string };
 
 /** The card rate each market is computed with: 比例费率 + 每笔固定费（美元）. */
 export const CARD_RATES: Record<Market, { pct: number; fixed: number; label: string }> = {
-  "us-ca": { pct: 0.029, fixed: 0.3, label: "2.9% + US$0.30/笔" },
-  eu: { pct: 0.029, fixed: 0.32, label: "2.9% + US$0.32/笔" },
-  sea: { pct: 0.033, fixed: 0.3, label: "3.3% + US$0.30/笔" },
+  "us-ca": { pct: 0.029, fixed: 0.3, label: "2.9% + US$0.30/txn" },
+  eu: { pct: 0.029, fixed: 0.32, label: "2.9% + US$0.32/txn" },
+  sea: { pct: 0.033, fixed: 0.3, label: "3.3% + US$0.30/txn" },
 };
 
 /** Shopify Basic, 按年支付视图 US$29/月. */

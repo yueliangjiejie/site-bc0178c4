@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { uiStringsFor } from "@/lib/ui-strings";
 import "../native/site-extra.css";
 
 // 内联文案里的 [文字](链接) 渲染为站内链接；其余文字原样输出。
@@ -54,7 +55,8 @@ function tableCaptionBase(cap: string): string {
     .trim();
 }
 
-export function Blocks({ section }: { section: SectionShape }): ReactNode {
+export function Blocks({ section, language }: { section: SectionShape; language?: string }): ReactNode {
+  const t = uiStringsFor(language ?? "en");
   const tbl = section.table;
   const cap = tbl ? tableCaptionBase(tbl.caption ?? "") : "";
   const inner = (
@@ -86,7 +88,7 @@ export function Blocks({ section }: { section: SectionShape }): ReactNode {
             <figcaption className="fnote">
               {cap}
               {cap ? " " : null}
-              <time dateTime={tbl.lastCheckedAt}>取数日期 {tbl.lastCheckedAt}</time>
+              <time dateTime={tbl.lastCheckedAt}>{t.dateLabel} {tbl.lastCheckedAt}</time>
             </figcaption>
           ) : cap ? (
             <figcaption className="fnote">{cap}</figcaption>
@@ -127,7 +129,7 @@ export function Blocks({ section }: { section: SectionShape }): ReactNode {
           <p className="figure-credit">
             {img.credit}
             {img.sourceUrl ? (
-              <> · <a href={img.sourceUrl} target="_blank" rel="noopener noreferrer">来源页</a></>
+              <> · <a href={img.sourceUrl} target="_blank" rel="noopener noreferrer">{t.sourcePage}</a></>
             ) : null}
           </p>
         ) : null}

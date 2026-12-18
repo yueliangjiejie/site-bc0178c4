@@ -11,10 +11,10 @@
 
 import { useMemo, useRef, useState } from "react";
 import {
-  ADVICE,
   CHECKLIST_KEYS,
   OBSERVED_AT,
   computeCost,
+  fmt,
   formatMessage,
   usd,
   type BizType,
@@ -33,6 +33,23 @@ function positive(n: string): boolean {
 }
 
 const CHECKLIST_STORAGE_KEY = "bss-launch-checklist";
+
+// Ledger labels and the advice line come from ui-strings so the English
+// default and the /zh/ pages each render their own wording; the cost model
+// keeps numbers and sources only.
+const ROW_UI: Record<string, "rowSaasPlan" | "rowTheme" | "rowDomain" | "rowHosting" | "rowMaint" | "rowCard"> = {
+  "saas-plan": "rowSaasPlan",
+  theme: "rowTheme",
+  domain: "rowDomain",
+  hosting: "rowHosting",
+  maint: "rowMaint",
+  card: "rowCard",
+};
+const ADVICE_UI: Record<BizType, "adviceB2c" | "adviceB2b" | "adviceSubscription"> = {
+  b2c: "adviceB2c",
+  b2b: "adviceB2b",
+  subscription: "adviceSubscription",
+};
 
 export default function BuildCostTool({ t, onResult }: { t: UiStrings; onResult?: (input: InputState) => void }) {
   const [input, setInput] = useState<InputState>(DEFAULT_INPUT);
@@ -94,14 +111,14 @@ export default function BuildCostTool({ t, onResult }: { t: UiStrings; onResult?
   }
 
   const checklistText = useMemo(() => {
-    const lines: string[] = [`${t.exportTitle}（取数日期 ${OBSERVED_AT}）`, ""];
+    const lines: string[] = [`${t.exportTitle} (${t.dateLabel} ${OBSERVED_AT})`, ""];
     if (result && usedInput) {
       lines.push(
-        `${t.rowGmv}：${usd(result.gmv)}／年`,
-        `${t.ledgerSaas} ${t.firstYear}：${usd(result.saasFirst)}；${t.threeYear}：${usd(result.saasThree)}`,
-        `${t.ledgerSelf} ${t.firstYear}：${usd(result.selfFirst)}；${t.threeYear}：${usd(result.selfThree)}`,
+        `${t.rowGmv}: ${usd(result.gmv)}${t.perYear}`,
+        `${t.ledgerSaas} ${t.firstYear}: ${usd(result.saasFirst)}; ${t.threeYear}: ${usd(result.saasThree)}`,
+        `${t.ledgerSelf} ${t.firstYear}: ${usd(result.selfFirst)}; ${t.threeYear}: ${usd(result.selfThree)}`,
         "",
-        t.checklistTitle + "：",
+        t.checklistTitle + ":",
       );
     }
     for (const key of CHECKLIST_KEYS) lines.push(`[${checked.includes(key) ? "x" : " "}] ${t[key as keyof UiStrings]}`);
@@ -233,7 +250,7 @@ export default function BuildCostTool({ t, onResult }: { t: UiStrings; onResult?
               <div className="table-wrap">
                 <table>
                   <caption className="fnote">
-                    {t.dateLabel} {OBSERVED_AT} · {t.rowGmv} {usd(result.gmv)}／年（{t.gmvNote}）· {result.rateLabel}
+                    {t.dateLabel} {OBSERVED_AT} · {t.rowGmv} {usd(result.gmv)}{t.gmvUnit}{t.gmvNote}{t.gmvUnitEnd} · {result.rateLabel}
                   </caption>
                   <thead>
                     <tr>
@@ -247,8 +264,12 @@ export default function BuildCostTool({ t, onResult }: { t: UiStrings; onResult?
                     {result.rows.map((row) => (
                       <tr key={row.key}>
                         <th scope="row">
-                          {row.label}
-                          {row.note ? <span className="fnote">{row.note}</span> : null}
+                          {t[ROW_UI[row.key] ?? "rowSaasPlan"]}
+                          {row.key === "maint" && usedInput ? (
+                            <span className="fnote">{formatMessage(t.noteMaint, { sku: usedInput.sku })}</span>
+                          ) : row.key === "card" && result ? (
+                            <span className="fnote">{formatMessage(t.noteCard, { gmv: fmt(result.gmv) })}</span>
+                          ) : null}
                         </th>
                         <td className="num">{row.saas !== undefined ? usd(row.saas) : "—"}</td>
                         <td className="num">
@@ -287,7 +308,7 @@ export default function BuildCostTool({ t, onResult }: { t: UiStrings; onResult?
 
               <div className="advice">
                 <h4>{t.adviceTitle}</h4>
-                <p>{ADVICE[advice]}</p>
+                <p>{t[ADVICE_UI[advice]]}</p>
               </div>
 
               <div className="checklist">
