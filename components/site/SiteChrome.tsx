@@ -4,11 +4,14 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { SiteConfig } from "@/lib/site-config";
+import { AccountArea } from "@/components/AccountArea";
 import { uiStringsFor } from "@/lib/ui-strings";
 import "./site-chrome.css";
 
 // 本站的页眉与页脚。每个页面渲染它们；aria-current 跟随当前路径。
-// 免费首发：页眉与手机菜单不渲染任何账号/登录控件（登录未接通），无 Sign in 入口。文案全部走 ui-strings。
+// 账号区：登录已接通（/api/auth/config 报 sign_in_ready），桌面顶栏与手机菜单
+// 渲染 AccountArea（未登录显示 Sign in with Google，已登录显示昵称与退出）。
+// 仍不渲染任何收款控件；免费工具不需登录。文案全部走 ui-strings。
 const FALLBACK_NAME = "独立站网页开发";
 
 // Chrome 文案的英文开关：route.language === "en" 时（GEO 工作台页），
@@ -67,6 +70,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
           ))}
         </nav>
         <Link href="/#tool" className="btn btn-secondary nav-cta">{t.navBackToTool}</Link>
+        <AccountArea />
         <details className="nav-menu">
           <summary aria-label={t.menuOpenAria}>{t.menuOpen}</summary>
           <div className="menu-panel">
@@ -86,6 +90,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
               </Fragment>
             ))}
             <Link href="/#tool">{t.navBackToTool}</Link>
+            <AccountArea layout="list" />
           </div>
         </details>
       </div>

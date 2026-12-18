@@ -355,6 +355,7 @@ export default function GeoVisibilityPanel() {
   const liveRequestIdRef = useRef<{ question: string; id: string } | null>(null);
 
   async function recordLive() {
+    if (account.status !== "signed-in" || channelReady !== true) return;
     setNotice("");
     const errs = conditionsValid();
     setErrors(errs);
@@ -404,7 +405,12 @@ export default function GeoVisibilityPanel() {
         liveRequestIdRef.current = null;
         setNotice(`Live sample recorded — the server confirmed a real web search ran before storing it (${entry.sources.length} citation(s) returned).`);
       } else {
-        const error = data?.error ?? "";
+          // The server answered with an explicit refusal (not a network
+          // failure): the operation did not run, so release this operation's
+          // request id and let the next attempt send a fresh one. A network
+          // error keeps the id in the catch below so a retry reuses it.
+          liveRequestIdRef.current = null;
+          const error = data?.error ?? "";
         const notes: Record<string, string> = {
           openrouter_not_connected:
             "Not measured: automatic sampling is not connected on this site yet. Record a real answer manually below instead.",
@@ -659,22 +665,42 @@ export default function GeoVisibilityPanel() {
           <button type="button" className="btn btn-primary" onClick={recordManual} disabled={liveBusy}>
             Record sample (Manually recorded)
           </button>
-          <button type="button" className="btn btn-secondary" onClick={() => void recordLive()} disabled={liveBusy || channelReady === false}>
+          <button type="button" className="btn btn-secondary" onClick={() => void recordLive()} disabled={liveBusy || account.status !== "signed-in" || channelReady !== true}>
             {liveBusy ? "Sampling…" : "Run a live sample"}
           </button>
         </div>
+        {channelReady === false && (
+          <p className="geo-note-small" data-shipsite-sampling="unavailable">
+            Live sampling unavailable: the site&apos;s sampling channel is not connected right now, so live samples stay
+            &quot;Not measured&quot; — manual recording above is the way to record real measurements.
+          </p>
+        )}
         {account.status === "signed-in" ? (
           <p className="geo-note-small" data-shipsite-account="signed-in">
-            Signed in as {account.user.email}. Live samples below run through the site&apos;s server sampling channel
-            under this account&apos;s daily quota.
+            Signed in as {account.user.email}.{" "}
+            {channelReady === false
+              ? "Live sampling is unavailable right now (see the note above) — record real measurements manually instead."
+              : "Live samples below run through the site&apos;s server sampling channel under this account&apos;s daily quota."}
           </p>
         ) : (
           <p className="geo-note-small" data-shipsite-account="signed-out">
-            {account.status === "loading"
-              ? "Checking sign-in…"
-              : channelReady === false
-                ? "Live sampling unavailable: the site's sampling channel is not connected right now, so live samples stay \"Not measured\" — manual recording above is the way to record real measurements."
-                : "Live samples need a signed-in account. Your test conditions are kept in this tab and restored when you come back from sign-in — manual recording above is the way to record real measurements meanwhile."}
+            {account.status === "loading" ? (
+              "Checking sign-in…"
+            ) : account.signInReady ? (
+              <>
+                Live samples need a signed-in account.{" "}
+                <a
+                  data-shipsite-google-login="true"
+                  href="/api/auth/google/start?returnTo=%2Fgeo-workbench%2F%23visibility"
+                >
+                  Sign in with Google
+                </a>{" "}
+                — your test conditions are kept in this tab and restored when you come back from sign-in. Manual
+                recording above is the way to record real measurements meanwhile.
+              </>
+            ) : (
+              "Live samples need a signed-in account, and sign-in is not connected on this site yet — manual recording above is the way to record real measurements meanwhile."
+            )}
           </p>
         )}
         {restoredFromTab && (

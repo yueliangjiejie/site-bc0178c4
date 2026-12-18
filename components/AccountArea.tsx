@@ -6,8 +6,9 @@
 // <AccountArea layout="list" /> in the phone menu. Its look is the site's: the CSS variables its globals.css defines
 // (--accent, --on-accent, --surface, --text, --text-muted, --line, --radius, --radius-control); every word is a prop.
 //
-//   - Signed out: nothing renders (free-first launch: sign-in is not connected yet, free use needs no
-//     account, and a paid plan stays "Coming soon" with nothing to buy today).
+//   - Signed out: when the Worker reports sign-in ready (GET /api/auth/config, sign_in_ready), a real
+//     "Sign in with Google" link (data-shipsite-google-login) to /api/auth/google/start?returnTo=…;
+//     payments stay closed and free use still needs no account. Not ready: nothing renders.
 //   - Signed in: the avatar (the Google picture, else the initial) and the name or the email before the @
 //     (data-shipsite-account), opening a menu: the plan, Manage subscription (/api/pay/portal) for a subscriber or
 //     Upgrade (/pricing/) on the free plan, and Sign out (POST /api/auth/logout with X-Requested-With: fetch,
@@ -110,6 +111,8 @@ export function useAccount(): Account {
 }
 
 export type AccountAreaLabels = {
+  /** The signed-out entry's words, e.g. "Sign in with Google". */
+  signIn: string;
   signOut: string;
   manage: string;
   upgrade: string;
@@ -120,6 +123,7 @@ export type AccountAreaLabels = {
 };
 
 const ENGLISH: AccountAreaLabels = {
+  signIn: "Sign in with Google",
   signOut: "Sign out", manage: "Manage subscription", upgrade: "Upgrade",
   account: "Account", plan: (name) => `Plan: ${name}`,
 };
@@ -139,6 +143,7 @@ const look: Record<string, CSSProperties> = {
   area: { position: "relative", display: "inline-flex", alignItems: "center", marginInlineStart: "auto" },
   list: { display: "grid", gap: "8px", width: "100%" },
   trigger: { display: "inline-flex", alignItems: "center", gap: "8px", minHeight: "40px", padding: "4px 10px 4px 4px", border: "1px solid var(--line, rgba(127, 127, 127, 0.35))", borderRadius: "999px", background: "transparent", color: "var(--text, inherit)", font: "inherit", cursor: "pointer", maxWidth: "220px" },
+  signIn: { display: "inline-flex", alignItems: "center", gap: "8px", minHeight: "40px", padding: "4px 14px", border: "1px solid var(--line, rgba(127, 127, 127, 0.35))", borderRadius: "999px", background: "transparent", color: "var(--text, inherit)", font: "inherit", textDecoration: "none", cursor: "pointer" },
   avatar: { flex: "0 0 auto", display: "inline-grid", placeItems: "center", width: "32px", height: "32px", borderRadius: "999px", overflow: "hidden", background: "var(--accent, CanvasText)", color: "var(--on-accent, Canvas)", fontWeight: 700, fontSize: "0.875rem" },
   name: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" },
   menu: { position: "absolute", insetInlineEnd: 0, top: "calc(100% + 8px)", zIndex: 50, display: "grid", gap: "2px", minWidth: "220px", padding: "8px", background: "var(--surface, Canvas)", color: "var(--text, CanvasText)", border: "1px solid var(--line, rgba(127, 127, 127, 0.35))", borderRadius: "var(--radius, 12px)", boxShadow: "0 12px 32px rgba(0, 0, 0, 0.16)" },
@@ -171,8 +176,13 @@ export function AccountArea(props: AccountAreaProps) {
 export function AccountAreaView({ account, layout = "menu", labels, planName, pricingHref = "/pricing/", portalHref = "/api/pay/portal", className }: AccountAreaProps & { account: Account }) {
   const words = { ...ENGLISH, ...labels };
   const [open, setOpen] = useState(false);
+  const [returnTo, setReturnTo] = useState("/");
   const menuId = useId();
   const root = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const loc = window.location.pathname + window.location.search + window.location.hash;
+    if (loc) setReturnTo(loc);
+  }, []);
   useEffect(() => {
     if (!open) return;
     const away = (event: MouseEvent) => { if (!root.current?.contains(event.target as Node)) setOpen(false); };
@@ -184,11 +194,27 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
   const leave = useCallback(() => { setOpen(false); void signOut(); }, []);
 
   if (account.status !== "signed-in") {
-    // Free-first launch: sign-in and payments are not connected yet, so a
-    // signed-out visitor sees no account control at all — free use needs no
-    // account, and there is nothing to sign in to today. A later change turns
-    // sign-in on; the signed-in area below stays ready for it.
-    return null;
+    if (account.status !== "signed-out" || !account.signInReady) return null;
+    // Google sign-in is connected (the Worker reports sign_in_ready on /api/auth/config), so a
+    // signed-out visitor gets the real sign-in entry; payments stay closed and free use needs no
+    // account. The signed-in area below stays exactly as it was.
+    const signIn = (
+      <a data-shipsite-google-login="true" href={`/api/auth/google/start?returnTo=${encodeURIComponent(returnTo)}`} style={look.signIn}>
+        {words.signIn}
+      </a>
+    );
+    if (layout === "list") {
+      return (
+        <div className={className} data-shipsite-account="signed-out" style={look.list}>
+          {signIn}
+        </div>
+      );
+    }
+    return (
+      <div className={className} data-shipsite-account="signed-out" style={look.area}>
+        {signIn}
+      </div>
+    );
   }
 
   const { user, plan, subscription } = account;
