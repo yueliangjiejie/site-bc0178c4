@@ -5,12 +5,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { SiteConfig } from "@/lib/site-config";
 import { uiStringsFor } from "@/lib/ui-strings";
-import { AccountArea } from "@/components/AccountArea";
 import "./site-chrome.css";
 
 // 本站的页眉与页脚。每个页面渲染它们；aria-current 跟随当前路径。
-// 页眉右侧与手机菜单带账号区（AccountArea）：未登录显示 Sign in（按 /api/auth/config 的
-// sign_in_ready 决定可点或「登录即将开放」），登录后显示头像与账户菜单。文案全部走 ui-strings。
+// 免费首发：页眉与手机菜单不渲染任何账号/登录控件（登录未接通），无 Sign in 入口。文案全部走 ui-strings。
 const FALLBACK_NAME = "独立站网页开发";
 
 // Chrome 文案的英文开关：route.language === "en" 时（GEO 工作台页），
@@ -36,12 +34,6 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
   const groups = config.navGroups ?? [];
   const t = uiStringsFor(config.language);
   const withContact = [...links, { label: t.navContact, href: "/contact/" }];
-  const accountLabels = {
-    signIn: t.accSignIn, comingSoon: t.accComingSoon, signOut: t.accSignOut,
-    manage: t.accManage, upgrade: t.accUpgrade, account: t.accLabel,
-    plan: (name: string) => name,
-  };
-  const planNameOf = (id: string) => (t.planNames as Record<string, string>)[id] ?? id;
   const cur = (href: string) => (pathname === href || (href !== "/" && pathname.startsWith(href)) ? "page" : undefined);
   return (
     <header className="site-header">
@@ -75,7 +67,6 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
           ))}
         </nav>
         <Link href="/#tool" className="btn btn-secondary nav-cta">{t.navBackToTool}</Link>
-        <AccountArea labels={accountLabels} planName={planNameOf} />
         <details className="nav-menu">
           <summary aria-label={t.menuOpenAria}>{t.menuOpen}</summary>
           <div className="menu-panel">
@@ -94,7 +85,6 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
                 ))}
               </Fragment>
             ))}
-            <AccountArea layout="list" labels={accountLabels} planName={planNameOf} />
             <Link href="/#tool">{t.navBackToTool}</Link>
           </div>
         </details>

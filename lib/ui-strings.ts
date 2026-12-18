@@ -165,8 +165,6 @@ const zh = {
   proposalWorkaround: "测算结果与上线清单不受影响，仍可复制或下载。",
 
   // 页眉的账单入口文案
-  accSignIn: "登录",
-  accComingSoon: "登录即将开放",
   accSignOut: "退出登录",
   accManage: "管理订阅",
   accUpgrade: "升级专业版",
@@ -561,8 +559,6 @@ const primary = {
   proposalWorkaround: "The calculation results and launch checklist are unaffected — you can still copy or download them.",
 
   // header account entry
-  accSignIn: "Sign in",
-  accComingSoon: "Sign-in coming soon",
   accSignOut: "Sign out",
   accManage: "Manage subscription",
   accUpgrade: "Upgrade to Pro",
