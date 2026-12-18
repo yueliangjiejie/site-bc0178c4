@@ -21,6 +21,7 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 - 2026-11-30 · 自建路线的三年总额不等于首年×3：域名与主题只计首年，主机与卡费率乘 3。默认示例（客单 US$40、150 单/月、6 个 SKU）自建首年 US$4,931.08、三年 US$14,675.24，SaaS 首年 US$2,976.00、三年 US$8,928.00，差额 US$1,955.08。 — why: 一次性行只计首年，QA 会按渲染数字核对；按「首年×3」写会与页面自己的明细自相矛盾。 (from run_166e47a0-149-design)
 
 ## Product decisions
+- 2026-12-18 · 2026-12-18 自动跟进复核：/cost-guide/ 正式站 HTTP 200、标题与摘要完整、robots index,follow、canonical 正确；导航「指南」分组含「建站费用指南」入口；正文与首页免费成本测算器、卡费率计算器（/payment-fees/）互链，导航含 /methodology/、/saas-vs-wordpress/、/launch-checklist/ 入口；全文只有费用构成与算法，无任何具体 — why: 费用指南页源码补丁的自动跟进核验与当日增长日志 (from dijiang:turn_22a1561758624d58bb26)
 - 2026-12-18 · 2026-12-18 复核：/cost-guide/（独立站建站费用指南）在正式站正常——HTTP 200、可收录（index,follow、canonical 正确）、导航「指南」分组含「建站费用指南」入口、与首页测算器、卡费率计算器（/payment-fees/）、SaaS 与自建（/saas-vs-wordpress/）、上线流程清单（/launch-checklist/）互链齐全；全文只有费用构成与算法，无任何具体价格、档位或收 — why: 费用指南页上线后的正式站复核与当日增长日志 (from dijiang:turn_13bc3effe9af40ee955a)
 - 2026-12-18 · 2026-12-18 复核：/cost-guide/（独立站建站费用指南）正式站核验通过——HTTP 200、导航含「建站费用指南」入口、正文含指向 /、/methodology/、/saas-vs-wordpress/、/launch-checklist/ 及卡费率计算器的互链、全文无价格或收费方式（金额一律引导首页免费成本测算器）。 — why: 记录费用指南页上线后的正式站复核结果 (from dijiang:turn_35102179b9a84b0b88a5)
 - 2026-12-18 · 2026-12-18 增长日志：复核 /cost-guide/（独立站建站费用指南）正式站核验通过——HTTP 200、robots index,follow、canonical 正确、导航「指南」分组含「建站费用指南」入口、正文与首页免费成本测算器及卡费率计算器互链（此前 12-17 已核验 /methodology/、/saas-vs-wordpress/、/payment-fees/、/launch-checklist/ 五页互链 — why: 记录费用指南页的正式站复核结果与当日增长状态 (from dijiang:turn_dc37ac82d4a14861b363)

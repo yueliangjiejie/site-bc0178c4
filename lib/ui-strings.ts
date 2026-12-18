@@ -250,6 +250,7 @@ const zh = {
   contactOk: "已收到，消息已保存，我们会尽快回复。",
   contactFail: "发送失败，请稍后再试，或直接写信到页脚邮箱。",
   contactRequired: "请填写邮箱和正文，才能回复你。",
+  contactFormHeading: "留言表单",
 
   // 通用：跳转链接与 FAQ 标题；列表分隔符与报告空态/错误
   skipLink: "跳到主内容",
@@ -637,16 +638,17 @@ const primary = {
 
   // contact form
   fName: "Name",
-  fEmail: "Email (so we can reply)",
-  fMessage: "What you'd like checked or added",
+  fEmail: "Email address for our reply",
+  fMessage: "How can we help?",
   phName: "Your name",
   phEmail: "you@example.com",
-  phMessage: "Name the specific constant and date, or the kind of cost you'd like us to add.",
-  btnSend: "Send",
+  phMessage: "Tell us what you need help with — the more specific, the faster we can reply.",
+  btnSend: "Send message",
   sending: "Sending…",
   contactOk: "Received — your message is saved and we'll reply as soon as we can.",
   contactFail: "Sending failed — please try again later, or write directly to the email in the footer.",
   contactRequired: "Please fill in an email and a message so we can reply.",
+  contactFormHeading: "Contact support",
 
   // shared: jump link and FAQ heading; list separator and report empty/error states
   skipLink: "Skip to main content",

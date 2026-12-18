@@ -2,30 +2,34 @@ import type { NativeRouteProps } from "./registry";
 import { Blocks, Faq, Mdx, type SectionShape } from "@/components/site/prose";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { OBSERVED_AT } from "@/lib/cost-model";
+import { formatMessage, uiStringsFor } from "@/lib/ui-strings";
 import ResultsProof from "./ResultsProof";
 import "./site-extra.css";
 
-// 价格页：三张档卡并排（免费版 / 专业版月付 / 专业版年付），大字价格就是
+// 价格页：三张档卡并排（Free / Pro 月付 / Pro 年付），大字价格就是
 // 今天实付的价：月付卡大字「首月 US$9」、划线 US$19/月 写「之后」；年付卡
 // 大字折合月价 US$15.83，按年 US$190 与省 17% 并列。价格句原样排版，只调
 // 字号与划线，不改字。上线初期未接支付（free_first_entry_points）：付费档
 // 只作预告，页面上不放任何结账控件；接入支付后再在这里恢复直达结账的按钮。
+// 所有可见文案经 uiStringsFor(config.language)：英文路径出英文，/zh/ 出中文。
 
 type PlanItem = { title: string; body: string; checkout?: string };
 
 // 把档卡正文末尾的价格句拆出来做大字排版：句子原样渲染，只调字号与划线，
-// 不改字、不增删词。正文没有独立的价句时退回标题里的价签（免费版 US$0）。
+// 不改字、不增删词。中英文正文的价格句都在第一句，其后是说明句；正文没有
+// 独立价句时退回标题里的价签（Free US$0）。
 function splitPriceSentence(body: string): { lead: string; sentence: string } {
-  const sentences = body.split(/(?<=。)/);
+  const sentences = body.split(/(?<=[。])|(?<=\.)\s+/);
   const idx = sentences.findIndex((s) => s.includes("US$"));
-  if (idx >= 0 && idx === sentences.length - 1) {
-    return { lead: sentences.slice(0, idx).join(""), sentence: sentences[idx] };
+  if (idx >= 0 && (idx === sentences.length - 1 || idx === 0)) {
+    const rest = idx === 0 ? sentences.slice(1) : sentences.slice(0, idx);
+    return { lead: rest.join(" ").trim(), sentence: sentences[idx] };
   }
   return { lead: body, sentence: "" };
 }
 
 function PriceLine({ sentence, intro }: { sentence: string; intro: boolean }) {
-  const parts = sentence.split(/(US\$[\d.]+(?:\/月)?)/).filter((p) => p !== "");
+  const parts = sentence.split(/(US\$[\d.]+(?:\/(?:月|month))?)/).filter((p) => p !== "");
   const amountIdxs: number[] = [];
   parts.forEach((p, i) => {
     if (/^US\$/.test(p)) amountIdxs.push(i);
@@ -50,12 +54,13 @@ function PriceLine({ sentence, intro }: { sentence: string; intro: boolean }) {
 }
 
 export default function PricingPage({ content, config }: NativeRouteProps) {
+  const t = uiStringsFor(config.language);
   const sections = (content.sections ?? []) as unknown as SectionShape[];
   const plansSection = sections.find((s) => s.id === "plans");
   const rest = sections.filter((s) => s.id !== "plans");
   return (
     <>
-      <a className="skip-link" href="#main">跳到主内容</a>
+      <a className="skip-link" href="#main">{t.skipLink}</a>
       <SiteHeader config={config} />
       <main id="main">
         <div className="container doc-top">
@@ -76,41 +81,49 @@ export default function PricingPage({ content, config }: NativeRouteProps) {
               {plansSection.body ? <p className="section-body"><Mdx text={plansSection.body} /></p> : null}
               <ul className="plan-list">
                 {(plansSection.items ?? []).map((it) => {
-                  const paid = it.title.includes("专业版");
-                  // 两张专业版卡同名（月付/年付），标题里没有「年付」二字：
-                  // 年付卡的正文以「按年一次支付」开头，按正文判别，避免两张卡
-                  // 各自渲染同一条「支付即将开放」提示（页面上同一事实只说一次）。
-                  const annual = it.title.includes("年付") || it.body.includes("按年一次支付");
+                  // 英文标题 Free / Pro / Pro, billed yearly / Studio /
+                  // Studio, billed yearly，中文标题 免费版 / 专业版 / 工作室版：
+                  // 免费卡按标题判别，其余都是付费档（Studio 如实显示「支付
+                  // 即将开放」，不误挂免费 CTA）。
+                  const paid = !/^(Free|免费版)/.test(it.title);
+                  // 两张 Pro 卡同名（月付/年付），英文年付标题带
+                  // 「billed yearly」；中文同名卡没有「年付」二字，年付卡的
+                  // 正文以「按年一次支付」开头，按正文判别，避免两张卡各自
+                  // 渲染同一条「支付即将开放」提示（页面上同一事实只说一次）。
+                  const annual =
+                    it.title.includes("年付") ||
+                    it.title.includes("billed yearly") ||
+                    it.body.includes("按年一次支付") ||
+                    it.body.includes("paid once a year");
                   const { lead, sentence } = splitPriceSentence(it.body);
                   const [name, tag] = it.title.split(" · ");
                   return (
                     <li key={it.title} className={`plan-card${annual ? " plan-recommended" : ""}`}>
                       <h3 className="plan-name">{name}</h3>
                       {sentence ? (
-                        <PriceLine sentence={sentence} intro={sentence.includes("首月")} />
+                        <PriceLine sentence={sentence} intro={sentence.includes("首月") || sentence.includes("first month")} />
                       ) : (
                         <p className="plan-price-line"><span className="price-big">{(tag ?? "").trim()}</span></p>
                       )}
                       {lead ? <p className="plan-body"><Mdx text={lead} /></p> : null}
                       {paid ? (
                         annual ? (
-                          <p className="plan-note">已按月开通想换年付：先取消月付，当期付费周期结束后再在此选择年付，已生成的需求书文件照常保留。</p>
+                          <p className="plan-note">{t.planNoteSwitch}</p>
                         ) : (
-                          <p className="plan-note">专业版支付即将开放，届时在此开通。</p>
+                          <p className="plan-note">{t.planNoteComing}</p>
                         )
                       ) : (
-                        <a className="btn btn-secondary plan-cta" href="/">免费开始测算</a>
+                        <a className="btn btn-secondary plan-cta" href="/">{t.pricingFreeCta}</a>
                       )}
                     </li>
                   );
                 })}
               </ul>
-              <p className="plan-note">最近核对日期：{OBSERVED_AT}（上面价格与来源明细的取数日期）</p>
+              <p className="plan-note">{formatMessage(t.pricingLastChecked, { date: OBSERVED_AT })}</p>
               {/* 报价旁的退款与取消说明（转化检查第 6 步「信任」）：措辞与
                   /refund/ 政策一致，完整条款链到政策页。 */}
               <p className="plan-trust">
-                退款与取消：专业版随时可以取消，取消后当期付费周期结束前额度照常可用，到期不再扣费；按月订阅按使用结算，未使用的部分可退。完整条款见
-                <a href="/refund/">退款与取消政策</a>。
+                {t.pricingRefundLead} <a href="/refund/">{t.refundPolicyLink}</a>.
               </p>
               <ResultsProof />
             </section>
@@ -123,7 +136,7 @@ export default function PricingPage({ content, config }: NativeRouteProps) {
           ))}
           {content.faq?.length ? (
             <section id="faq" className="page-section">
-              <h2>常见问题</h2>
+              <h2>{t.faqHeading}</h2>
               <Faq items={content.faq} />
             </section>
           ) : null}
