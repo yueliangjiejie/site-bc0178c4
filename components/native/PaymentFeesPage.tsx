@@ -12,7 +12,7 @@ export default function PaymentFeesPage({ content, config }: NativeRouteProps) {
   const sections = (content.sections ?? []) as unknown as SectionShape[];
   return (
     <>
-      <a className="skip-link" href="#main">跳到主内容</a>
+      <a className="skip-link" href="#main">{t.skipLink}</a>
       <SiteHeader config={config} />
       <main id="main">
         <PaymentFeesFunnel />
@@ -39,7 +39,7 @@ export default function PaymentFeesPage({ content, config }: NativeRouteProps) {
           ))}
           {content.faq?.length ? (
             <section id="faq" className="page-section">
-              <h2>常见问题</h2>
+              <h2>{t.faqHeading}</h2>
               <Faq items={content.faq} />
             </section>
           ) : null}

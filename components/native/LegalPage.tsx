@@ -1,15 +1,20 @@
 import type { NativeRouteProps } from "./registry";
 import { Blocks, Faq, Mdx, type SectionShape } from "@/components/site/prose";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
+import { uiStringsFor } from "@/lib/ui-strings";
 import "./site-extra.css";
 
-// 法务与说明页（privacy / terms / refund / cookies）的共同骨架：
-// 标题导语在前，正文按文案顺序渲染，结尾回到工具。每页仍是自己的组件文件。
+// Legal and explainer pages (privacy / terms / refund / cookies) share this
+// skeleton: title and lede first, body sections in copy order, back to the
+// tool at the end. Each page keeps its own component file. Fixed strings come
+// from ui-strings so the English default and the /zh/ paths each render their
+// own wording.
 export default function LegalPage({ content, config }: NativeRouteProps) {
   const sections = (content.sections ?? []) as unknown as SectionShape[];
+  const t = uiStringsFor(config.language);
   return (
     <>
-      <a className="skip-link" href="#main">跳到主内容</a>
+      <a className="skip-link" href="#main">{t.skipLink}</a>
       <SiteHeader config={config} />
       <main id="main">
         <div className="container doc-top">
@@ -25,17 +30,17 @@ export default function LegalPage({ content, config }: NativeRouteProps) {
           {sections.map((s) => (
             <section key={s.id} id={s.id} className="page-section">
               <h2>{s.title}</h2>
-              <Blocks section={s} />
+              <Blocks section={s} language={config.language} />
             </section>
           ))}
           {content.faq?.length ? (
             <section id="faq" className="page-section">
-              <h2>常见问题</h2>
+              <h2>{t.faqHeading}</h2>
               <Faq items={content.faq} />
             </section>
           ) : null}
           <section className="page-section back-to-tool">
-            <p><a className="btn btn-primary" href="/">回到成本测算器</a></p>
+            <p><a className="btn btn-primary" href="/">{t.backToCalc}</a></p>
           </section>
         </div>
       </main>

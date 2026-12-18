@@ -1,109 +1,109 @@
 {
-  "title": "SaaS 与自建怎么选",
-  "description": "SaaS 建站与 WordPress 自建的六维度对照：起步速度、月固定成本、前期投入、数据掌控、迁移与技术要求，再用测算器按你自己的客单价和月订单数算出两栏总额。",
-  "h1": "SaaS 建站与 WordPress 自建怎么选",
-  "heroText": "wordpress 还是 saas 建站？两条路线的差异不在谁更好，而在你把成本、责任和风险放在哪一头。本文按六个维度对照成本，再对照平台运营风险，最后用[成本测算器](/)按你自己的经营数字当场算出两栏总额再决定。",
+  "title": "SaaS or self-hosted WordPress: how to choose",
+  "description": "A six-dimension comparison of SaaS site builders and self-hosted WordPress: time to launch, fixed monthly cost, upfront spend, data control, migration and technical requirements — then the calculator works out both columns from your own order value and monthly orders.",
+  "h1": "SaaS site builder or self-hosted WordPress: how to choose",
+  "heroText": "WordPress or SaaS? The difference between the two routes is not which is better but where you put cost, responsibility and risk. This article compares costs along six dimensions, then platform operating risks, and finally works out both columns on the spot with the [cost calculator](/) using your own business numbers.",
   "sections": [
     {
       "id": "six-dimensions",
-      "title": "六个维度对照",
-      "body": "下表是两条路线在每个维度上的实际差别；做 saas 建站 wordpress 对比时，成本结构是最好入手的一层，金额口径与测算器一致，见[测算口径与方法](/methodology/)。",
+      "title": "Six dimensions side by side",
+      "body": "The table below shows the real difference on each dimension; when comparing SaaS and WordPress, cost structure is the easiest layer to start from, with the same figures as the calculator — see [sources and method](/methodology/).",
       "table": {
-        "caption": "SaaS 建站与 WordPress 自建对照",
-        "columns": ["维度", "SaaS 建站", "WordPress 自建"],
+        "caption": "SaaS site builder vs self-hosted WordPress",
+        "columns": ["Dimension", "SaaS site builder", "Self-hosted WordPress"],
         "rows": [
-          { "cells": ["起步速度", "注册账号、选主题，当天可上架", "需自购域名、主机、主题并自行安装配置"] },
-          { "cells": ["月固定成本", "平台订阅（Basic 档 US$29/月按年付）", "无平台订阅，但主机 US$15/月、域名按年续费"] },
-          { "cells": ["前期投入", "低，主要是域名与主题", "集中：域名、主机、主题一次性投入"] },
-          { "cells": ["数据与代码掌控", "数据在平台，导出受平台能力限制", "开源，数据与代码都在自己手里"] },
-          { "cells": ["迁移", "换平台通常要重做", "可整体迁移或自托管"] },
-          { "cells": ["技术与维护要求", "平台负责更新与安全", "自行维护，成本随 SKU 数增长"] }
+          { "cells": ["Time to launch", "Sign up, pick a theme, list products the same day", "Buy a domain, hosting and a theme, then install and configure them yourself"] },
+          { "cells": ["Fixed monthly cost", "Platform subscription (Basic US$29/mo billed annually)", "No platform subscription, but hosting US$15/mo and the domain renewed yearly"] },
+          { "cells": ["Upfront spend", "Low — mainly the domain and theme", "Concentrated: domain, hosting and theme all paid up front"] },
+          { "cells": ["Control of data and code", "Data lives on the platform; export is limited to what the platform allows", "Open source; data and code stay in your own hands"] },
+          { "cells": ["Migration", "Switching platforms usually means rebuilding", "Can be migrated wholesale or self-hosted anywhere"] },
+          { "cells": ["Technical and maintenance burden", "The platform handles updates and security", "You maintain it; cost grows with SKU count"] }
         ]
       }
     },
     {
       "id": "how-to-decide",
-      "title": "怎么决定",
+      "title": "How to decide",
       "steps": [
-        { "title": "先看订单量", "body": "订单越多，自建的固定投入摊得越薄；订单少时 SaaS 的低门槛更划算。在[首页测算器](/)按你的月订单数算两栏对照。" },
-        { "title": "再看团队技术", "body": "没有能维护 WordPress 的人，自建省下的订阅费会以更新、备份和安全的隐性成本还回去。" },
-        { "title": "最后看掌控需求", "body": "要自定义功能、数据自主，选自建；要快上线、少操心，选 SaaS。" }
+        { "title": "Start with order volume", "body": "The more orders, the thinner the self-hosted route's fixed spend is spread; at low volumes the SaaS route's low barrier wins. Run both columns at your monthly order count in the [home page calculator](/)." },
+        { "title": "Then look at your team's technical depth", "body": "Without someone who can maintain WordPress, the subscription the self-hosted route saves comes back as the hidden cost of updates, backups and security." },
+        { "title": "Finally, how much control you need", "body": "Custom features and data ownership point to self-hosting; shipping fast with less to manage points to SaaS." }
       ]
     },
     {
       "id": "cost-view",
-      "title": "按你自己的数字算",
-      "body": "两条路线用同一组客单价、SKU 数和月订单数，差别只剩成本结构，这正是对照有意义的原因。在[成本测算器](/)填入你的四个经营数字，当场得到首年与三年两栏总额，结果可导出留档；档位与订阅价格见[价格页](/pricing/)。两条路线的每一笔钱分别花在哪、首年一次性支出与按月支出怎么分开算，见[建站费用指南](/cost-guide/)。"
+      "title": "Run it on your own numbers",
+      "body": "Both routes use the same order value, SKU count and monthly orders, so the only difference left is cost structure — which is why the comparison means something. Enter your four business numbers in the [cost calculator](/) to get first-year and three-year totals on the spot, with an exportable result; tiers and subscription prices are on the [pricing page](/pricing/). For where each dollar goes on the two routes, and how first-year one-time spend is separated from monthly spend, see the [site cost guide](/cost-guide/)."
     },
     {
       "id": "platform-risks",
-      "title": "平台运营风险对照：扣费、断通道、后台被改",
-      "body": "成本之外还有运营风险。问 shopify 还是 wordpress 更省心，其实是在问：平台单方的规则变化，会不会落到你的店里。独立站平台扣费风险集中在三件事上，两边的机制对照如下。",
+      "title": "Platform operating risks compared: billing, severed payment channels, a changed back office",
+      "body": "Beyond cost there is operating risk. Asking whether Shopify or WordPress is less worry is really asking: will the platform's unilateral rule changes land on your store? The billing risks of hosted platforms concentrate in three things; the mechanisms on both sides compare as follows.",
       "table": {
-        "caption": "平台运营风险对照（机制差异，非某一家平台的当前条款）",
-        "columns": ["风险", "SaaS 建站", "WordPress 自建"],
+        "caption": "Platform operating risks (mechanism differences, not any one platform's current terms)",
+        "columns": ["Risk", "SaaS site builder", "Self-hosted WordPress"],
         "rows": [
-          { "cells": ["扣费与费率变动", "订阅费与交易费率由平台定价，并可单方调整，账单从你绑定的卡上扣", "没有平台订阅；收款费率来自你签约的收款服务商，写在合同里"] },
-          { "cells": ["断通道", "平台可因合规审查暂停店铺或收款，申诉走平台流程", "收款账户属于你的收款服务商，同样可能被风控关停，但换服务商不必搬店"] },
-          { "cells": ["后台被改", "后台、主题编辑器与功能入口随平台改版更新，你的操作路径会变", "后台在你自己的服务器上，升级时机由你决定，但安全更新也要自己安排"] }
+          { "cells": ["Billing and rate changes", "The platform sets subscription and transaction fees and can change them unilaterally; bills are charged to your card on file", "No platform subscription; your processing rates come from the payment provider you signed with, written into a contract"] },
+          { "cells": ["Severed payment channel", "The platform can suspend your store or payments in a compliance review; appeals follow the platform's process", "The payment account belongs to your provider and can likewise be shut down by risk control, but switching providers does not mean moving your store"] },
+          { "cells": ["A changed back office", "The admin, theme editor and feature entry points change with platform updates, so your working paths change too", "The admin runs on your own server and you decide when to upgrade — but you also schedule the security updates"] }
         ]
       }
     },
     {
       "id": "who-to-call",
-      "title": "出了问题找谁：两边的求助与客服现实",
+      "title": "When something breaks, whom do you call: support on both sides",
       "items": [
-        { "title": "SaaS：有客服，但只管平台的事", "body": "官方客服与工单能解决登录、账单、功能故障这类平台问题；店铺内容、主题代码、投放效果不在服务范围里，高峰时段要排队。" },
-        { "title": "自建：没有统一客服，问题自己定位", "body": "服务器、主题、插件都可能出问题，要先判断是哪一层，再找对应的主题作者、插件作者或维护外包——这正是自建路线要算维护成本的原因。" },
-        { "title": "共同点：钱的问题都找收款服务商", "body": "无论哪条路线，拒付、汇率、结算周期都由收款服务商处理；平台订阅费之外，别漏了这一层的合同条款。" }
+        { "title": "SaaS: there is support, but only for the platform", "body": "Official support and tickets handle login, billing and feature outages; store content, theme code and ad performance are out of scope, and queues grow at peak times." },
+        { "title": "Self-hosted: no unified support — you locate the problem", "body": "Server, theme and plugin can each fail; you first work out which layer broke, then go to the theme author, plugin author or a maintenance contractor — which is exactly why the self-hosted route must budget for maintenance." },
+        { "title": "Shared: money questions go to the payment provider", "body": "On either route, chargebacks, currency conversion and settlement cycles are handled by your payment provider; beyond the platform subscription, do not skip that layer's contract terms." }
       ]
     },
     {
       "id": "risk-margin",
-      "title": "风险怎么折进成本：给两栏各加一行风险余量",
-      "body": "风险不是不比较的理由，而是要写进对比表的一行。在[成本测算器](/)算出两栏总额（按你的客单价与月订单当场计算，结果可导出）之后，给每栏各加一行「风险余量」再比较。余量的写法：余量＝该栏总额 × 你自己估的风险率。",
+      "title": "Pricing risk into the comparison: add a risk-margin line to each column",
+      "body": "Risk is not a reason to skip the comparison; it is a line to write into it. After the [cost calculator](/) gives both columns (computed on the spot from your order value and monthly orders, exportable), add a \"risk margin\" line to each and compare. The rule: margin = that column's total × your own estimated risk rate.",
       "table": {
-        "caption": "两栏各加一行风险余量",
-        "columns": ["两栏", "余量里放什么", "怎么估"],
+        "caption": "A risk-margin line added to each column",
+        "columns": ["Column", "What the margin covers", "How to estimate it"],
         "rows": [
-          { "cells": ["SaaS 栏", "应对平台单方调整的钱与工时：订阅涨价后的差额、临时审查造成的停售期损失、被迫迁移的重做成本", "按你用平台的深度估：订阅档越高、依赖的功能越多，余量留得越厚"] },
-          { "cells": ["自建栏", "你自己承担的故障成本：安全事件清理、插件冲突排查、主机迁移与备份恢复的工时", "按你团队的维护能力估：有可靠维护人时余量低，靠外包时把响应时间也折进去"] }
+          { "cells": ["SaaS column", "Money and hours to absorb unilateral platform changes: the gap after a subscription price rise, lost sales during a review suspension, rebuild costs of a forced migration", "Estimate by how deeply you use the platform: the higher the tier and the more features you depend on, the thicker the margin"] },
+          { "cells": ["Self-hosted column", "Failure costs you carry yourself: cleaning up after security incidents, debugging plugin conflicts, hours for host migrations and backup restores", "Estimate by your team's maintenance capacity: with a reliable maintainer the margin is low; if you rely on contractors, price in their response time too"] }
         ]
       }
     },
     {
       "id": "recompute",
-      "title": "回到你的数字：按订单量重算再决定",
-      "body": "风险余量会不会翻转结论，只有回到成本本身才知道。订单量是最大的变量：订单少时 SaaS 的低门槛更划算，订单上来后自建的固定投入摊得越薄，而卡费成本两栏都随订单线性上涨。结论要按你自己的订单量重算，而不是套别人的例子。在[成本测算器](/)填业务类型、客单价、SKU 数量与预计月订单，当场得到两栏首年与三年总额；改一个数字，两栏同时更新，结果可导出留档。定下路线后，从准备到上线的每一步照[独立站上线流程清单](/launch-checklist/)逐项执行。",
+      "title": "Back to your numbers: recompute by order volume, then decide",
+      "body": "Whether the risk margin flips the conclusion can only be seen back at the costs themselves. Order volume is the biggest variable: at low volume SaaS's low barrier wins; as orders rise, the self-hosted route's fixed spend spreads thinner, while card fees climb linearly with orders in both columns. The conclusion must be recomputed on your own order volume, not borrowed from someone else's example. Enter business type, order value, SKU count and expected monthly orders in the [cost calculator](/) for both columns' first-year and three-year totals on the spot; change one number and both columns update, and the result can be exported. Once the route is set, work through the [launch checklist](/launch-checklist/) step by step from preparation to go-live.",
       "steps": [
-        { "title": "先算现在", "body": "按当前订单量算一次两栏总额，记下差额方向。" },
-        { "title": "再算一年后", "body": "把月订单改成你一年后预期的量，看差额有没有翻转。" },
-        { "title": "加上风险余量", "body": "两栏各加一行余量后，再看哪栏总账更低、你更能承受。" }
+        { "title": "Compute today first", "body": "Run both columns at your current order volume and note which way the gap points." },
+        { "title": "Then a year out", "body": "Change monthly orders to what you expect in a year and see whether the gap flips." },
+        { "title": "Add the risk margin", "body": "Add a margin line to each column, then judge which column's total is lower and which you can carry." }
       ]
     },
     {
       "id": "faq-platform-changes",
-      "title": "常见问题：平台改版、通道关闭、迁移怎么走",
+      "title": "FAQ: platform redesigns, closed channels, migration",
       "items": [
-        { "title": "平台改版或涨价了怎么办？", "body": "订阅价与费率以平台当期页面为准；本站的[测算口径与方法](/methodology/)记录每个价格常量的来源网址与取数日期。看到变动，把新数字代回[成本测算器](/)重算两栏，再决定去留。" },
-        { "title": "支付通道被关闭怎么办？", "body": "先分清关停的是店铺还是收款账户：SaaS 平台侧的申诉走平台流程；自建侧换一家收款服务商即可恢复收款，店铺不受影响。两条路线都建议提前备一条备用通道。" },
-        { "title": "从 SaaS 迁到自建要花多少力气？", "body": "先确认平台能导出什么——各平台导出能力不同，深度使用前先测一次导出；再自购域名、主机与主题重做前台。迁移成本就是「数据与代码掌控」维度上的差价。" },
-        { "title": "从自建迁回 SaaS 呢？", "body": "数据在你自己手里，商品表按标准格式导出即可；主要工作量是按目标平台的功能重新配置前台与支付。这也是给自建栏留维护余量的原因之一。" }
+        { "title": "The platform redesigned or raised prices — now what?", "body": "Subscription prices and rates are governed by the platform's current pages; this site's [sources and method](/methodology/) records each price constant's source URL and checked date. On seeing a change, substitute the new numbers into the [cost calculator](/), recompute both columns, and decide." },
+        { "title": "The payment channel was closed — now what?", "body": "First work out whether it was the store or the payment account that was shut: appeals on the SaaS side follow the platform's process; on the self-hosted side you switch payment providers and keep taking payments, with the store untouched. Both routes should keep a backup channel ready." },
+        { "title": "How much work is migrating from SaaS to self-hosted?", "body": "First confirm what the platform can export — export capabilities differ, so test an export before you depend on the platform; then buy your own domain, hosting and theme and rebuild the front end. The migration cost is the price of the \"control of data and code\" dimension." },
+        { "title": "And migrating back from self-hosted to SaaS?", "body": "Your data is in your own hands; export the product table in a standard format. The main work is reconfiguring the front end and payments for the target platform's features — one reason the self-hosted column carries a maintenance margin." }
       ]
     }
   ],
   "faq": [
     {
-      "question": "测算器两栏结果的口径一致吗？",
-      "answer": "一致。两栏由同一个测算引擎按同一份参数表计算，你改动任一输入，两栏同时更新；口径与来源见[测算口径与方法](/methodology/)。"
+      "question": "Are the calculator's two columns computed on the same basis?",
+      "answer": "Yes. Both columns are computed by the same engine from the same parameter table; change any input and both update at once. Basis and sources are on [sources and method](/methodology/)."
     },
     {
-      "question": "WordPress 自建一定更便宜吗？",
-      "answer": "不一定。三年总额是否更低取决于订单量与 SKU 数：维护成本随 SKU 增长，订单量决定支付通道费的规模。按你自己的数字算才作数。"
+      "question": "Is self-hosted WordPress always cheaper?",
+      "answer": "No. Whether the three-year total is lower depends on order volume and SKU count: maintenance grows with SKUs, and order volume sets the size of processing fees. Only your own numbers decide."
     },
     {
-      "question": "在哪里输入我的数字？",
-      "answer": "在[首页测算器](/)填业务类型、客单价、SKU 数量与预计月订单，结果当场更新；生成云端 AI 需求书时，填写内容会发送到本站服务器。"
+      "question": "Where do I enter my numbers?",
+      "answer": "In the [home page calculator](/): business type, order value, SKU count and expected monthly orders; results update on the spot. When you generate a cloud AI proposal, the fields you filled in are sent to this site's server."
     }
   ]
 }

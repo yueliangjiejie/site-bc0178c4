@@ -137,7 +137,7 @@ export default function CloudProposal({
   return (
     <section className="proposal" id="proposal" aria-labelledby="proposal-h">
       <div className="proposal-head">
-        <h3 id="proposal-h">{t.proposalHeading}</h3>
+        <h2 id="proposal-h">{t.proposalHeading}</h2>
         <p className="proposal-note">{t.proposalNote}</p>
       </div>
       <div className="proposal-flow" role="img" aria-label={t.proposalFlowAlt}>

@@ -1,16 +1,17 @@
 {
-  "title": "独立站卡费率计算器：算清每笔成本 — 独立站网页开发",
-  "description": "独立站卡费率计算：按客单价、目标市场与月订单量，算出每笔卡费率与月度、首年成本，SaaS 与自建两条路线对照，每项明细附来源与取数日期。",
-  "h1": "独立站卡费率计算器",
-  "heroText": "输入业务类型、目标市场、客单价与预计月订单，卡费率计算器算出独立站每笔订单的支付成本，并按 SaaS 与自建两条路线给出首年成本与三年成本对照，每项明细附来源网址与取数日期。免登录即可开始，云端需求书按份计量，更高用量见[价格页](/pricing/)。",
+  "title": "Card Fee Calculator for Independent Stores — Indie Web Dev",
+  "description": "Card fee calculator for independent stores: enter average order value, target market and monthly orders to work out the per-transaction card fee plus monthly and first-year cost, side by side for hosted and self-hosted routes, with a source and retrieval date for every line.",
+  "dateModified": "2026-12-12",
+  "h1": "Card Fee Calculator for Independent Stores",
+  "heroText": "Enter your business type, target market, average order value and expected monthly orders, and the card fee calculator works out the payment cost per order for your independent store, with first-year and three-year cost side by side for the hosted and self-hosted routes. Every line item carries a source URL and a retrieval date. No sign-in needed to start; cloud documents are metered per document, with higher limits on the [pricing page](/pricing/).",
   "ctas": [
     {
-      "label": "算我的卡费率",
+      "label": "Calculate my card fees",
       "href": "/payment-fees/",
       "primary": true
     },
     {
-      "label": "看免费版与专业版",
+      "label": "See free and Pro tiers",
       "href": "/pricing/",
       "primary": false
     }
@@ -18,42 +19,42 @@
   "sections": [
     {
       "id": "answer",
-      "title": "计算器给出什么",
-      "body": "结果页给出三层数字：单笔卡费率、每月支付成本、首年成本。它同时算两条路线：SaaS 建站按平台交易费计，自建路线按 WordPress 加独立支付网关计，主机费用单独列出，互不混算。每项明细都带来源网址与取数日期，可以直接核对。完整的 SaaS 与自建建站成本测算在[首页测算器](/)完成。"
+      "title": "What the calculator gives you",
+      "body": "The result page shows three layers of numbers: the card fee per transaction, the monthly payment cost, and the first-year cost. It computes both routes at once: the hosted route is charged by the platform's transaction fee, and the self-hosted route by WordPress plus a standalone payment gateway, with hosting listed separately and never mixed together. Every line item carries a source URL and a retrieval date so you can verify it directly. The full hosted-vs-self-hosted store cost estimate runs in the [home calculator](/)."
     },
     {
       "id": "how-it-computes",
-      "title": "费率怎么算",
-      "body": "每笔卡费率由四部分相加：支付网关基准费率、国际卡附加费、货币转换费和固定每笔费用。以 Stripe 官方标准费率为例，线上收款是每笔 2.9% 加 0.30 美元（[Stripe 价目页](https://stripe.com/pricing)，2026-12-11 取数）；跨境订单常见再加两笔：国际卡交易附加 1.5%，需要货币转换时再加 1%（[Stripe 支付费率说明](https://stripe.com/payments/pricing)，2026-12-11 取数）。下表列出这三项官方费率；一笔订单按它们算出多少，见下方算例。",
+      "title": "How the fee is computed",
+      "body": "The per-transaction card fee is the sum of four parts: the payment gateway's base rate, an international card surcharge, a currency conversion fee, and a fixed per-transaction amount. Using Stripe's official standard rates as an example, online charges are 2.9% plus US$0.30 per transaction ([Stripe pricing page](https://stripe.com/pricing), retrieved 2026-12-11); cross-border orders commonly add two more: 1.5% for international card transactions, and 1% when currency conversion is needed ([Stripe payment pricing](https://stripe.com/payments/pricing), retrieved 2026-12-11). The table below lists these official rates; see the worked example for what they mean for one order.",
       "items": [
         {
-          "title": "一笔订单算多少（本站算例，非 Stripe 报价）",
-          "body": "按上列官方费率，一笔客单价 US$50、买家持海外卡的收款：基准费率 2.9%×US$50+US$0.30=US$1.75，国际卡附加 1.5%×US$50=US$0.75，货币转换 1%×US$50=US$0.50，每笔合计约 US$3.00，约合 6.0%。这是本站按公开费率算出的算例，不是 Stripe 的报价。"
+          "title": "What one order costs (this site's worked example, not a Stripe quote)",
+          "body": "Using the official rates above, a US$50 order paid with an overseas card: base rate 2.9% × US$50 + US$0.30 = US$1.75, international card surcharge 1.5% × US$50 = US$0.75, currency conversion 1% × US$50 = US$0.50 — about US$3.00 per transaction, roughly 6.0%. This is a worked example computed from public rates on this site, not a quote from Stripe."
         },
         {
-          "title": "放大到月度和首年",
-          "body": "按每月 200 单算，支付成本约 600 美元/月，首年成本约 7,200 美元，只算卡费这一项。把这笔钱和建站本身的费用放在一起看，才能判断哪条路线划算。"
+          "title": "Scaled to monthly and first-year",
+          "body": "At 200 orders a month, the payment cost is roughly US$600 a month and roughly US$7,200 for the first year — the card fees alone. Put that figure next to the cost of building the store itself to judge which route pays off."
         },
         {
-          "title": "两条路线差在哪",
-          "body": "SaaS 平台通常内置收款、按交易计费；自建 WordPress 独立站自己接支付网关，费率本身相近，差别在于主机年费和是否被平台再抽一层。工作台把两边逐项摊开对比。"
+          "title": "How the two routes differ",
+          "body": "Hosted platforms usually bundle payment processing and charge per transaction; a self-hosted WordPress store connects its own payment gateway, at a similar rate — the difference is the hosting bill and whether the platform takes another cut of each order. The workbench lays both sides out line by line."
         },
         {
-          "title": "下一步",
-          "body": "算完支付成本，接着用[筑页建站工作台](/builder/)把站点做出来，再对照[测算结果里的上线清单](/#tool)逐项收尾，支付配置也在清单里。"
+          "title": "Next step",
+          "body": "Once the payment cost is clear, build the site in the [Website Builder](/builder/), then work through the [launch checklist in your estimate](/#tool) item by item — payment setup is on that list."
         }
       ],
       "table": {
-        "caption": "Stripe 官方费率（2026-12-11 取数）",
+        "caption": "Stripe official rates (retrieved 2026-12-11)",
         "columns": [
-          "费用项",
-          "官方费率"
+          "Fee",
+          "Official rate"
         ],
         "rows": [
           {
             "cells": [
-              "基准费率（线上收款）",
-              "2.9% + US$0.30/笔"
+              "Base rate (online charges)",
+              "2.9% + US$0.30 per transaction"
             ],
             "status": "working",
             "recordKey": "fee-base-stripe",
@@ -66,7 +67,7 @@
           },
           {
             "cells": [
-              "国际卡附加",
+              "International card surcharge",
               "+1.5%"
             ],
             "status": "working",
@@ -79,7 +80,7 @@
           },
           {
             "cells": [
-              "货币转换",
+              "Currency conversion",
               "+1%"
             ],
             "status": "working",
@@ -96,26 +97,26 @@
     },
     {
       "id": "limits",
-      "title": "结果不含什么",
-      "body": "估算不含退款与拒付费：Stripe 每收到一笔争议收 15 美元（[Stripe 争议费率](https://stripe.com/payments/pricing)，2026-12-11 取数）。也不含提现费、收款账户月费、税费和大单量的协议价。结果是估算，不是任何服务商的报价；费率随卡组织和服务商调整，以结算账单为准。要算建站整体预算（域名、主机、主题、收款一起），用[完整建站成本测算器](/)，算出结果后可在测算下方直接生成可发给服务商的中文需求书。站点准备对外时，按[独立站上线流程清单](/launch-checklist/)逐项核对上线前的准备与上线后的自测。建站各项费用的整体构成、首年一次性支出与按月支出怎么分开算，见[建站费用指南](/cost-guide/)。"
+      "title": "What the result does not include",
+      "body": "The estimate excludes refunds and chargebacks: Stripe charges US$15 for each dispute ([Stripe dispute fees](https://stripe.com/payments/pricing), retrieved 2026-12-11). It also excludes payout fees, monthly account fees, taxes, and negotiated rates for large volumes. The result is an estimate, not a quote from any provider; rates change with the card networks and providers, and the settlement statement is what counts. For the whole store budget — domain, hosting, theme and payments together — use the [full store cost calculator](/); below the result you can generate a requirements document you can send straight to a provider. When the site is ready to go live, check every pre-launch item and post-launch test against the [store launch checklist](/launch-checklist/). For how store costs break down overall and how to split first-year one-off spend from monthly spend, see the [store cost guide](/cost-guide/)."
     }
   ],
   "faq": [
     {
-      "question": "自建独立站和 SaaS 平台的卡费率一样吗？",
-      "answer": "基准费率取决于你接的支付服务商，与建站方式无关：同样接 Stripe，WordPress 自建和 SaaS 平台拿到的是同一档标准费率。差别在中间层——部分 SaaS 平台在支付通道之外对订单再抽一笔佣金，或只提供自家的收费方案；自建路线只付网关费本身。逐项对比用本页计算器。"
+      "question": "Is the card fee the same for a self-hosted store and a hosted platform?",
+      "answer": "The base rate depends on the payment provider you connect, not on how the store is built: connect Stripe, and a self-hosted WordPress store and a hosted platform get the same standard tier. The difference is the middle layer — some hosted platforms take an extra commission per order on top of the payment channel, or only offer their own paid plans; the self-hosted route pays the gateway fee alone. Compare line by line with the calculator on this page."
     },
     {
-      "question": "每月订单量大了，费率能谈低吗？",
-      "answer": "能。Stripe 对大交易量提供协议价（custom pricing），包括 IC+ 逐项计费、量级折扣与按国家定价（见其[价目页](https://stripe.com/pricing)，2026-12-11 取数）。月订单量稳定后，拿本页算出的月度支付成本去和支付服务商谈，是谈判里最有说服力的数字。"
+      "question": "Can rates be negotiated once monthly orders grow?",
+      "answer": "Yes. Stripe offers custom pricing for large volumes, including IC+ itemized billing, volume discounts and country-based pricing (see its [pricing page](https://stripe.com/pricing), retrieved 2026-12-11). Once monthly orders are stable, the monthly payment cost computed on this page is the most persuasive number to bring to a payment provider."
     },
     {
-      "question": "算出来的成本能直接写进需求书吗？",
-      "answer": "能。工作台可把测算结果扩写成一份可直接发给服务商或开发方的中文需求书，包含站点范围、功能清单、技术要求、预算区间与上线步骤，支付成本这一节保留每条价格常量的来源网址与取数日期，对方可以逐条核对。"
+      "question": "Can the computed cost go straight into a requirements document?",
+      "answer": "Yes. The workbench can expand the estimate into a requirements document you can send straight to a provider or developer, covering site scope, feature list, technical requirements, budget range and launch steps; the payment-cost section keeps the source URL and retrieval date of every price constant so the other side can verify each line."
     },
     {
-      "question": "怎么把每笔卡费率降下来？",
-      "answer": "三条常见路径：优先支持买家所在地的本地支付方式，比如 Stripe 上 ACH 银行扣款每笔 0.8%、上限 5 美元；用多币种结算避免重复的货币转换费；退款争议控制在低水平，因为每笔争议另收固定费用。各项官方费率见 [Stripe 支付费率页](https://stripe.com/payments/pricing)（2026-12-11 取数）。"
+      "question": "How can I bring the per-transaction card fee down?",
+      "answer": "Three common paths: favor local payment methods where your buyers are — on Stripe, ACH bank debits cost 0.8% per transaction capped at US$5; settle in multiple currencies to avoid repeated conversion fees; keep refund disputes low, since each dispute carries its own fixed fee. The official rates are on the [Stripe payment pricing page](https://stripe.com/payments/pricing) (retrieved 2026-12-11)."
     }
   ],
   "schema": {
@@ -123,7 +124,7 @@
     "@graph": [
       {
         "@type": "SoftwareApplication",
-        "name": "独立站网页开发：独立站卡费率计算器",
+        "name": "Indie Web Dev: Card Fee Calculator for Independent Stores",
         "applicationCategory": "FinanceApplication",
         "operatingSystem": "Web",
         "offers": {
@@ -139,34 +140,34 @@
         "mainEntity": [
           {
             "@type": "Question",
-            "name": "自建独立站和 SaaS 平台的卡费率一样吗？",
+            "name": "Is the card fee the same for a self-hosted store and a hosted platform?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "基准费率取决于你接的支付服务商，与建站方式无关：同样接 Stripe，WordPress 自建和 SaaS 平台拿到的是同一档标准费率。差别在中间层——部分 SaaS 平台在支付通道之外对订单再抽一笔佣金，或只提供自家的收费方案；自建路线只付网关费本身。"
+              "text": "The base rate depends on the payment provider you connect, not on how the store is built: connect Stripe, and a self-hosted WordPress store and a hosted platform get the same standard tier. The difference is the middle layer — some hosted platforms take an extra commission per order on top of the payment channel, or only offer their own paid plans; the self-hosted route pays the gateway fee alone."
             }
           },
           {
             "@type": "Question",
-            "name": "每月订单量大了，费率能谈低吗？",
+            "name": "Can rates be negotiated once monthly orders grow?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "能。Stripe 对大交易量提供协议价，包括 IC+ 逐项计费、量级折扣与按国家定价。月订单量稳定后，拿月度支付成本去和支付服务商谈。"
+              "text": "Yes. Stripe offers custom pricing for large volumes, including IC+ itemized billing, volume discounts and country-based pricing. Once monthly orders are stable, take the monthly payment cost to a payment provider and negotiate."
             }
           },
           {
             "@type": "Question",
-            "name": "算出来的成本能直接写进需求书吗？",
+            "name": "Can the computed cost go straight into a requirements document?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "能。工作台可把测算结果扩写成一份可直接发给服务商或开发方的中文需求书，支付成本这一节保留每条价格常量的来源网址与取数日期。"
+              "text": "Yes. The workbench can expand the estimate into a requirements document you can send straight to a provider or developer; the payment-cost section keeps the source URL and retrieval date of every price constant."
             }
           },
           {
             "@type": "Question",
-            "name": "怎么把每笔卡费率降下来？",
+            "name": "How can I bring the per-transaction card fee down?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "三条常见路径：优先支持买家所在地的本地支付方式，比如 ACH 银行扣款；用多币种结算避免重复的货币转换费；把退款争议控制在低水平。"
+              "text": "Three common paths: favor local payment methods where your buyers are, such as ACH bank debits; settle in multiple currencies to avoid repeated conversion fees; keep refund disputes low."
             }
           }
         ]

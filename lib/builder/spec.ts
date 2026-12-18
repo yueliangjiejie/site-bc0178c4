@@ -1,22 +1,24 @@
-// 筑页建站工作台 —— 站点规格与示例。
-// 全部在本机（浏览器）运算：示例、一句话推断、草稿都不离开访客设备，
-// 不需要登录，也没有任何 /api 调用。预览与导出共用 render.ts。
+// Builder workbench — site spec and sample content.
+// Everything runs locally (in the browser): presets, one-sentence inference and
+// drafts never leave the visitor's device, need no sign-in and make no /api
+// calls. Preview and export share render.ts. The builder page ships in English
+// (site default); Chinese sentences are still inferred with the Chinese hints.
 
 export type SiteSpec = {
-  /** 行业标识，决定示例服务与主图风格 */
+  /** Industry id: drives the sample services and hero art */
   industry: IndustryId;
   brand: string;
-  /** 品牌一句话（首屏大标题下的副题） */
+  /** One-line brand statement (subheading under the hero title) */
   tagline: string;
-  /** 品牌与业务描述（首屏导语 + meta description） */
+  /** Brand and business description (hero lede + meta description) */
   description: string;
-  /** 服务/产品列表，生成的站点的「服务」区 */
+  /** Services / products: the "Services" section of the generated site */
   services: { name: string; body: string }[];
-  /** 联系方式：写了哪项就展示哪项 */
+  /** Contact details: whichever fields are filled are shown */
   contact: { phone: string; email: string; wechat: string; address: string };
-  /** 配色：页面底色、正文色、主色（按钮/链接/强调） */
+  /** Colors: page background, body text, accent (buttons/links/emphasis) */
   colors: { background: string; text: string; accent: string };
-  /** 主图（自绘 SVG 插图风格） */
+  /** Hero illustration (hand-drawn SVG style) */
   heroArt: HeroArtId;
 };
 
@@ -24,85 +26,86 @@ export type IndustryId = "garden" | "trade" | "design" | "software" | "generic";
 export type HeroArtId = "mountains" | "waves" | "studio" | "code";
 
 export const HERO_ART_LABEL: Record<HeroArtId, string> = {
-  mountains: "山景（自绘）",
-  waves: "海浪航路",
-  studio: "画板构成",
-  code: "代码窗口",
+  mountains: "Mountains (hand-drawn)",
+  waves: "Sea-route waves",
+  studio: "Studio composition",
+  code: "Code window",
 };
 
 export const INDUSTRY_LABEL: Record<IndustryId, string> = {
-  garden: "庭院与家居",
-  trade: "外贸批发",
-  design: "设计工作室",
-  software: "软件产品",
-  generic: "通用企业",
+  garden: "Gardens & home",
+  trade: "Trade & wholesale",
+  design: "Design studio",
+  software: "Software product",
+  generic: "General business",
 };
 
 const PRESETS: Record<IndustryId, Omit<SiteSpec, "industry">> = {
   garden: {
-    brand: "素野庭院",
-    tagline: "把院子还给生活",
+    brand: "Harborline Gardens",
+    tagline: "Give the yard back to everyday life",
     description:
-      "素野庭院做庭院设计与养护：低维护的植物搭配、手绘平面方案与四季养护计划，让小院和阳台四季有景。",
+      "Harborline Gardens designs and cares for compact gardens: low-maintenance planting, hand-drawn plans and four-season care, so small yards and balconies look alive all year.",
     services: [
-      { name: "庭院设计", body: "量房后手绘平面方案，植物、步道与座位区一次定稿。" },
-      { name: "植物搭配", body: "按光照与朝向选低维护植物，四季有花开。" },
-      { name: "四季养护", body: "季度上门养护计划，修剪、施肥与病虫害预防。" },
+      { name: "Garden design", body: "A hand-drawn plan after the first visit: planting, paths and seating settled in one pass." },
+      { name: "Planting plans", body: "Low-maintenance plants chosen for your light and aspect, with color in every season." },
+      { name: "Seasonal care", body: "A quarterly care plan on site: pruning, feeding and pest prevention." },
     ],
-    contact: { phone: "138-0000-0000", email: "hello@suye-garden.example", wechat: "suyegarden", address: "杭州市西湖区" },
+    contact: { phone: "(206) 555-0142", email: "hello@harborline.example", wechat: "", address: "Seattle, WA" },
     colors: { background: "#f6f5f0", text: "#26332a", accent: "#3f7d4e" },
     heroArt: "mountains",
   },
   trade: {
-    brand: "海桥外贸",
-    tagline: "面向海外买家的批发与定制",
+    brand: "Bridgehead Trading",
+    tagline: "Wholesale and custom manufacturing for overseas buyers",
     description:
-      "海桥外贸为海外批发商与品牌方供货：OEM/ODM 定制、小单起订、全流程出口单证与物流跟进。",
+      "Bridgehead Trading supplies overseas wholesalers and brands: OEM/ODM custom manufacturing, low minimum orders, and end-to-end export paperwork and logistics follow-up.",
     services: [
-      { name: "OEM / ODM 定制", body: "按买家图纸与规格打样，7 天出首样。" },
-      { name: "小单起订", body: "首批 300 件起订，支持混款拼柜。" },
-      { name: "出口与物流", body: "报关单证、海运与空运方案全程跟进。" },
+      { name: "OEM / ODM manufacturing", body: "Samples built to the buyer's drawings and specs; first sample in 7 days." },
+      { name: "Low minimum orders", body: "First orders from 300 units, mixed styles in one container." },
+      { name: "Export & logistics", body: "Customs paperwork, sea and air freight options tracked end to end." },
     ],
-    contact: { phone: "+86 571-8888-8888", email: "sales@haiqiao.example", wechat: "haiqiao-export", address: "宁波市鄞州区" },
+    contact: { phone: "+1 (555) 010-8888", email: "sales@bridgehead.example", wechat: "", address: "Ningbo, China" },
     colors: { background: "#f4f7fb", text: "#1e2b3c", accent: "#1f6fb2" },
     heroArt: "waves",
   },
   design: {
-    brand: "白石设计",
-    tagline: "为小品牌做完整的视觉系统",
+    brand: "Fieldnote Studio",
+    tagline: "A complete visual system for small brands",
     description:
-      "白石设计工作室服务新品牌与小店：logo 与 VI、包装与菜单、门店物料，一套视觉从头管到尾。",
+      "Fieldnote Studio works with new brands and small shops: logo and VI, packaging and menus, storefront collateral — one visual system managed from start to finish.",
     services: [
-      { name: "品牌 VI", body: "logo、字体、配色与使用规范，一次交付全套文件。" },
-      { name: "包装与印刷", body: "包装结构与印刷物料设计，跟印到出成品。" },
-      { name: "门店物料", body: "菜单、招牌、名片与展架，风格统一。" },
+      { name: "Brand VI", body: "Logo, type, color and usage rules, delivered as one complete file set." },
+      { name: "Packaging & print", body: "Package structure and print collateral, managed through to the finished piece." },
+      { name: "Storefront collateral", body: "Menus, signs, cards and displays in one consistent style." },
     ],
-    contact: { phone: "137-0000-0000", email: "hi@baishi.example", wechat: "baishi-design", address: "上海市徐汇区" },
+    contact: { phone: "(212) 555-0137", email: "hi@fieldnote.example", wechat: "", address: "Brooklyn, NY" },
     colors: { background: "#f7f4f1", text: "#2b2622", accent: "#b05c3f" },
     heroArt: "studio",
   },
   software: {
-    brand: "简表软件",
-    tagline: "给小团队用的轻量工具",
+    brand: "Ledgerlite",
+    tagline: "Lightweight tools for small teams",
     description:
-      "简表软件为 5–50 人团队做轻量数据工具：无需部署的在线表格应用、开放 API 与私有化导出。",
+      "Ledgerlite builds lightweight data tools for teams of 5–50: spreadsheet-style web apps with no deployment step, an open API and private data export.",
     services: [
-      { name: "在线表格应用", body: "把表格变成团队协作的小应用，免部署。" },
-      { name: "开放 API", body: "REST API 与 webhook，接入现有系统。" },
-      { name: "数据导出", body: "随时导出全部数据，私有化不受限。" },
+      { name: "Web spreadsheet apps", body: "Turn a spreadsheet into a small team app — no deployment needed." },
+      { name: "Open API", body: "REST API and webhooks that plug into the systems you already run." },
+      { name: "Data export", body: "Export all of your data at any time; private export has no limits." },
     ],
-    contact: { phone: "", email: "support@jianbiao.example", wechat: "jianbiao", address: "深圳市南山区" },
+    contact: { phone: "", email: "support@ledgerlite.example", wechat: "", address: "" },
     colors: { background: "#f3f6fa", text: "#1c2430", accent: "#2563eb" },
     heroArt: "code",
   },
   generic: {
-    brand: "示例企业",
-    tagline: "一句话，生成本站草稿",
-    description: "这是一个由筑页生成的企业站草稿：介绍业务、展示服务、留下联系方式，可继续编辑并导出。",
+    brand: "Sample Business",
+    tagline: "One sentence is enough to draft this site",
+    description:
+      "This is a business-site draft generated by the builder: it introduces the business, lists services and leaves contact details, and you can keep editing and export it.",
     services: [
-      { name: "核心业务", body: "写清你主要卖什么、服务谁。" },
-      { name: "优势一", body: "写一条客户选你的理由。" },
-      { name: "联系与咨询", body: "写清怎么找到你。" },
+      { name: "Core offer", body: "Say clearly what you sell and who you serve." },
+      { name: "Why choose us", body: "One reason customers pick you over the alternative." },
+      { name: "Contact", body: "Say clearly how people can reach you." },
     ],
     contact: { phone: "", email: "hello@example.com", wechat: "", address: "" },
     colors: { background: "#f4f6f8", text: "#222831", accent: "#2563eb" },
@@ -116,7 +119,7 @@ export function presetFor(industry: IndustryId): SiteSpec {
   return { industry, ...PRESETS[industry] };
 }
 
-/** 行业关键词 → 推断行业（按命中数取最多者） */
+/** Chinese industry keywords → industry (most word hits wins) */
 const INDUSTRY_HINTS: { industry: IndustryId; words: string[] }[] = [
   { industry: "trade", words: ["外贸", "出口", "跨境", "批发", "询盘", "B2B", "b2b", "工厂", "供货", "OEM", "odm", "阿里", "亚马逊"] },
   { industry: "design", words: ["设计", "工作室", "摄影", "视觉", "品牌设计", "装修", "室内", "插画", "画"] },
@@ -124,7 +127,36 @@ const INDUSTRY_HINTS: { industry: IndustryId; words: string[] }[] = [
   { industry: "garden", words: ["庭院", "园艺", "花园", "绿植", "院子", "阳台", "景观", "养护"] },
 ];
 
-/** 主图关键词（配色与行业无关时可单独指定） */
+/**
+ * English industry hints, scored by weight. Concrete businesses (garden,
+ * gardens, landscaping) carry more weight than the generic words studio and
+ * design, so "Harbor Studio designs compact gardens" lands on garden, not
+ * design. Matching is case-insensitive with whole-word boundaries.
+ */
+const EN_INDUSTRY_HINTS: { industry: IndustryId; weight: number; words: RegExp[] }[] = [
+  {
+    industry: "garden",
+    weight: 3,
+    words: [/\bgardens?\b/i, /\bgardening\b/i, /\blandscap(?:e|ing|er)\b/i, /\blawns?\b/i, /\byard\b/i, /\bplant(?:s|ing|ings)?\b/i, /\bhardscape\b/i],
+  },
+  {
+    industry: "software",
+    weight: 2,
+    words: [/\bsoftware\b/i, /\bsaas\b/i, /\bapps?\b/i, /\bdevelopers?\b/i, /\bdevelopments?\b/i, /\btools?\b/i, /\bplatforms?\b/i],
+  },
+  {
+    industry: "trade",
+    weight: 2,
+    words: [/\bwholesale\b/i, /\bexports?(?:er|ing)?\b/i, /\bimports?(?:er)?\b/i, /\bmanufactur(?:e|es|er|ers|ing)\b/i, /\bfactories?\b/i, /\bsuppliers?\b/i, /\bsourcing\b/i, /\bOEM\b/i, /\bODM\b/i, /\bB2B\b/i],
+  },
+  {
+    industry: "design",
+    weight: 1,
+    words: [/\bstudios?\b/i, /\bdesign(?:s|er|ers|ing|ed)?\b/i, /\bgraphic\b/i, /\bbranding\b/i, /\bphotograph(?:y|er|ers)?\b/i, /\billustrat(?:or|ion)s?\b/i, /\bvisuals?\b/i],
+  },
+];
+
+/** Hero art keywords (can be set independently of the industry colors) */
 const ART_HINTS: { art: HeroArtId; words: string[] }[] = [
   { art: "waves", words: ["海", "船", "港", "外贸", "跨境", "出口"] },
   { art: "studio", words: ["设计", "画", "视觉", "摄影"] },
@@ -132,11 +164,18 @@ const ART_HINTS: { art: HeroArtId; words: string[] }[] = [
   { art: "mountains", words: ["山", "庭院", "园艺", "自然", "景观"] },
 ];
 
+const EN_ART_HINTS: { art: HeroArtId; words: RegExp[] }[] = [
+  { art: "waves", words: [/\bseas?\b/i, /\bharbors?\b/i, /\bports?\b/i, /\bships?\b/i, /\bcoast(?:al)?\b/i, /\btrades?\b/i, /\bexports?\b/i] },
+  { art: "studio", words: [/\bstudios?\b/i, /\bdesigns?\b/i, /\bart\b/i, /\bvisuals?\b/i, /\bphotograph(?:y|er)s?\b/i] },
+  { art: "code", words: [/\bsoftware\b/i, /\bcode\b/i, /\bsaas\b/i, /\bapps?\b/i, /\btools?\b/i] },
+  { art: "mountains", words: [/\bmountains?\b/i, /\bgardens?\b/i, /\blandscap(?:e|ing)\b/i, /\bnature\b/i, /\byard\b/i] },
+];
+
 const BRAND_SUFFIXES = ["工作室", "公司", "品牌", "店"];
 const BRAND_ACTION_WORDS = ["做", "建", "生成", "搭", "开", "的网站", "官网", "展示站点", "网站", "页面"];
 const LEAD_WORDS = ["帮我", "帮", "给", "为", "我要", "我想", "需要", "想"];
 
-/** 从一句话里取品牌名：优先取行业后缀词（工作室/公司/店）结尾的完整短语，
+/** 从一句话里取品牌名（中文）：优先取行业后缀词（工作室/公司/店）结尾的完整短语，
  * 没有后缀词时取首个动作词之前的短语；再去掉开头的助词（最多 12 字）。 */
 function guessBrand(sentence: string): string {
   let s = sentence.trim();
@@ -169,31 +208,72 @@ function guessBrand(sentence: string): string {
 }
 
 /**
- * 一句话生成站点草稿：按关键词推断行业与主图，从句中取品牌名（取不到时
- * 用该行业的示例品牌）。全部在本机推断，无网络请求。
+ * English brand extraction. Strip the request lead-in ("Make a website for…"),
+ * then cut the brand before the first full action verb — whole-word boundaries
+ * only, never prefix cuts, so "…designs compact gardens in Seattle for busy
+ * families" keeps "for busy families" intact and yields "Harbor Studio".
+ */
+function guessBrandEn(sentence: string): string {
+  let s = sentence.trim().replace(/[.!?]+$/, "");
+  s = s.replace(
+    /^(?:help\s+(?:me|us)\s+(?:to\s+)?|please\s+|(?:i\s+)?(?:want|need|would\s+like)\s+(?:to\s+)?|(?:make|build|create|design|generate|get)\s+(?:me\s+)?(?:an?\s+|the\s+)?(?:website|site|web\s*site|landing\s*page|homepage|home\s*page|web\s*page|page|portfolio)\s+)+/i,
+    "",
+  );
+  s = s.replace(/^for\s+(?:me|us|my|our)\b[,.!]?\s*/i, "");
+  s = s.replace(/^for\s+/i, "");
+  const verb = /\b(?:designs|designed|designing|builds|built|building|offers|offered|offering|sells|sold|selling|creates|created|creating|makes|made|making|provides|provided|providing|serves|served|serving|specializes|specializing|specialises|specialising|focuses|focusing|focuses|helps|helping|shows|showing|showcases|showcasing|delivers|delivering|crafts|crafting|teaches|teaching|hosts|hosting|runs|running|rents|renting|repairs|repairing|installs|installing|maintains|maintaining)\b/i;
+  const m = verb.exec(s);
+  let name = m ? s.slice(0, m.index) : s;
+  name = name.replace(/[\s,;:!.'"]+$/g, "").trim();
+  name = name.replace(/\s+(?:in|at|near|from|around)\s+[^,]*$/i, "");
+  name = name.replace(/^(?:a|an|the|my|our)\s+/i, "").trim();
+  return name.length >= 1 && name.length <= 60 ? name : "";
+}
+
+/**
+ * One sentence → site draft. Keyword-inferred industry and hero art, brand
+ * taken from the sentence (falls back to the industry's sample brand). All
+ * inference is local; no network requests. English sentences use the English
+ * brand and industry logic; Chinese sentences keep the Chinese hints.
  */
 export function generateFromSentence(sentence: string): SiteSpec {
   const s = sentence.trim();
   if (!s) return DEFAULT_SPEC;
+  const zh = /[\u4e00-\u9fff]/.test(s);
   let best: IndustryId = "generic";
-  let bestHits = 0;
-  for (const h of INDUSTRY_HINTS) {
-    const hits = h.words.filter((w) => s.includes(w)).length;
-    if (hits > bestHits) {
-      best = h.industry;
-      bestHits = hits;
+  let bestScore = 0;
+  if (zh) {
+    for (const h of INDUSTRY_HINTS) {
+      const hits = h.words.filter((w) => s.includes(w)).length;
+      if (hits > bestScore) {
+        best = h.industry;
+        bestScore = hits;
+      }
+    }
+  } else {
+    for (const h of EN_INDUSTRY_HINTS) {
+      let score = 0;
+      for (const re of h.words) if (re.test(s)) score += h.weight;
+      if (score > bestScore) {
+        best = h.industry;
+        bestScore = score;
+      }
     }
   }
   const spec = presetFor(best);
   let art: HeroArtId | null = null;
-  for (const h of ART_HINTS) {
-    if (h.words.some((w) => s.includes(w))) {
+  const artHints: { art: HeroArtId; words: string[] | RegExp[] }[] = zh ? ART_HINTS : EN_ART_HINTS;
+  for (const h of artHints) {
+    const hit = zh
+      ? (h.words as string[]).some((w) => s.includes(w))
+      : (h.words as RegExp[]).some((re) => re.test(s));
+    if (hit) {
       art = h.art;
       break;
     }
   }
   if (art) spec.heroArt = art;
-  const brand = guessBrand(s);
+  const brand = zh ? guessBrand(s) : guessBrandEn(s);
   if (brand) spec.brand = brand;
   return spec;
 }

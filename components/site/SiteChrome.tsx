@@ -8,7 +8,7 @@ import { uiStringsFor } from "@/lib/ui-strings";
 import "./site-chrome.css";
 
 // 本站的页眉与页脚。每个页面渲染它们；aria-current 跟随当前路径。
-// 本站上线期免费先行，页眉右侧没有账号区。
+// 免费首发：页眉与手机菜单不渲染任何账号/登录控件（登录未接通），无 Sign in 入口。文案全部走 ui-strings。
 const FALLBACK_NAME = "独立站网页开发";
 
 // Chrome 文案的英文开关：route.language === "en" 时（GEO 工作台页），

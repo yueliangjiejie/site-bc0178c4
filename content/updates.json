@@ -1,88 +1,84 @@
 {
-  "title": "建站价格变动记录：每条价格怎么核对与更新 — 独立站网页开发",
-  "description": "建站价格变动记录：为什么本站每条建站价格都带来源网址与取数日期，服务商调价后本站怎么重查与更正，读者如何拿着本站的数字到服务商官网自行核对，发现过期价格怎么通过联系页面反馈；本页不列任何具体金额，算价请用首页免费成本测算器。",
+  "title": "Price change log: how every price is checked and updated — Indie Web Dev",
+  "description": "The price change log: why every build price on this site carries a source URL and a checked date, how the site re-checks and corrects after a provider changes a price, how readers can verify a number on the provider's own site, and how to report a stale price through the contact page. This page lists no amounts — for prices, use the free cost calculator on the home page.",
   "dateModified": "2026-12-18",
-  "h1": "建站价格变动记录",
-  "heroText": "本站测算器里出现的每一条建站价格——平台订阅、域名、主机、主题、支付通道费率——都同时带两个信息：这条数字来自哪家服务商的哪个页面（来源网址），以及我们打开那个页面的日期（取数日期）。本页说明为什么这样设计、服务商调价后我们怎么更新、以及你怎么自己核对一条数字是否仍然有效；本页不列任何具体金额，每项费用落到你的生意上值多少，用[首页的免费成本测算器](/)当场算。",
+  "h1": "Price change log",
+  "heroText": "Every build price in this site's calculator — platform subscription, domain, hosting, theme, processing rates — carries two pieces of information: which provider's page the number came from (the source URL) and the date we opened that page (the checked date). This page explains why it is built this way, how we update after a provider changes a price, and how you can check yourself whether a number still holds; it lists no amounts — what each cost is worth for your business is computed on the spot with the [free cost calculator on the home page](/).",
   "ctas": [
-    {
-      "label": "打开免费成本测算器",
-      "href": "/",
-      "primary": true
-    }
+    { "label": "Open the free cost calculator", "href": "/", "primary": true }
   ],
   "sections": [
     {
       "id": "why-source",
-      "title": "为什么每条价格都带来源网址与取数日期",
-      "body": "建站价格是别人家的报价，不由本站决定：平台订阅由建站服务商定价，域名续费由注册商定价，主机由主机商定价，卡费率由支付通道定价。这些价格会随促销、套餐调整和市场行情变动，任何「写死在本站页面里」的金额都可能在你读到的那天就已经过期。给每条数字同时标上来源网址与取数日期，是为了让一条价格永远可以回答两个问题：这个数字当时从哪来？它是什么时候成立的？离开这两个信息，任何金额都只是一句无法验证的话。",
+      "title": "Why every price carries a source URL and a checked date",
+      "body": "Build prices are other people's quotes; this site does not set them: the platform subscription is priced by the builder provider, domain renewals by the registrar, hosting by the host, card rates by the payment processor. These prices move with promotions, plan changes and the market, and any amount \"hard-coded into a page\" may already be stale on the day you read it. Tagging every number with a source URL and a checked date lets one price always answer two questions: where did this number come from at the time, and when did it hold? Without those two facts, any amount is just an unverifiable sentence.",
       "table": {
-        "caption": "本站每条价格随附的两项信息及其作用",
-        "columns": ["随附信息", "它回答什么", "过期时怎么用"],
+        "caption": "The two facts attached to every price and what they are for",
+        "columns": ["Attached fact", "What it answers", "How to use it when stale"],
         "rows": [
-          { "cells": ["来源网址", "这条数字当时写在服务商的哪个页面上", "打开这个网址，看服务商当前标价是否仍是这个数"] },
-          { "cells": ["取数日期", "这个数字是什么时候成立的", "日期越久，数字越可能过期；发现对不上时按本页下文反馈"] }
+          { "cells": ["Source URL", "Which provider's page the number was written on at the time", "Open the URL and see whether the provider's current price is still this number"] },
+          { "cells": ["Checked date", "When the number held", "The older the date, the likelier the number is stale; if it no longer matches, report it as described below"] }
         ]
       }
     },
     {
       "id": "provider-changes",
-      "title": "服务商调价后，本站怎么处理",
-      "body": "本站不逐日盯守每家服务商的价目表，而是把「核对」约定在明确的时点上：测算器给出的每条价格都在它的取数日期成立；我们复核某条价格时，会重新打开它的来源网址，按服务商当期标价更新数字并刷新取数日期。你不需要猜一条数字新旧——看它带的取数日期就知道。如果你在使用测算器时发现某条数字与服务商当前标价对不上，欢迎通过[联系页面](/contact/)告诉我们是哪一条（服务商名称加来源网址即可，不需要金额截图），我们核对后更正并更新取数日期。全部取数与核对口径的说明集中在[测算口径与方法](/methodology/)页。",
+      "title": "What this site does when a provider changes a price",
+      "body": "This site does not watch every provider's price list day by day; instead, \"checking\" is fixed at explicit points: every price the calculator gives held on its checked date; when we re-check a price, we reopen its source URL, update the number to the provider's current price and refresh the checked date. You never have to guess how old a number is — its checked date tells you. If you find a number that no longer matches the provider's current price while using the calculator, tell us which one through the [contact page](/contact/) (provider name plus source URL is enough; no screenshot of amounts needed); we will verify, correct and refresh the checked date. The full basis for taking and checking figures is on the [sources and method](/methodology/) page.",
       "steps": [
-        { "title": "按取数日期成立", "body": "每条价格只在它的取数日期当天经过核对；页面或测算器展示它时同时展示这个日期。" },
-        { "title": "复核时重开源网址", "body": "更新某条数字前，重新打开它的来源网址，以服务商当期标价为准，不以记忆或转述为准。" },
-        { "title": "更正并刷新日期", "body": "数字变更时同步刷新取数日期；没变的数字保留原日期，不假装全部重查过。" },
-        { "title": "读者反馈也是一条更新路径", "body": "你通过联系页面报来的不一致，走同一条核对流程：开源网址、确认、更正、刷新日期。" }
+        { "title": "Prices hold on their checked date", "body": "Every price is verified on its checked date; the page or the calculator shows that date alongside the number." },
+        { "title": "Re-open the source URL when re-checking", "body": "Before updating a number, reopen its source URL and go by the provider's current price — never by memory or hearsay." },
+        { "title": "Correct and refresh the date", "body": "When a number changes, its checked date is refreshed with it; unchanged numbers keep their original date rather than pretending everything was re-checked." },
+        { "title": "Reader reports are an update path too", "body": "A mismatch you report through the contact page runs the same verification process: open the URL, confirm, correct, refresh the date." }
       ]
     },
     {
       "id": "how-to-verify",
-      "title": "怎么自己核对一条价格",
-      "body": "核对一条价格不需要任何特殊渠道，三步以内可以完成，全程只依赖服务商自己的页面。",
+      "title": "How to check a price yourself",
+      "body": "Checking a price needs no special channel; three steps at most, relying only on the provider's own pages.",
       "steps": [
-        { "title": "找到来源网址与取数日期", "body": "在本站页面或测算结果里定位这条数字随附的两项信息：它来自哪家服务商的哪个页面，取数日期是哪天。" },
-        { "title": "打开服务商的当期价目页", "body": "直接访问那个来源网址；若页面已改版，去该服务商官网的定价（Pricing）或域名、套餐页面找同类项目。" },
-        { "title": "对照口径再看数字", "body": "确认你比对的是同一口径：同样的套餐档位、同样的计费周期（按月还是按年）、同样的币种。口径不同，数字本来就不该相等。对不上的，欢迎到[联系页面](/contact/)反馈。" }
+        { "title": "Find the source URL and checked date", "body": "On a page of this site or in the calculation results, locate the two facts attached to the number: which provider's page it came from, and on what date it was checked." },
+        { "title": "Open the provider's current pricing page", "body": "Visit that source URL directly; if the page has been redesigned, look for the same item on the provider's own site under Pricing, domains or plans." },
+        { "title": "Match the basis, then compare the numbers", "body": "Confirm you are comparing the same basis: the same plan tier, the same billing period (monthly or yearly), the same currency. On different bases the numbers should not be equal anyway. If they disagree on the same basis, report it via the [contact page](/contact/)." }
       ]
     },
     {
       "id": "not-here",
-      "title": "本页没有什么",
-      "body": "本页是价格变动记录的口径说明，不是价目表：这里不列任何具体金额，也不维护一份「各家服务商最新报价」清单。金额部分本站只做一件事——在[首页的免费成本测算器](/)里按你自己的经营数字当场计算，每条算进去的价格都带来源网址与取数日期。要理解六部分费用分别是什么、两条路线的钱各花在哪，读[独立站建站费用指南](/cost-guide/)；要理解取数、核对与计算的全部口径，读[测算口径与方法](/methodology/)。",
+      "title": "What this page does not have",
+      "body": "This page explains the basis of the price change log; it is not a price list: it lists no specific amounts and maintains no \"latest quotes from every provider\" table. For amounts this site does exactly one thing — compute them on the spot in the [free cost calculator on the home page](/) from your own business numbers, with every price included carrying a source URL and a checked date. To understand what the six parts of cost are and where each route's money goes, read the [site cost guide](/cost-guide/); to understand the whole basis for taking, checking and computing figures, read [sources and method](/methodology/).",
       "items": [
         {
-          "title": "没有具体金额",
-          "body": "写死在指南里的金额会过时并误导；金额一律由测算器按你的数字当场计算，本页只解释这些数字怎么核对。"
+          "title": "No specific amounts",
+          "body": "Amounts hard-coded into a guide go stale and mislead; amounts are always computed by the calculator from your numbers, and this page only explains how those numbers are checked."
         },
         {
-          "title": "没有服务商比价清单",
-          "body": "本站不做「哪家最便宜」的排行；不同服务商的口径与促销节奏不同，脱离你的订单量比单价没有意义。"
+          "title": "No provider price-comparison list",
+          "body": "This site does not rank \"who is cheapest\"; providers differ in basis and promotion rhythm, and comparing unit prices apart from your own order volume means nothing."
         },
         {
-          "title": "没有承诺的更新频率",
-          "body": "本站以取数日期如实标注每条数字的新旧，而不是宣称一个做不到的「每日更新」；发现过期数字，用联系页面告诉我们。"
+          "title": "No promised update frequency",
+          "body": "This site states each number's age honestly by its checked date instead of claiming an impossible \"updated daily\"; found a stale number? Tell us through the contact page."
         }
       ]
     },
     {
       "id": "next",
-      "title": "把口径用到你的测算里",
-      "body": "口径清楚了，下一步是拿到属于你的数字：打开[首页的免费成本测算器](/)，填入业务类型、客单价、SKU 数量与预计月订单，两条路线的首年与三年总成本当场算出，逐项明细每条都带来源网址与取数日期；结构的完整说明见[独立站建站费用指南](/cost-guide/)，全部取数与核对规则的细节见[测算口径与方法](/methodology/)。对某条数字有疑问或发现过期，走[联系页面](/contact/)告诉我们。"
+      "title": "Put the basis to work in your own calculation",
+      "body": "With the basis clear, the next step is your own numbers: open the [free cost calculator on the home page](/), enter business type, order value, SKU count and expected monthly orders, and both routes' first-year and three-year totals are computed on the spot, every line in the itemized breakdown carrying a source URL and a checked date; the structure is explained fully in the [site cost guide](/cost-guide/), and every rule for taking and checking figures in [sources and method](/methodology/). Questions about a number, or found one stale? Tell us through the [contact page](/contact/)."
     }
   ],
   "faq": [
     {
-      "question": "为什么本页不直接列出各服务商的最新价格？",
-      "answer": "因为一份静态清单几乎必然过期，而无法验证的金额比没有金额更糟。本站的口径是：每条价格带来源网址与取数日期，供你打开核对；具体金额由[首页成本测算器](/)按你的经营数字当场计算。结构层面的讲解在[独立站建站费用指南](/cost-guide/)。"
+      "question": "Why doesn't this page just list every provider's latest prices?",
+      "answer": "Because a static list is almost certain to go stale, and an unverifiable amount is worse than none. This site's rule: every price carries a source URL and a checked date for you to open and check; specific amounts are computed on the spot by the [home page cost calculator](/) from your own business numbers. The structural explanation is in the [site cost guide](/cost-guide/)."
     },
     {
-      "question": "取数日期已经很旧了，这条数字还能用吗？",
-      "answer": "不能直接当当前价用。取数日期只保证「这个数字在那一天经核对成立」；要拿到当前价，打开它随附的来源网址，按本页「怎么自己核对一条价格」的三步对照口径确认。发现数字已过期，欢迎通过[联系页面](/contact/)反馈。"
+      "question": "The checked date is quite old — can I still use the number?",
+      "answer": "Not as the current price. The checked date only guarantees that the number was verified as holding on that day; to get the current price, open its source URL and confirm the basis with the three steps under \"How to check a price yourself\". Found the number stale? Report it through the [contact page](/contact/)."
     },
     {
-      "question": "我发现测算器里的某条价格和服务商官网对不上，怎么办？",
-      "answer": "先确认口径一致：同样的套餐档位、计费周期与币种。口径一致仍对不上的，到[联系页面](/contact/)告诉我们这条价格的服务商名称与来源网址，我们核对后更正并刷新取数日期；处理规则见[测算口径与方法](/methodology/)页。"
+      "question": "A price in the calculator doesn't match the provider's site — what now?",
+      "answer": "First confirm the basis matches: the same plan tier, billing period and currency. If it still disagrees, tell us the provider name and source URL of that price through the [contact page](/contact/); we will verify, correct it and refresh the checked date. The handling rules are on the [sources and method](/methodology/) page."
     }
   ]
 }

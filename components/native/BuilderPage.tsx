@@ -19,6 +19,7 @@ import {
 } from "@/lib/builder/spec";
 import { renderSite } from "@/lib/builder/render";
 import { trackExport } from "@/lib/site-events";
+import { uiStringsFor } from "@/lib/ui-strings";
 import "./builder.css";
 import "./site-extra.css";
 
@@ -33,14 +34,16 @@ function isDraft(v: unknown): v is Draft {
   return typeof d.id === "string" && typeof d.name === "string" && typeof d.spec === "object" && d.spec !== null;
 }
 
-const PRESET_BUTTONS: { id: Parameters<typeof presetFor>[0]; label: string }[] = [
-  { id: "garden", label: "素野庭院" },
-  { id: "trade", label: "外贸询盘" },
-  { id: "design", label: "设计工作室" },
-  { id: "software", label: "软件产品" },
+type Strings = ReturnType<typeof uiStringsFor>;
+const PRESET_BUTTONS: { id: Parameters<typeof presetFor>[0]; label: (t: Strings) => string }[] = [
+  { id: "garden", label: (t) => t.presetGarden },
+  { id: "trade", label: (t) => t.presetTrade },
+  { id: "design", label: (t) => t.presetDesign },
+  { id: "software", label: (t) => t.presetSoftware },
 ];
 
 export default function BuilderPage({ route, content, config }: NativeRouteProps) {
+  const t = uiStringsFor(config.language);
   const [spec, setSpec] = useState<SiteSpec>(DEFAULT_SPEC);
   const [history, setHistory] = useState<SiteSpec[]>([]);
   const [sentence, setSentence] = useState("");
@@ -50,7 +53,8 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
   const [draftName, setDraftName] = useState("");
   const [draftsLoaded, setDraftsLoaded] = useState(false);
 
-  const html = useMemo(() => renderSite(spec), [spec]);
+  const lang = config.language === "zh" ? "zh" : "en";
+  const html = useMemo(() => renderSite(spec, lang), [spec, lang]);
 
   /** 预览沙箱：iframe 由 DOM API 动态创建，renderSite 的 HTML 经 srcdoc 注入（与导出共用同一渲染结果）。 */
   const stageRef = useRef<HTMLDivElement>(null);
@@ -63,7 +67,7 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
     if (!frame || !frame.isConnected) {
       frame?.remove();
       frame = document.createElement("iframe");
-      frame.title = "站点实时预览";
+      frame.title = t.bldFrameTitle;
       frame.setAttribute("sandbox", "allow-scripts");
       stage.appendChild(frame);
       frameRef.current = frame;
@@ -124,7 +128,7 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
   };
 
   const saveDraft = () => {
-    const name = draftName.trim() || spec.brand || "未命名草稿";
+    const name = draftName.trim() || spec.brand || t.bldDraftUntitled;
     const draft: Draft = { id: `${Date.now()}`, name, spec, savedAt: Date.now() };
     persistDrafts([draft, ...drafts].slice(0, MAX_DRAFTS));
     setDraftName("");
@@ -157,23 +161,23 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
     setSpec({ ...spec, contact: { ...spec.contact, [key]: value } });
   const setService = (i: number, key: "name" | "body", value: string) =>
     setSpec({ ...spec, services: spec.services.map((s, j) => (j === i ? { ...s, [key]: value } : s)) });
-  const addService = () => commit({ ...spec, services: [...spec.services, { name: "新服务", body: "一句话说明这项服务。" }] });
+  const addService = () => commit({ ...spec, services: [...spec.services, { name: t.bldSvcNewName, body: t.bldSvcNewBody }] });
   const removeService = (i: number) => commit({ ...spec, services: spec.services.filter((_, j) => j !== i) });
 
   return (
     <div className="page">
-      <a className="skip-link" href="#main">跳到主内容</a>
+      <a className="skip-link" href="#main">{t.skipLink}</a>
       <SiteHeader config={config} />
       <main id="main" className="container builder-main">
         <p className="eyebrow">{route.navLabel}</p>
         <h1>{content.h1}</h1>
         {content.dateModified ? (
-          <p className="last-updated">最近更新：<time dateTime={String(content.dateModified)}>{String(content.dateModified)}</time></p>
+          <p className="last-updated">{t.lastUpdated}: <time dateTime={String(content.dateModified)}>{String(content.dateModified)}</time></p>
         ) : null}
         <p className="section-body builder-lede"><Mdx text={content.heroText} /></p>
         <div className="builder-toolbar">
           <Link href="/#tool" className="body-link">
-            ← 回到成本测算器
+            {t.bldBack}
           </Link>
         </div>
 
@@ -183,98 +187,98 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
           data-capability="builder"
           data-operation="builder"
           data-state={pane === "preview" ? (device === "mobile" ? "preview_mobile" : "preview_desktop") : "editing"}
-          aria-label="筑页建站工作台"
+          aria-label={t.bldToolAria}
         >
           <div className="bld-generate">
-            <label htmlFor="bld-sentence">一句话描述品牌与需求</label>
+            <label htmlFor="bld-sentence">{t.bldSentenceLabel}</label>
             <div className="bld-row">
               <input
                 id="bld-sentence"
                 type="text"
                 value={sentence}
                 onChange={(e) => setSentence(e.target.value)}
-                placeholder="例如：帮我为山语设计工作室做一个展示作品与联系方式的网站"
+                placeholder={t.bldSentencePh}
               />
               <button type="button" className="btn btn-primary bld-btn" onClick={generate}>
-                生成草稿
+                {t.bldGenerate}
               </button>
             </div>
             <div className="bld-presets">
-              <span className="bld-presets-label">或选行业示例：</span>
-              <div className="bld-preset-btns" role="group" aria-label="行业示例">
+              <span className="bld-presets-label">{t.bldOrPreset}</span>
+              <div className="bld-preset-btns" role="group" aria-label={t.bldPresetAria}>
                 {PRESET_BUTTONS.map((p) => (
                   <button key={p.id} type="button" className="bld-chip" onClick={() => { commit(presetFor(p.id)); setPane("preview"); }}>
-                    {p.label}
+                    {p.label(t)}
                   </button>
                 ))}
               </div>
             </div>
           </div>
 
-          <div className="bld-pane-tabs" role="group" aria-label="编辑或预览">
+          <div className="bld-pane-tabs" role="group" aria-label={t.bldPaneAria}>
             <button type="button" className={pane === "edit" ? "bld-tab bld-tab-on" : "bld-tab"} onClick={() => setPane("edit")}>
-              编辑
+              {t.bldTabEdit}
             </button>
             <button type="button" className={pane === "preview" ? "bld-tab bld-tab-on" : "bld-tab"} onClick={() => setPane("preview")}>
-              预览
+              {t.bldTabPreview}
             </button>
           </div>
 
           <div className="bld-workbench">
             <div className={pane === "edit" ? "bld-editor" : "bld-editor bld-pane-off"}>
               <div className="bld-group">
-                <h2 className="bld-group-title">品牌</h2>
-                <label htmlFor="bld-brand">品牌名</label>
+                <h2 className="bld-group-title">{t.bldGroupBrand}</h2>
+                <label htmlFor="bld-brand">{t.bldBrandLabel}</label>
                 <input id="bld-brand" type="text" value={spec.brand} onFocus={remember} onChange={(e) => setField("brand", e.target.value)} />
-                <label htmlFor="bld-tagline">一句话标题</label>
+                <label htmlFor="bld-tagline">{t.bldTaglineLabel}</label>
                 <input id="bld-tagline" type="text" value={spec.tagline} onFocus={remember} onChange={(e) => setField("tagline", e.target.value)} />
-                <label htmlFor="bld-desc">描述</label>
+                <label htmlFor="bld-desc">{t.bldDescLabel}</label>
                 <textarea id="bld-desc" rows={3} value={spec.description} onFocus={remember} onChange={(e) => setField("description", e.target.value)} />
               </div>
 
               <div className="bld-group">
-                <h2 className="bld-group-title">服务列表</h2>
+                <h2 className="bld-group-title">{t.bldGroupServices}</h2>
                 {spec.services.map((s, i) => (
                   <div key={i} className="bld-service">
-                    <label htmlFor={`bld-svc-name-${i}`}>服务 {i + 1} 名称</label>
+                    <label htmlFor={`bld-svc-name-${i}`}>{t.bldSvcName.replace("{n}", String(i + 1))}</label>
                     <input id={`bld-svc-name-${i}`} type="text" value={s.name} onFocus={remember} onChange={(e) => setService(i, "name", e.target.value)} />
-                    <label htmlFor={`bld-svc-body-${i}`}>服务 {i + 1} 说明</label>
+                    <label htmlFor={`bld-svc-body-${i}`}>{t.bldSvcBody.replace("{n}", String(i + 1))}</label>
                     <textarea id={`bld-svc-body-${i}`} rows={2} value={s.body} onFocus={remember} onChange={(e) => setService(i, "body", e.target.value)} />
                     {spec.services.length > 1 ? (
                       <button type="button" className="bld-mini" onClick={() => removeService(i)}>
-                        删除服务 {i + 1}
+                        {t.bldSvcRemove.replace("{n}", String(i + 1))}
                       </button>
                     ) : null}
                   </div>
                 ))}
                 <button type="button" className="bld-mini" onClick={addService}>
-                  + 添加服务
+                  {t.bldSvcAdd}
                 </button>
               </div>
 
               <div className="bld-group">
-                <h2 className="bld-group-title">联系方式</h2>
-                <label htmlFor="bld-phone">电话</label>
+                <h2 className="bld-group-title">{t.bldGroupContact}</h2>
+                <label htmlFor="bld-phone">{t.bldPhone}</label>
                 <input id="bld-phone" type="text" value={spec.contact.phone} onFocus={remember} onChange={(e) => setContact("phone", e.target.value)} />
-                <label htmlFor="bld-email">邮箱</label>
+                <label htmlFor="bld-email">{t.bldEmail}</label>
                 <input id="bld-email" type="text" value={spec.contact.email} onFocus={remember} onChange={(e) => setContact("email", e.target.value)} />
-                <label htmlFor="bld-wechat">微信</label>
+                <label htmlFor="bld-wechat">{t.bldWechat}</label>
                 <input id="bld-wechat" type="text" value={spec.contact.wechat} onFocus={remember} onChange={(e) => setContact("wechat", e.target.value)} />
-                <label htmlFor="bld-address">地址</label>
+                <label htmlFor="bld-address">{t.bldAddress}</label>
                 <input id="bld-address" type="text" value={spec.contact.address} onFocus={remember} onChange={(e) => setContact("address", e.target.value)} />
               </div>
 
               <div className="bld-group">
-                <h2 className="bld-group-title">配色与主图</h2>
+                <h2 className="bld-group-title">{t.bldGroupDesign}</h2>
                 <div className="bld-colors">
-                  <label htmlFor="bld-c-bg">页面底色</label>
+                  <label htmlFor="bld-c-bg">{t.bldBg}</label>
                   <input id="bld-c-bg" type="color" value={spec.colors.background} onChange={(e) => setColor("background", e.target.value)} />
-                  <label htmlFor="bld-c-fg">正文颜色</label>
+                  <label htmlFor="bld-c-fg">{t.bldFg}</label>
                   <input id="bld-c-fg" type="color" value={spec.colors.text} onChange={(e) => setColor("text", e.target.value)} />
-                  <label htmlFor="bld-c-accent">主色</label>
+                  <label htmlFor="bld-c-accent">{t.bldAccent}</label>
                   <input id="bld-c-accent" type="color" value={spec.colors.accent} onChange={(e) => setColor("accent", e.target.value)} />
                 </div>
-                <label htmlFor="bld-art">主图风格</label>
+                <label htmlFor="bld-art">{t.bldArt}</label>
                 <select id="bld-art" value={spec.heroArt} onChange={(e) => commit({ ...spec, heroArt: e.target.value as HeroArtId })}>
                   {(Object.keys(HERO_ART_LABEL) as HeroArtId[]).map((id) => (
                     <option key={id} value={id}>
@@ -287,16 +291,16 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
 
             <div className={pane === "preview" ? "bld-stage-pane" : "bld-stage-pane bld-pane-off"}>
               <div className="bld-stage-bar">
-                <div className="bld-device" role="group" aria-label="预览设备">
+                <div className="bld-device" role="group" aria-label={t.bldDeviceAria}>
                   <button type="button" className={device === "desktop" ? "bld-tab bld-tab-on" : "bld-tab"} onClick={() => setDevice("desktop")}>
-                    桌面
+                    {t.bldDesktop}
                   </button>
                   <button type="button" className={device === "mobile" ? "bld-tab bld-tab-on" : "bld-tab"} onClick={() => setDevice("mobile")}>
-                    手机
+                    {t.bldMobile}
                   </button>
                 </div>
                 <button type="button" className="btn btn-primary bld-btn" onClick={downloadHtml}>
-                  下载 index.html
+                  {t.bldDownload}
                 </button>
               </div>
               <div
@@ -308,20 +312,20 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
           </div>
 
           <div className="bld-drafts">
-            <h2 className="bld-group-title">草稿（只保存在本机）</h2>
+            <h2 className="bld-group-title">{t.bldDraftsTitle}</h2>
             <div className="bld-row">
               <label className="bld-sr" htmlFor="bld-draft-name">
-                草稿名称
+                {t.bldDraftName}
               </label>
-              <input id="bld-draft-name" type="text" placeholder="草稿名称（默认用品牌名）" value={draftName} onChange={(e) => setDraftName(e.target.value)} />
+              <input id="bld-draft-name" type="text" placeholder={t.bldDraftPh} value={draftName} onChange={(e) => setDraftName(e.target.value)} />
               <button type="button" className="bld-mini" onClick={saveDraft}>
-                保存当前草稿
+                {t.bldDraftSave}
               </button>
               <button type="button" className="bld-mini" onClick={undo} disabled={history.length === 0}>
-                撤销
+                {t.bldUndo}
               </button>
               <button type="button" className="bld-mini" onClick={() => commit(presetFor("generic"))}>
-                新建空白草稿
+                {t.bldDraftNew}
               </button>
             </div>
             {drafts.length ? (
@@ -331,20 +335,20 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
                     <span className="bld-draft-name">{d.name}</span>
                     <span className="bld-draft-time">
                       <time dateTime={new Date(d.savedAt).toISOString()}>
-                        {new Date(d.savedAt).toLocaleString("zh-CN", { hour12: false })}
+                        {new Date(d.savedAt).toLocaleString(lang === "zh" ? "zh-CN" : "en-US", { hour12: false })}
                       </time>
                     </span>
                     <button type="button" className="bld-mini" onClick={() => { restoreDraft(d.id); setPane("preview"); }}>
-                      恢复
+                      {t.bldDraftRestore}
                     </button>
                     <button type="button" className="bld-mini" onClick={() => deleteDraft(d.id)}>
-                      删除
+                      {t.bldDraftDelete}
                     </button>
                   </li>
                 ))}
               </ul>
             ) : (
-              <p className="bld-draft-empty">还没有保存的草稿。改好后点「保存当前草稿」，下次打开本页还能恢复。</p>
+              <p className="bld-draft-empty">{t.bldDraftEmpty}</p>
             )}
           </div>
         </section>
@@ -357,14 +361,14 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
         ))}
         {content.faq?.length ? (
           <section className="page-section builder-section">
-            <h2>常见问题</h2>
+            <h2>{t.faqHeading}</h2>
             <Faq items={content.faq} />
           </section>
         ) : null}
         <section className="page-section builder-section">
-          <h2>一句话描述品牌与需求，草稿当场生成</h2>
-          <p className="section-body">回到上方的工作台：一句话描述品牌与需求，生成可编辑、可下载的独立站草稿。</p>
-          <p><a className="btn btn-primary" href="#tool">现在开始</a></p>
+          <h2>{t.bldClosingTitle}</h2>
+          <p className="section-body">{t.bldClosingBody}</p>
+          <p><a className="btn btn-primary" href="#tool">{t.bldStartNow}</a></p>
         </section>
       </main>
       <SiteFooter config={config} />
