@@ -1,47 +1,47 @@
 {
-  "title": "使用条款 — 独立站网页开发",
-  "description": "本站工具输出为估算而非正式报价；这里约定正确使用方式、生成内容的归属、独立运营声明与责任限制。",
-  "h1": "使用条款",
-  "heroText": "使用本站的测算与生成工具，即表示同意以下条款。",
+  "title": "Terms of Use — Indie Web Dev",
+  "description": "This site's tool outputs are estimates, not formal quotes; these terms cover correct use, ownership of generated content, the independence statement and limitation of liability.",
+  "h1": "Terms of Use",
+  "heroText": "By using this site's calculators and generation tools you agree to the following terms.",
   "ctas": [],
   "sections": [
     {
       "id": "service",
-      "title": "服务内容与性质",
-      "body": "本站提供建站成本测算、AI 搜索体检与需求书生成。所有输出都是估算参考，不是正式报价：测算中的域名、主机、主题等费用常量逐项附有来源网址与取数日期，实际支出以服务商当时的报价为准。"
+      "title": "What the service is",
+      "body": "This site provides website cost estimates, an AI search visibility audit and proposal document generation. Every output is an estimate for reference, not a formal quote: the domain, hosting and theme cost constants in the calculator each carry a source URL and retrieval date, and actual spending follows each provider's current pricing."
     },
     {
       "id": "fair-use",
-      "title": "正确使用",
-      "body": "请正常使用工具，不进行自动化批量请求或绕开额度限制的尝试；违反时本站可以暂停相应账号的使用。"
+      "title": "Fair use",
+      "body": "Use the tools normally; do not send automated bulk requests or try to work around usage limits. If you do, this site may suspend the account involved."
     },
     {
       "id": "ownership",
-      "title": "内容归属",
-      "body": "你输入的内容归你，工具为你生成的需求书与报告归你使用；本站的页面文案、代码与品牌归本站所有。"
+      "title": "Ownership of content",
+      "body": "What you enter belongs to you, and the proposal documents and reports the tools generate for you are yours to use; this site's page copy, code and brand belong to this site."
     },
     {
       "id": "independence",
-      "title": "独立声明",
-      "body": "本站为独立运营的站长站点，与文中提及的 SaaS 建站平台、服务商及支付渠道均无隶属、代理或授权关系；相关名称仅作说明用途。"
+      "title": "Independence statement",
+      "body": "This site is an independently operated site with no affiliation, agency or authorization with the SaaS site builders, providers and payment channels it mentions; those names appear for illustration only."
     },
     {
       "id": "changes",
-      "title": "条款变更与责任限制",
-      "body": "价格、额度与本条款可能调整，调整在页面上生效；工具按现状提供，对依据测算结果做出的商业决策，本站不承担间接损失责任。订阅的扣费与退款另见[退款与取消政策](/refund/)，隐私处理见[隐私说明](/privacy/)，其他疑问经[联系页面](/contact/)提出。"
+      "title": "Changes and limitation of liability",
+      "body": "Prices, usage limits and these terms may change; changes take effect when published on the page. The tools are provided as is, and this site is not liable for indirect losses arising from business decisions made on its estimates. Subscription billing and refunds are covered by the [refund and cancellation policy](/refund/), privacy handling by the [privacy policy](/privacy/), and other questions go through the [contact page](/contact/)."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "使用条款",
+    "headline": "Terms of Use",
     "author": {
       "@type": "Organization",
-      "name": "独立站网页开发"
+      "name": "Indie Web Dev"
     },
     "publisher": {
       "@type": "Organization",
-      "name": "独立站网页开发"
+      "name": "Indie Web Dev"
     }
   }
 }

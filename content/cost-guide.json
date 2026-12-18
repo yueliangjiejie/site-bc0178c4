@@ -1,136 +1,132 @@
 {
-  "title": "独立站建站费用指南：建站钱花在哪、怎么分笔算 — 独立站网页开发",
-  "description": "独立站建站费用指南：平台订阅、域名、主机、主题、支付通道卡费率与技术维护六部分费用怎么组成，SaaS 与 WordPress 自建两条路线的钱分别花在哪，首年一次性支出与按月支出怎么分开算，常见预算误区盘点；涉及金额一律用首页免费成本测算器按你的数字当场计算。",
+  "title": "Site cost guide: where the money goes and how to split it — Indie Web Dev",
+  "description": "The site cost guide: how the six cost parts — platform subscription, domain, hosting, theme, card processing rates and technical maintenance — compose; where the money goes on the SaaS and WordPress routes; how to separate first-year one-time spend from monthly spend; and the commonest budgeting mistakes. For every dollar amount, use the free cost calculator on the home page with your own numbers.",
   "dateModified": "2026-12-16",
-  "h1": "独立站建站费用指南",
-  "heroText": "建一个独立站到底要花哪些钱？答案不是一口价，而是六个部分：平台订阅、域名、主机、主题、支付通道卡费率、技术维护。本页只讲清每部分钱花在哪、SaaS 与 WordPress 自建两条路线分别把钱花向哪里、首年一次性支出和按月支出怎么分开算，以及最常见的预算误区；本页不含任何具体价格——每一项落到你的生意上值多少，用[首页的免费成本测算器](/)当场算。",
+  "h1": "Site cost guide",
+  "heroText": "What does building an independent site actually cost? The answer is not one price but six parts: platform subscription, domain, hosting, theme, card processing rates, technical maintenance. This page only explains where each part's money goes, where the SaaS and WordPress routes each spend, how to separate first-year one-time spend from monthly spend, and the most common budgeting mistakes; it contains no specific prices — what each part is worth for your business is computed on the spot with the [free cost calculator on the home page](/).",
   "ctas": [
-    {
-      "label": "打开免费成本测算器",
-      "href": "/",
-      "primary": true
-    }
+    { "label": "Open the free cost calculator", "href": "/", "primary": true }
   ],
   "sections": [
     {
       "id": "parts",
-      "title": "建站费用由哪几部分组成",
-      "body": "无论选哪条路线、找哪家服务商，独立站建站费用都拆成下面六部分。先把它们认全，再看报价单就不会漏项；每一项的具体金额随你的业务类型、客单价和订单量变化，所以本页只讲构成、不报数字。",
+      "title": "The six parts of building costs",
+      "body": "Whichever route you choose and whichever provider you pick, building costs split into the six parts below. Learn them all first and no quote will miss a line; each part's amount varies with your business type, order value and order volume, so this page explains composition and quotes no numbers.",
       "table": {
-        "caption": "独立站建站费用的六个组成部分",
-        "columns": ["组成部分", "钱花在哪", "支付节奏"],
+        "caption": "The six parts of site building costs",
+        "columns": ["Part", "What the money pays for", "Payment rhythm"],
         "rows": [
-          { "cells": ["平台订阅（SaaS 路线）", "建站平台按月或按年收取的账号使用费，后台、托管与安全更新包含在内", "按月或按年，持续支出"] },
-          { "cells": ["域名", "向域名注册商购买并续费的网址", "首年购买，之后每年续费"] },
-          { "cells": ["主机（自建路线）", "存放网站程序与数据的服务器租用费", "按月或按年，持续支出"] },
-          { "cells": ["主题", "店铺前台的模板：SaaS 在平台主题库内选，自建路线多为一次性买断", "一次性，或包含在订阅里"] },
-          { "cells": ["支付通道卡费率", "每笔订单收款时，支付通道按销售额比例加每笔固定费用抽走的部分", "按销售额计，随订单量增长"] },
-          { "cells": ["技术维护", "主题与插件的更新、备份、安全加固：SaaS 由平台承担大半，自建要自己安排或外包", "持续支出，随站点复杂度增长"] }
+          { "cells": ["Platform subscription (SaaS route)", "The builder platform's account fee, charged monthly or yearly, with the admin, hosting and security updates included", "Monthly or yearly, ongoing"] },
+          { "cells": ["Domain", "The web address bought from and renewed with a registrar", "Bought in year one, renewed every year after"] },
+          { "cells": ["Hosting (self-hosted route)", "Rent for the server that stores and runs the site's program and data", "Monthly or yearly, ongoing"] },
+          { "cells": ["Theme", "The storefront's template: on SaaS chosen from the platform's theme library; on the self-hosted route usually bought outright", "One-time, or included in the subscription"] },
+          { "cells": ["Card processing rate", "On every order, the payment processor takes a percentage of sales plus a fixed fee per transaction", "Charged on sales, growing with order volume"] },
+          { "cells": ["Technical maintenance", "Theme and plugin updates, backups, security hardening: mostly the platform's job on SaaS; on the self-hosted route you arrange it yourself or outsource it", "Ongoing, growing with site complexity"] }
         ]
       }
     },
     {
       "id": "saas-money",
-      "title": "SaaS 路线的钱花在哪",
-      "body": "SaaS 建站把大部分技术责任打包进订阅，所以你的支出高度集中在两处：固定的平台订阅，和随订单增长的支付通道费。",
+      "title": "Where the SaaS route's money goes",
+      "body": "SaaS builders bundle most technical responsibility into the subscription, so your spending concentrates in two places: the fixed platform subscription, and processing fees that grow with orders.",
       "items": [
         {
-          "title": "平台订阅",
-          "body": "按月或按年收取的固定费用，覆盖后台、托管与安全更新；功能范围不同的订阅方案价格不同，测算器按你实际选择的订阅方案计算。"
+          "title": "Platform subscription",
+          "body": "A fixed monthly or yearly fee covering the admin, hosting and security updates; plans with different feature scopes cost differently, and the calculator uses the plan you actually pick."
         },
         {
-          "title": "支付通道费",
-          "body": "平台内置收款时，每笔订单按销售额比例加每笔固定费用计费；部分平台在通道费之外对订单另收一层交易费——这一层最容易被漏算。费率的构成见[卡费率计算器](/payment-fees/)。"
+          "title": "Processing fees",
+          "body": "With the platform's built-in checkout, each order is charged a percentage of sales plus a fixed fee per transaction; some platforms add another transaction fee on top of the processing fee — the layer most easily missed. How the rates compose is on the [card fee calculator](/payment-fees/)."
         },
         {
-          "title": "域名",
-          "body": "域名通常仍由你自己向注册商购买并按年续费，平台不替你承担这一项。"
+          "title": "Domain",
+          "body": "The domain is still usually bought from and renewed yearly with a registrar by you; the platform does not carry this item for you."
         },
         {
-          "title": "不必单独立项的部分",
-          "body": "主题与大部分技术维护包含在订阅里——这正是 SaaS 路线的总账更好算的原因。这几项加起来是多少，取决于你的客单价与月订单量：用[首页成本测算器](/)填入四个经营数字，当场得到总额。"
+          "title": "Parts you do not line-item",
+          "body": "Theme and most technical maintenance are included in the subscription — which is exactly why the SaaS route's total is easier to compute. What those add up to depends on your order value and monthly orders: enter your four business numbers in the [home page cost calculator](/) and get the total on the spot."
         }
       ]
     },
     {
       "id": "wordpress-money",
-      "title": "WordPress 自建路线的钱花在哪",
-      "body": "WordPress 自建没有平台订阅，但每一层都要自己买：钱花得更分散，前期也更集中。",
+      "title": "Where the WordPress route's money goes",
+      "body": "Self-hosted WordPress has no platform subscription, but you buy every layer yourself: the money is spread wider and more concentrated up front.",
       "items": [
         {
-          "title": "主机与域名",
-          "body": "服务器租用按月或按年付，域名按年续费，两项构成自建路线的固定底座。"
+          "title": "Hosting and domain",
+          "body": "Server rent is paid monthly or yearly, the domain is renewed yearly; the two together form the self-hosted route's fixed base."
         },
         {
-          "title": "主题与插件",
-          "body": "前台模板多为一次性买断；功能插件有的免费、有的按年订阅，选型时要把「按年」的那部分也认出来，否则账面会少一块持续支出。"
+          "title": "Theme and plugins",
+          "body": "Front-end templates are mostly bought outright; some feature plugins are free, others are subscription-priced yearly — recognize the yearly ones when choosing, or your books will be missing an ongoing cost."
         },
         {
-          "title": "支付网关",
-          "body": "自己接收款服务商，基准费率与 SaaS 平台拿到的标准费率相近，差别在于没有中间平台再抽一层；每笔费率怎么算，见[卡费率计算器](/payment-fees/)。"
+          "title": "Payment gateway",
+          "body": "You sign with the payment provider yourself; base rates are close to the standard rates a SaaS platform gets, the difference being that no middle platform takes another layer. How per-transaction rates are computed is on the [card fee calculator](/payment-fees/)."
         },
         {
-          "title": "技术维护",
-          "body": "更新、备份、安全加固都要有人负责：自己做是花时间，外包是花钱，且通常随 SKU 数量增长——这是自建路线最容易被低估的一项。"
+          "title": "Technical maintenance",
+          "body": "Updates, backups and security hardening all need an owner: doing it yourself costs time, outsourcing costs money, and both usually grow with SKU count — the most underestimated item on the self-hosted route."
         }
       ]
     },
     {
       "id": "first-year-vs-monthly",
-      "title": "首年一次性支出与按月支出怎么分开算",
-      "body": "同一笔预算，「首年要掏多少现金」和「上线后每月固定背多少」是两个不同的问题，混在一起算就会误判现金流。分开的方法只有一条规则：先给每项费用标上支付节奏，再分别汇总。",
+      "title": "How to separate first-year one-time spend from monthly spend",
+      "body": "Within one budget, \"how much cash year one needs\" and \"how much the site carries fixed each month after launch\" are two different questions; mixing them misjudges cash flow. There is only one rule for separating them: tag every cost with its payment rhythm first, then sum each kind separately.",
       "steps": [
-        { "title": "标节奏", "body": "把六部分费用逐项标注：一次性（首年只付一次）、按月或按年（持续支出）、按销售额（随订单浮动）。" },
-        { "title": "算首年现金", "body": "一次性项计一次，按月按年项计一年，按销售额项按你的年销售额折算——合计就是首年要准备的钱。" },
-        { "title": "算持续负担", "body": "只把按月按年项与按销售额项相加，得到上线后每月要背的固定开支，用它对照你的月毛利。" },
-        { "title": "让测算器代劳", "body": "[首页成本测算器](/)内部就按这套规则分笔：一次性项只计首年，年费项逐年计，支付通道费按你的订单量逐月折算，两栏结果直接给出首年与三年总额。" }
+        { "title": "Tag the rhythm", "body": "Mark each of the six parts: one-time (paid once in year one), monthly or yearly (ongoing), on sales (floating with orders)." },
+        { "title": "Compute year-one cash", "body": "Count one-time items once, monthly and yearly items for one year, and on-sales items at your annual sales — the total is the cash year one needs." },
+        { "title": "Compute the ongoing burden", "body": "Sum only the monthly/yearly and on-sales items to get the fixed spending the site carries each month after launch, and set it against your monthly gross margin." },
+        { "title": "Let the calculator do it", "body": "The [home page cost calculator](/) splits costs by exactly these rules inside: one-time items count in year one only, annual items count per year, processing fees are converted monthly from your order volume, and both columns give first-year and three-year totals directly." }
       ]
     },
     {
       "id": "mistakes",
-      "title": "常见预算误区",
-      "body": "预算表上出错的姿势高度雷同，多数都能归结为下面几条；逐条对照，比事后返工便宜得多。",
+      "title": "Common budgeting mistakes",
+      "body": "Budget sheets fail in strikingly similar ways, and most failures fall under the heads below; checking against them is far cheaper than reworking later.",
       "items": [
         {
-          "title": "只比订阅月费，漏掉支付通道费",
-          "body": "订阅费是固定的小头，按销售额抽走的通道费才是随生意长大的一头；只看月费会严重低估真实成本。"
+          "title": "Comparing only subscription fees, missing processing fees",
+          "body": "The subscription fee is the small fixed part; the fees taken on sales are the part that grows with the business. Judging by monthly fee alone badly understates the real cost."
         },
         {
-          "title": "自建不算维护",
-          "body": "主机加域名看着便宜，但更新、备份、安全的工时或外包费是持续支出；不算它，自建路线的账就少了最大的一项。"
+          "title": "Self-hosted without maintenance",
+          "body": "Hosting plus a domain looks cheap, but the hours or contractor fees for updates, backups and security are ongoing spending; leave them out and the self-hosted route's books miss their biggest line."
         },
         {
-          "title": "一次性与按月混算",
-          "body": "把首年的一次性投入摊进「每月成本」，或者反过来，都会让两条路线的比较失真——先分节奏，再汇总。"
+          "title": "Mixing one-time with monthly",
+          "body": "Spreading year-one one-time investment into a \"monthly cost\", or the reverse, distorts the comparison of the two routes — tag the rhythm first, then sum."
         },
         {
-          "title": "用别人的数字套自己",
-          "body": "示例里的客单价和订单量不是你的；同样的成本结构，订单量一变结论就翻转，一定要按自己的经营数字重算。"
+          "title": "Borrowing someone else's numbers",
+          "body": "The order values and volumes in examples are not yours; with the same cost structure, one change in order volume flips the conclusion — always recompute on your own business numbers."
         },
         {
-          "title": "把首年当成每一年",
-          "body": "一次性项目第二年不再发生；用首年直接乘三估三年总额，会把某些路线凭空多算一笔——三年总额要按年逐年累计。"
+          "title": "Treating year one as every year",
+          "body": "One-time items do not recur in year two; estimating the three-year total as year one × 3 invents a cost for some routes — three-year totals accumulate year by year."
         }
       ]
     },
     {
       "id": "next",
-      "title": "把六部分换成你的数字",
-      "body": "本页只回答「钱花在哪」，不回答「你要花多少」——后者取决于你的业务类型、客单价、SKU 数量和预计月订单。打开[首页的免费成本测算器](/)，填四个经营数字，当场看到两条路线的首年与三年总成本，逐项明细里每条价格都带来源网址与取数日期，口径在[测算口径与方法](/methodology/)页说明。路线还没定的，先读[SaaS 与 WordPress 自建对比](/saas-vs-wordpress/)；定下路线后，照[独立站上线流程清单](/launch-checklist/)逐项走向上线。"
+      "title": "Turn the six parts into your numbers",
+      "body": "This page answers \"where the money goes\", not \"how much you will spend\" — the latter depends on your business type, order value, SKU count and expected monthly orders. Open the [free cost calculator on the home page](/), enter your four business numbers, and see both routes' first-year and three-year totals on the spot, every line in the itemized breakdown carrying its source URL and checked date; the basis is explained on the [sources and method](/methodology/) page. Route still undecided? Read [SaaS vs self-hosted WordPress](/saas-vs-wordpress/) first; route decided? Work toward launch item by item with the [launch checklist](/launch-checklist/)."
     }
   ],
   "faq": [
     {
-      "question": "本页为什么没有具体价格？",
-      "answer": "价格随订阅方案、服务商促销与市场行情变动，写在指南里很快过时；本站的口径是每个数字都带来源网址与取数日期、并按你的经营数字当场计算。所以金额一律交给[首页成本测算器](/)，本页只负责讲清结构。"
+      "question": "Why are there no specific prices on this page?",
+      "answer": "Prices move with plans, provider promotions and the market, so any figure written into a guide goes stale fast; this site's rule is that every number carries a source URL and a checked date and is computed on the spot from your own business numbers. So the amounts belong to the [home page cost calculator](/), and this page explains the structure."
     },
     {
-      "question": "SaaS 和自建，哪条路线更省钱？",
-      "answer": "没有普适答案：SaaS 把维护打包进订阅，总账好算；自建前期投入集中、长期可控，但维护成本随 SKU 数增长。差额方向随你的订单量变化，用测算器按自己的数字算两栏才知道，取舍逻辑见[SaaS 与 WordPress 自建对比](/saas-vs-wordpress/)。"
+      "question": "Which route saves more money, SaaS or self-hosted?",
+      "answer": "There is no universal answer: SaaS bundles maintenance into the subscription so the total is easier to compute; self-hosting concentrates spend up front and is controllable long term, but maintenance grows with SKU count. Which way the gap points moves with your order volume — compute both columns in the calculator with your own numbers to find out, and see the trade-offs in [SaaS vs self-hosted WordPress](/saas-vs-wordpress/)."
     },
     {
-      "question": "支付通道的卡费率去哪里算？",
-      "answer": "本站有专门的[卡费率计算器](/payment-fees/)，按客单价、目标市场与月订单量算出每笔卡费率与月度、首年成本；它算出的数字也可以并进[首页测算器](/)的总账一起看。"
+      "question": "Where do I calculate card processing rates?",
+      "answer": "This site has a dedicated [card fee calculator](/payment-fees/) that works out the per-transaction card rate and the monthly and first-year cost from order value, target market and monthly orders; the figures it produces can be folded into the [home page calculator](/)'s totals too."
     }
   ]
 }

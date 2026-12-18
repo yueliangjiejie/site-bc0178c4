@@ -1,17 +1,17 @@
 {
-  "title": "筑页建站工作台：一句话生成可编辑、可导出的独立站 — 独立站网页开发",
-  "description": "一句话描述你的生意，生成可编辑、可导出的独立站。免费版无需登录，每天 1 份文档。",
+  "title": "Indie Builder: one sentence to an editable, exportable site — Indie Web Dev",
+  "description": "Describe your business in one sentence and get an editable, exportable site. The free tier needs no sign-in; 1 cloud document per day.",
   "dateModified": "2026-12-12",
-  "h1": "筑页建站工作台：一句话开始建站",
-  "heroText": "描述你的生意，一句话开始建站：筑页工作台据此生成一个可编辑、可导出的独立站雏形。页面结构、商品展示和询盘表单先搭好，你在成稿上改文字、换图片。免费版无需登录。",
+  "h1": "Indie Builder: start your site with one sentence",
+  "heroText": "Describe your business in one sentence and Indie Builder turns it into an editable, exportable site draft. Page structure, service cards and the inquiry form are set up first; you edit the words and swap the images on the finished draft. The free tier needs no sign-in.",
   "ctas": [
     {
-      "label": "开始建站",
+      "label": "Start building",
       "href": "/builder/",
       "primary": true
     },
     {
-      "label": "先算建站成本",
+      "label": "Estimate your build costs first",
       "href": "/",
       "primary": false
     }
@@ -19,120 +19,120 @@
   "sections": [
     {
       "id": "how-it-works",
-      "title": "怎么用",
-      "body": "四步从一句话到可导出的站点：描述、生成、编辑、导出。推断与渲染全部在你的浏览器里完成，不发出任何请求，无需注册。",
+      "title": "How it works",
+      "body": "Four steps from one sentence to an exportable site: describe, generate, edit, export. All inference and rendering run in your browser, no request is sent and no registration is needed.",
       "steps": [
         {
-          "title": "一句话描述生意",
-          "body": "写清你卖什么、卖给谁，例如「面向欧美家庭的手工蜡烛品牌」；也可以从四个行业示例（庭院服务、外贸询盘、设计工作室、软件产品）里挑一个直接开始。"
+          "title": "Describe your business in one sentence",
+          "body": "Say what you sell and who you sell to, for example \"a handmade candle brand for families in the US and Europe\"; or pick one of the four industry examples (yard services, export inquiries, design studios, software products) and start from it."
         },
         {
-          "title": "生成站点雏形",
-          "body": "点「生成草稿」，工作台按这句话推断行业、主图风格与品牌名，生成页面结构、主题配色与文案初稿：首屏大标题加自绘主图、「服务」区卡片、联系区一次搭好。生成在本机完成，没有网络请求。"
+          "title": "Generate the site draft",
+          "body": "Click \"Generate draft\" and the workbench infers the industry, hero-image style and brand name from that sentence, then drafts the page structure, theme colors and copy: a hero headline with a self-drawn hero image, a Services card grid and a contact section, all in one pass. Generation runs on your machine with no network requests."
         },
         {
-          "title": "在编辑页签里改内容",
-          "body": "切到「编辑」页签，直接改品牌名、标语、业务描述、每张服务卡片与联系方式，换主图风格和配色；文字逐项可改，不需要动代码。改错点「撤销」即可回退上一步。"
+          "title": "Edit content on the Edit tab",
+          "body": "Switch to the Edit tab and change the brand name, tagline, business description, each service card and the contact details directly, and switch the hero-image style and color scheme; every text item is editable without touching code. Made a mistake? Click Undo to step back."
         },
         {
-          "title": "导出 index.html",
-          "body": "在预览页签切换桌面或手机宽度核对效果，确认后点「下载 index.html」，得到一个独立的 HTML 文件，交给任何主机即可上线。草稿可命名保存在本浏览器（最多 20 份），随时回来继续改。"
+          "title": "Export index.html",
+          "body": "Check the preview tab at desktop or phone width, then click \"Download index.html\" for a single standalone HTML file you can hand to any host to go live. Drafts can be named and saved in this browser (up to 20), so you can come back and keep editing anytime."
         }
       ]
     },
     {
       "id": "example",
-      "title": "一个真实的例子：素野庭院",
-      "body": "在工作台输入一句话：「为素野庭院做一个展示庭院设计与养护的网站」。工作台在本机读取这句话：句中的「庭院」「养护」命中庭院行业的词表，开头的「为」按助词去掉，品牌名取动作词之前的「素野庭院」，随即生成下面的雏形。你输入的任何一句话都走同一套推断，只是命中的行业与取到的名字不同。这段并非虚构：打开工作台时，草稿区默认显示的就是这个素野庭院雏形。",
+      "title": "A real example: Suye Courtyard",
+      "body": "Type one sentence into the workbench: \"Build a website for Suye Courtyard showcasing garden design and care.\" The workbench reads that sentence locally: \"garden\" and \"care\" in it hit the yard-services word list, the leading preposition is dropped, the brand name \"Suye Courtyard\" is taken from before the verb, and the draft below is generated. Every sentence you type goes through the same inference; only the industry hit and the name picked differ. This example is not made up: when you open the workbench, the draft area shows exactly this Suye Courtyard draft by default.",
       "items": [
         {
-          "title": "品牌名与标语",
-          "body": "品牌定为「素野庭院」，标语「把院子还给生活」放在首屏大标题位置，导语写明庭院设计与养护的业务范围，同时写入页面的 meta description。"
+          "title": "Brand name and tagline",
+          "body": "The brand becomes \"Suye Courtyard\" and the tagline \"Give the yard back to life\" sits in the hero headline; the intro states the garden design and care scope, and the same text goes into the page's meta description."
         },
         {
-          "title": "三张服务卡片",
-          "body": "「庭院设计」「植物搭配」「四季养护」三张卡片，每张带一句说明，对应「服务」区的三栏布局；行业换成外贸或设计工作室时，卡片换成那一行的三项业务。"
+          "title": "Three service cards",
+          "body": "\"Garden design\", \"Planting\" and \"Seasonal care\" — three cards, each with a one-line description, matching the three-column Services layout; switch the industry to export trade or a design studio and the cards become that industry's three services."
         },
         {
-          "title": "配色与自绘主图",
-          "body": "米白底色、深绿正文、绿色按钮（#f6f5f0 / #26332a / #3f7d4e），主图是代码自绘的山景 SVG 插图，画在文件里，不引用任何外部图片。"
+          "title": "Colors and self-drawn hero",
+          "body": "Cream background, dark green body text, green buttons (#f6f5f0 / #26332a / #3f7d4e); the hero is a mountain-scene SVG illustration drawn in code and painted into the file, with no external image references."
         },
         {
-          "title": "导航与联系区",
-          "body": "顶部导航含「服务」「联系」两项，手机宽度折叠成菜单按钮；联系区预填示例电话、邮箱、微信与地址，导出前改成你自己的真实信息。"
+          "title": "Navigation and contact section",
+          "body": "The top navigation has \"Services\" and \"Contact\", collapsing into a menu button at phone width; the contact section is prefilled with sample phone, email, WeChat and address — replace them with your own real details before exporting."
         }
       ]
     },
     {
       "id": "export-notes",
-      "title": "导出说明：一个文件，随身带走",
-      "body": "点「下载 index.html」得到的是一个完整、独立的 HTML 文件：双击就能在浏览器里打开，不需要本站、任何账号或任何平台参与。导出是浏览器里的本地下载：不发送请求，无需登录，也不限次数。文件里有什么、怎么用，都在下面。站点改完内容、准备对外时，按[独立站上线流程清单](/launch-checklist/)逐项核对上线前的准备与上线后的自测。",
+      "title": "Export notes: one file you can take anywhere",
+      "body": "Clicking \"Download index.html\" gives you a complete, standalone HTML file: double-click it to open in a browser — no need for this site, any account or any platform. The export is a local browser download: no requests are sent, no sign-in, no limits. What's in the file and how to use it are below. When your site's content is finished and ready to go public, walk through the [launch checklist](/launch-checklist/) to verify everything before and after go-live.",
       "items": [
         {
-          "title": "样式与脚本全部内联",
-          "body": "响应式 CSS 和手机菜单的几行 JS 都写在文件内部，没有外部样式表、字体或脚本的请求，断网也能完整显示，手机与桌面各自排版。"
+          "title": "Styles and scripts are all inline",
+          "body": "The responsive CSS and the few lines of JS for the mobile menu live inside the file — no external stylesheets, fonts or scripts, so it displays fully even offline, with its own layout on phones and desktops."
         },
         {
-          "title": "图片是代码自绘",
-          "body": "主图是内联 SVG 插画，随配色一起画在文件里，不依赖图床；想换成自己的照片时，把这一段 SVG 换成 <img> 标签即可，其余结构不变。"
+          "title": "Images are drawn in code",
+          "body": "The hero is an inline SVG illustration painted into the file with the color scheme, no image host needed; to use your own photo, replace that SVG block with an <img> tag — everything else stays the same."
         },
         {
-          "title": "怎么托管",
-          "body": "把文件上传到任意静态主机或对象存储，配上你的域名即可访问；域名、主机这几项的费用，见首页成本测算器自建路线的逐项明细。"
+          "title": "How to host it",
+          "body": "Upload the file to any static host or object storage and point your domain at it; for domain and hosting costs, see the self-hosted route breakdown in the home page cost calculator."
         },
         {
-          "title": "没有锁定",
-          "body": "导出的是普通 HTML，你可以在任何编辑器里继续改，也可以交给外包或换别的建站方式；本站不保留副本、不再回收，页面上的承诺只有这一个文件。"
+          "title": "No lock-in",
+          "body": "You export plain HTML — keep editing it in any editor, hand it to a contractor or switch to another way of building; this site keeps no copy and never takes it back. The page promises exactly one file."
         }
       ]
     },
     {
       "id": "what-you-get",
-      "title": "你得到什么",
-      "body": "雏形已是一个完整站点的骨架，改内容即可走向上线。",
+      "title": "What you get",
+      "body": "The draft is already the skeleton of a complete site; edit the content and it is on its way to launch.",
       "items": [
         {
-          "title": "可编辑",
-          "body": "标题、商品说明、图片位都在页签里直接改，不需要动代码。"
+          "title": "Editable",
+          "body": "Headlines, product copy and image slots are all edited directly in the tabs, no code needed."
         },
         {
-          "title": "可导出",
-          "body": "一键导出单个 HTML 文件，样式内联、无外部依赖，可交给任何服务商或自建托管继续做，不被平台锁定。"
+          "title": "Exportable",
+          "body": "One click exports a single HTML file with inline styles and no external dependencies — hand it to any provider or your own hosting and keep building; you are never locked into a platform."
         },
         {
-          "title": "为询盘而生",
-          "body": "B2B 生意的最终目标是询盘，雏形内置联系与询盘表单位置，不用另找插件。"
+          "title": "Built for inquiries",
+          "body": "B2B businesses live on inquiries; the draft includes contact and inquiry form slots, so you don't have to hunt for a plugin."
         }
       ]
     },
     {
       "id": "before-you-build",
-      "title": "动手前先算账",
-      "body": "建站方式决定后面三年成本。先看 [首页的成本测算器](/)，按业务类型与订单量逐项算清 SaaS 与自建两条路线的费用；更多用量与专业版见 [价格页](/pricing/)；诊断站点对 AI 搜索的可见度用 [GEO Audit 工作台](/geo-workbench/)。"
+      "title": "Run the numbers first",
+      "body": "How you build decides the next three years of costs. Start with the [cost calculator on the home page](/), item by item for the hosted and self-hosted routes by business type and order volume; usage beyond the free tier and Pro are on the [pricing page](/pricing/); to check how visible your site is to AI search, use the [GEO Audit workbench](/geo-workbench/)."
     }
   ],
   "faq": [
     {
-      "question": "免费能用多少次？",
-      "answer": "本页的生成与导出全部在你的浏览器里完成，不限次数，也无需登录。全站只有把首页测算结果扩写成云端需求书时按份计量，额度见首页「边界与使用额度」一节，更高用量见[价格页](/pricing/)。"
+      "question": "How often can I use it for free?",
+      "answer": "Generation and export on this page run entirely in your browser — unlimited, no sign-in. The only metered thing on the site is expanding a home-page calculation into a cloud proposal document, counted per document; see the \"Boundaries and usage\" section on the home page, and higher usage on the [pricing page](/pricing/)."
     },
     {
-      "question": "生成的站点归谁？",
-      "answer": "归你。导出的是单个 HTML 文件，可以带走继续修改或托管到任何主机，本站不锁定、不保留副本。"
+      "question": "Who owns the generated site?",
+      "answer": "You do. The export is a single HTML file you can take away, keep editing or host anywhere; this site locks nothing and keeps no copy."
     },
     {
-      "question": "需要域名吗？",
-      "answer": "工作台做的是站点本身；正式上线需要自备域名与托管，[成本测算器](/)里有域名与主机的费用项及来源。"
+      "question": "Do I need a domain?",
+      "answer": "The workbench builds the site itself; going live needs your own domain and hosting — the [cost calculator](/) has the domain and hosting line items with their sources."
     },
     {
-      "question": "和 SaaS 建站平台有什么不同？",
-      "answer": "SaaS 平台按月收费、站点留在平台内；这里免费给出可导出的 HTML 起点，两条路线的费用差异可用[首页测算器](/)逐项比较。"
+      "question": "How is this different from a SaaS site builder?",
+      "answer": "SaaS platforms charge monthly and keep your site inside the platform; here you get an exportable HTML starting point for free. Compare the two routes line by line with the [home calculator](/)."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "筑页建站工作台",
+    "name": "Indie Builder Workbench",
     "applicationCategory": "DesignApplication",
     "operatingSystem": "Web",
     "offers": {
@@ -142,7 +142,7 @@
     },
     "publisher": {
       "@type": "Organization",
-      "name": "独立站网页开发"
+      "name": "Indie Web Dev"
     }
   }
 }

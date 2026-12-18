@@ -264,7 +264,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
   // site) gets the site chrome strings of that language; nothing else about
   // the composition contract changes.
   const renderConfig = locale
-    ? { ...config, nav: localeNav(locale), navGroups: localeNavGroups(locale), navMore: localeNavMore(locale) }
+    ? { ...config, language: locale.code, nav: localeNav(locale), navGroups: localeNavGroups(locale), navMore: localeNavMore(locale) }
     : route.language
       ? { ...config, language: route.language }
       : config;
@@ -274,7 +274,11 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
   // link is stamped here (owner 2026-11-20): the site's own code adds each
   // with the owner's connected accounts (.shipsite/plan/owner-accounts.md),
   // and QA measures the outcome.
-  const NativeInterior = nativeRoutes[normalizeRoutePath(route.path)] ?? nativeRoutes[route.path];
+  // The native component for a locale page lives under the primary route
+  // (/pricing), not the locale path (/zh/pricing): the prefix is stripped
+  // for the lookup only — the route's language and canonical stay unchanged.
+  const nativePath = locale && route.path.startsWith('/' + locale.code + '/') ? route.path.slice(locale.code.length + 1) : route.path;
+  const NativeInterior = nativeRoutes[normalizeRoutePath(nativePath)] ?? nativeRoutes[nativePath];
   if (route.coverageMode !== "redirect" && !NativeInterior) {
     throw new Error(`native_route_missing:${route.path}`);
   }

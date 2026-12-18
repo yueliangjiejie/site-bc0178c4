@@ -32,15 +32,15 @@ export default function HomePage({ content, config }: NativeRouteProps) {
     const biz: Record<string, string> = { b2c: t.optB2c, b2b: t.optB2b, subscription: t.optSubscription };
     const mkt: Record<string, string> = { "us-ca": t.optUsCa, eu: t.optEu, sea: t.optSea };
     const lines = [
-      `站点范围：${biz[bizType] ?? bizType}，目标市场：${mkt[market] ?? market}`,
-      `客单价 US$${aov}；SKU 数量 ${sku}；预计月订单 ${orders}；年销售额约 ${usd(r.gmv)}`,
-      `SaaS 建站路线：首年 ${usd(r.saasFirst)}，三年 ${usd(r.saasThree)}`,
-      `自建路线：首年 ${usd(r.selfFirst)}，三年 ${usd(r.selfThree)}`,
+      `Scope: ${biz[bizType] ?? bizType}; target market: ${mkt[market] ?? market}`,
+      `Average order US$${aov}; SKUs ${sku}; expected monthly orders ${orders}; approx. annual sales ${usd(r.gmv)}`,
+      `Hosted SaaS route: first year ${usd(r.saasFirst)}, three years ${usd(r.saasThree)}`,
+      `Self-hosted route: first year ${usd(r.selfFirst)}, three years ${usd(r.selfThree)}`,
       ...r.rows.map((row) => {
         const saas = row.saas == null ? "—" : usd(row.saas);
         const self = row.self == null ? "—" : usd(row.self);
-        const src = row.source ? `，来源：${row.source.url}` : "";
-        return `${row.label}：SaaS ${saas}／自建 ${self}${src}，取数日期 ${OBSERVED_AT}`;
+        const src = row.source ? `, source: ${row.source.url}` : "";
+        return `${row.label}: SaaS ${saas} / self-hosted ${self}${src}, retrieved ${OBSERVED_AT}`;
       }),
     ];
     setCalc({ biz: biz[bizType] ?? bizType, mkt: mkt[market] ?? market, aov, sku, mo: orders, lines });
@@ -49,13 +49,13 @@ export default function HomePage({ content, config }: NativeRouteProps) {
   const sections = (content.sections ?? []) as unknown as SectionShape[];
   return (
     <>
-      <a className="skip-link" href="#main">跳到主内容</a>
+      <a className="skip-link" href="#main">{t.skipLink}</a>
       <SiteHeader config={config} />
       <main id="main">
         <div className="container home-top">
           <h1 className="home-title">{content.h1}</h1>
           {dateModified ? (
-            <p className="last-updated">最近更新：<time dateTime={dateModified}>{dateModified}</time></p>
+            <p className="last-updated">{t.lastUpdated}: <time dateTime={dateModified}>{dateModified}</time></p>
           ) : null}
           <div className="home-tool" id="tool">
             <BuildCostTool t={t} onResult={handleResult} />
@@ -76,12 +76,12 @@ export default function HomePage({ content, config }: NativeRouteProps) {
             </section>
           ))}
           <section id="faq" className="page-section">
-            <h2>常见问题</h2>
+            <h2>{t.faqHeading}</h2>
             <Faq items={content.faq ?? []} />
           </section>
           <section id="closing" className="page-section closing-cta">
-            <p>两条路线哪条更省，取决于你自己的四个数字——当场算一遍就有结论。</p>
-            <a className="quiet" href="#tool">回到成本测算器，填数字算两条路线</a>
+            <p>{t.homeClosing}</p>
+            <a className="quiet" href="#tool">{t.homeClosingCta}</a>
           </section>
         </div>
       </main>

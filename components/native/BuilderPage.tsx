@@ -19,6 +19,7 @@ import {
 } from "@/lib/builder/spec";
 import { renderSite } from "@/lib/builder/render";
 import { trackExport } from "@/lib/site-events";
+import { uiStringsFor } from "@/lib/ui-strings";
 import "./builder.css";
 import "./site-extra.css";
 
@@ -41,6 +42,7 @@ const PRESET_BUTTONS: { id: Parameters<typeof presetFor>[0]; label: string }[] =
 ];
 
 export default function BuilderPage({ route, content, config }: NativeRouteProps) {
+  const t = uiStringsFor(config.language);
   const [spec, setSpec] = useState<SiteSpec>(DEFAULT_SPEC);
   const [history, setHistory] = useState<SiteSpec[]>([]);
   const [sentence, setSentence] = useState("");
@@ -162,13 +164,13 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
 
   return (
     <div className="page">
-      <a className="skip-link" href="#main">跳到主内容</a>
+      <a className="skip-link" href="#main">{t.skipLink}</a>
       <SiteHeader config={config} />
       <main id="main" className="container builder-main">
         <p className="eyebrow">{route.navLabel}</p>
         <h1>{content.h1}</h1>
         {content.dateModified ? (
-          <p className="last-updated">最近更新：<time dateTime={String(content.dateModified)}>{String(content.dateModified)}</time></p>
+          <p className="last-updated">{t.lastUpdated}: <time dateTime={String(content.dateModified)}>{String(content.dateModified)}</time></p>
         ) : null}
         <p className="section-body builder-lede"><Mdx text={content.heroText} /></p>
         <div className="builder-toolbar">

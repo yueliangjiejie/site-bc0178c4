@@ -1,25 +1,25 @@
 {
-  "title": "Cookie 政策 — 独立站网页开发",
-  "description": "独立站网页开发 的Cookie 政策：数据实践、承诺与联系方式。",
-  "h1": "Cookie 政策",
-  "heroText": "本页说明 独立站网页开发 的Cookie 政策。最后更新见页脚版权年份；实践如有变更会先更新本页。",
+  "title": "Cookie Policy — Indie Web Dev",
+  "description": "Indie Web Dev's cookie policy: data practices, commitments and contact details.",
+  "h1": "Cookie Policy",
+  "heroText": "This page states Indie Web Dev's cookie policy. The last update is shown by the footer copyright year; if practices change, this page is updated first.",
   "ctas": [],
   "sections": [
     {
       "id": "cookies",
-      "title": "Cookie 与追踪",
-      "body": "本站不使用非必要 Cookie，因此无需 Cookie 同意横幅。如未来引入分析或广告 Cookie，将先行更新本政策并按所述机制征求同意。 为了解哪些页面对访客有用，正式站会以汇总方式统计页面浏览和点击次数。统计不使用 Cookie、不使用访客或会话标识、不读取或写入你设备上的任何存储，各次记录互不关联，也无法关联到你本人；浏览器发送“请勿跟踪”或“全球隐私控制”信号时不会被统计。"
+      "title": "Cookies and tracking",
+      "body": "This site uses no non-essential cookies, so there is no cookie consent banner. If analytics or advertising cookies are ever introduced, this policy is updated first and consent is requested by the mechanism described there. To learn which pages are useful to visitors, the live site counts page views and clicks in aggregate. The counting uses no cookies, no visitor or session identifiers, and reads or writes no storage on your device; the records are not linked to each other and cannot be linked to you; when your browser sends a \"Do Not Track\" or \"Global Privacy Control\" signal, the counting is skipped."
     },
     {
       "id": "non-affiliation",
-      "title": "非官方声明",
-      "body": "本站是独立的非官方资料站，与其所介绍的产品或商标持有者无从属、赞助或背书关系。所有商标归其各自持有者所有。"
+      "title": "Non-affiliation statement",
+      "body": "This site is an independent, unofficial reference site and has no affiliation, sponsorship or endorsement with the products or trademark holders it describes. All trademarks belong to their respective owners."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Cookie 政策",
+    "name": "Cookie Policy",
     "dateModified": "2026-12-12"
   }
 }
