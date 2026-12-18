@@ -3,6 +3,7 @@
 // 内联 CSS（响应式）、内联 JS（手机菜单）、内联 SVG（自绘插图），
 // 不引用任何外部资源，访客改完即可下载带走。
 import type { HeroArtId, SiteSpec } from "./spec";
+import { normalizeModules } from "./spec";
 
 const esc = (s: string) =>
   String(s ?? "")
@@ -17,9 +18,11 @@ export type RenderLang = "en" | "zh";
 
 /** 生成站点自身的可见文案（页眉、导航、按钮、图注），按语言给出。 */
 const CHROME: Record<RenderLang, {
-  defaultBrand: string; navServices: string; navContact: string;
+  defaultBrand: string; navServices: string; navInquiry: string; navContact: string;
   contactPhone: string; contactEmail: string; contactWeChat: string; contactAddress: string;
   menuOpenAria: string; heroCta: string; servicesHeading: string; contactHeading: string;
+  inquiryHeading: string; inquiryName: string; inquiryEmail: string; inquiryMessage: string;
+  inquiryButton: string; inquiryNote: string;
   artWaves: string; artStudio: string; artCode: string; artMountains: string; htmlLang: string;
 }> = {
   en: {
@@ -34,6 +37,13 @@ const CHROME: Record<RenderLang, {
     heroCta: "Contact us",
     servicesHeading: "Our services",
     contactHeading: "Contact us",
+    navInquiry: "Inquiry",
+    inquiryHeading: "Send an inquiry",
+    inquiryName: "Your name",
+    inquiryEmail: "Your email",
+    inquiryMessage: "Your message",
+    inquiryButton: "Send inquiry",
+    inquiryNote: "This exported site is a static HTML file without a form backend, so the button stays disabled. Connect your own form service or endpoint to start receiving inquiries.",
     artWaves: "Hand-drawn illustration of waves and a sea route",
     artStudio: "Hand-drawn illustration of a studio composition",
     artCode: "Hand-drawn illustration of a code window",
@@ -52,6 +62,13 @@ const CHROME: Record<RenderLang, {
     heroCta: "联系我们",
     servicesHeading: "我们的服务",
     contactHeading: "联系我们",
+    navInquiry: "询盘",
+    inquiryHeading: "发送询盘",
+    inquiryName: "您的称呼",
+    inquiryEmail: "您的邮箱",
+    inquiryMessage: "需求描述",
+    inquiryButton: "发送询盘",
+    inquiryNote: "导出的站点是静态 HTML 文件，未接表单后端，按钮保持禁用；接入您自己的表单服务后即可开始接收询盘。",
     artWaves: "海浪与航路的自绘插图",
     artStudio: "画板构成的自绘插图",
     artCode: "代码窗口的自绘插图",
@@ -138,6 +155,12 @@ section.block>h2{font-size:1.6rem;margin-bottom:24px}
 .card p{font-size:.95rem;opacity:.85}
 .contact-list{list-style:none;display:grid;gap:10px;font-size:1rem}
 .contact-list b{margin-right:8px}
+.inquiry form{display:grid;gap:14px;max-width:520px}
+.inquiry .frow{display:grid;gap:6px}
+.inquiry label{font-size:.9rem;font-weight:600}
+.inquiry input,.inquiry textarea{width:100%;padding:10px 12px;border:1px solid rgba(0,0,0,.18);border-radius:8px;font:inherit;background:#fff;color:var(--fg)}
+.inquiry button{justify-self:start;background:var(--accent);color:#fff;border:0;padding:12px 24px;border-radius:10px;font-weight:600;font-size:1rem;opacity:.55;cursor:not-allowed}
+.form-note{font-size:.9rem;opacity:.75;max-width:56ch}
 footer{border-top:1px solid rgba(0,0,0,.08);padding:28px 24px;text-align:center;font-size:.9rem;opacity:.7}
 @media (max-width:760px){
   .hero{grid-template-columns:1fr;padding:28px 20px 40px}
@@ -154,11 +177,14 @@ footer{border-top:1px solid rgba(0,0,0,.08);padding:28px 24px;text-align:center;
 /** 生成完整独立站点 HTML —— 预览（iframe srcDoc）与导出（下载）共用。 */
 export function renderSite(spec: SiteSpec, lang: RenderLang = "en"): string {
   const c = CHROME[lang];
+  const m = normalizeModules(spec);
   const brand = esc(spec.brand || c.defaultBrand);
   const nav = [
-    { href: "#services", label: c.navServices },
-    { href: "#contact", label: c.navContact },
+    ...(m.services ? [{ href: "#services", label: c.navServices }] : []),
+    ...(m.inquiry ? [{ href: "#inquiry", label: c.navInquiry }] : []),
+    ...(m.contact ? [{ href: "#contact", label: c.navContact }] : []),
   ];
+  const cta = m.contact ? "#contact" : m.inquiry ? "#inquiry" : null;
   const contactRows = ([
     [c.contactPhone, spec.contact.phone],
     [c.contactEmail, spec.contact.email],
@@ -185,24 +211,34 @@ export function renderSite(spec: SiteSpec, lang: RenderLang = "en"): string {
     <h1>${esc(spec.tagline || spec.brand)}</h1>
     <p class="tagline">${brand}</p>
     <p class="lead">${esc(spec.description)}</p>
-    <a class="btn" href="#contact">${esc(c.heroCta)}</a>
+    ${cta ? `<a class="btn" href="${cta}">${esc(c.heroCta)}</a>` : ""}
   </div>
   <div class="art">${heroArtSvg(spec.heroArt, spec.colors.accent, lang)}</div>
 </section>
-<section class="block" id="services">
+${m.services ? `<section class="block" id="services">
   <h2>${esc(c.servicesHeading)}</h2>
   <div class="cards">
     ${spec.services
       .map((s) => `<div class="card"><h3>${esc(s.name)}</h3><p>${esc(s.body)}</p></div>`)
       .join("\n    ")}
   </div>
-</section>
-<section class="block" id="contact">
+</section>` : ""}
+${m.inquiry ? `<section class="block inquiry" id="inquiry">
+  <h2>${esc(c.inquiryHeading)}</h2>
+  <form onsubmit="return false">
+    <div class="frow"><label for="iq-name">${esc(c.inquiryName)}</label><input id="iq-name" name="name" type="text" autocomplete="name"></div>
+    <div class="frow"><label for="iq-email">${esc(c.inquiryEmail)}</label><input id="iq-email" name="email" type="email" autocomplete="email"></div>
+    <div class="frow"><label for="iq-msg">${esc(c.inquiryMessage)}</label><textarea id="iq-msg" name="message" rows="4"></textarea></div>
+    <button type="submit" disabled aria-disabled="true">${esc(c.inquiryButton)}</button>
+    <p class="form-note">${esc(c.inquiryNote)}</p>
+  </form>
+</section>` : ""}
+${m.contact ? `<section class="block" id="contact">
   <h2>${esc(c.contactHeading)}</h2>
   <ul class="contact-list">
     ${contactRows.map(([k, v]) => `<li><b>${k}</b>${esc(v)}</li>`).join("\n    ")}
   </ul>
-</section>
+</section>` : ""}
 <footer>© ${new Date().getFullYear()} ${brand}</footer>
 <script>
 (function(){

@@ -20,7 +20,22 @@ export type SiteSpec = {
   colors: { background: string; text: string; accent: string };
   /** Hero illustration (hand-drawn SVG style) */
   heroArt: HeroArtId;
+  /**
+   * Which sections the generated site includes (Services / Contact details /
+   * Inquiry form; the hero always stays). Optional so drafts saved before this
+   * field existed keep loading: missing modules mean "every section on".
+   */
+  modules?: SiteModules;
 };
+
+export type SiteModules = { services: boolean; contact: boolean; inquiry: boolean };
+
+export const ALL_MODULES_ON: SiteModules = { services: true, contact: true, inquiry: true };
+
+/** Older drafts have no modules field — treat that as every section on. */
+export function normalizeModules(spec: Pick<SiteSpec, "modules">): SiteModules {
+  return spec.modules ? { ...ALL_MODULES_ON, ...spec.modules } : { ...ALL_MODULES_ON };
+}
 
 export type IndustryId = "garden" | "trade" | "design" | "software" | "generic";
 export type HeroArtId = "mountains" | "waves" | "studio" | "code";
@@ -91,7 +106,7 @@ const PRESETS: Record<IndustryId, Omit<SiteSpec, "industry">> = {
     services: [
       { name: "Web spreadsheet apps", body: "Turn a spreadsheet into a small team app — no deployment needed." },
       { name: "Open API", body: "REST API and webhooks that plug into the systems you already run." },
-      { name: "Data export", body: "Export all of your data at any time; private export has no limits." },
+      { name: "Data export", body: "Export all of your data at any time — your data stays yours to download." },
     ],
     contact: { phone: "", email: "support@ledgerlite.example", wechat: "", address: "" },
     colors: { background: "#f3f6fa", text: "#1c2430", accent: "#2563eb" },
@@ -113,10 +128,10 @@ const PRESETS: Record<IndustryId, Omit<SiteSpec, "industry">> = {
   },
 };
 
-export const DEFAULT_SPEC: SiteSpec = { industry: "garden", ...PRESETS.garden };
+export const DEFAULT_SPEC: SiteSpec = presetFor("garden");
 
 export function presetFor(industry: IndustryId): SiteSpec {
-  return { industry, ...PRESETS[industry] };
+  return { industry, ...PRESETS[industry], modules: { ...ALL_MODULES_ON } };
 }
 
 /** Chinese industry keywords → industry (most word hits wins) */

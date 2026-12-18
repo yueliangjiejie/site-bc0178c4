@@ -40,6 +40,8 @@ type Sample = {
 };
 
 const STORE_KEY = "geo-visibility-v1";
+// 已登出时本标签页暂存测试条件（sessionStorage，仅本页）：登录回调回来后恢复到表单。
+const COND_KEY = "geo-visibility-tab-conditions";
 const PLATFORMS = ["ChatGPT", "Perplexity", "Google AI Overviews", "Claude", "Copilot", "Other engine"];
 const MODE_OPTIONS = [
   { value: "web", label: "With web search (connected)" },
@@ -170,10 +172,86 @@ export default function GeoVisibilityPanel() {
   const [notice, setNotice] = useState("");
   const [liveBusy, setLiveBusy] = useState(false);
   const [liveNote, setLiveNote] = useState("");
+  const [channelReady, setChannelReady] = useState<boolean | null>(null);
+  const [restoredFromTab, setRestoredFromTab] = useState(false);
 
   useEffect(() => {
     setSamples(loadSamples());
   }, []);
+
+  // 采样通道是否可用：来自 /api/auth/config 的 sampling_ready（一次探测，非采样请求）。
+  useEffect(() => {
+    let cancelled = false;
+    fetch("/api/auth/config", { credentials: "same-origin", cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((body: { sampling_ready?: boolean } | null) => {
+        if (!cancelled) setChannelReady(Boolean(body?.sampling_ready));
+      })
+      .catch(() => {
+        if (!cancelled) setChannelReady(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  // 挂载时恢复本标签页暂存的条件（含登录回调回来后的同页恢复）；保留暂存直到登录成功。
+  // 必须先于暂存 effect 执行，否则挂载顺序会把暂存值先覆盖成默认值。
+  const restoredRef = useRef(false);
+  useEffect(() => {
+    let raw: string | null = null;
+    try {
+      raw = window.sessionStorage.getItem(COND_KEY);
+    } catch {
+      raw = null;
+    }
+    if (!raw) {
+      restoredRef.current = true;
+      return;
+    }
+    try {
+      const saved: unknown = JSON.parse(raw);
+      const s = saved as Record<string, unknown> | null;
+      if (typeof s?.question === "string" && s.question.trim()) {
+        setQuestion(s.question);
+        if (typeof s.brand === "string") setBrand(s.brand);
+        if (typeof s.domain === "string") setDomain(s.domain);
+        if (typeof s.market === "string") setMarket(s.market);
+        if (typeof s.model === "string") setModel(s.model);
+        if (typeof s.platform === "string" && PLATFORMS.includes(s.platform)) setPlatform(s.platform);
+        if (s.mode === "none" || s.mode === "web") setMode(s.mode);
+        setRestoredFromTab(true);
+      }
+    } catch {
+      // 暂存数据不可读：忽略，表单保持默认值
+    }
+    restoredRef.current = true;
+    // 仅挂载时恢复一次；依赖不变化
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // 登录前：把本标签页填写的测试条件暂存到 sessionStorage（不经 URL，不自动发请求）。
+  useEffect(() => {
+    if (account.status !== "signed-out" || !restoredRef.current) return;
+    try {
+      window.sessionStorage.setItem(
+        COND_KEY,
+        JSON.stringify({ question, brand, domain, market, platform, model, mode }),
+      );
+    } catch {
+      // sessionStorage 不可用（如隐私模式）时跳过暂存，其余功能不变
+    }
+  }, [account.status, brand, domain, market, model, mode, platform, question]);
+
+  // 登录成功后清除暂存（条件已在表单中，也随样本一起保存）。
+  useEffect(() => {
+    if (account.status !== "signed-in") return;
+    try {
+      window.sessionStorage.removeItem(COND_KEY);
+    } catch {
+      // sessionStorage 不可用：无暂存可清
+    }
+  }, [account.status]);
 
   function conditionsValid(): Record<string, string> {
     const errs: Record<string, string> = {};
@@ -581,7 +659,7 @@ export default function GeoVisibilityPanel() {
           <button type="button" className="btn btn-primary" onClick={recordManual} disabled={liveBusy}>
             Record sample (Manually recorded)
           </button>
-          <button type="button" className="btn btn-secondary" onClick={() => void recordLive()} disabled={liveBusy}>
+          <button type="button" className="btn btn-secondary" onClick={() => void recordLive()} disabled={liveBusy || channelReady === false}>
             {liveBusy ? "Sampling…" : "Run a live sample"}
           </button>
         </div>
@@ -594,7 +672,15 @@ export default function GeoVisibilityPanel() {
           <p className="geo-note-small" data-shipsite-account="signed-out">
             {account.status === "loading"
               ? "Checking sign-in…"
-              : "Live samples need a signed-in account, and sign-in is not open yet, so live samples stay \"Not measured\" — manual recording above is the way to record real measurements."}
+              : channelReady === false
+                ? "Live sampling unavailable: the site's sampling channel is not connected right now, so live samples stay \"Not measured\" — manual recording above is the way to record real measurements."
+                : "Live samples need a signed-in account. Your test conditions are kept in this tab and restored when you come back from sign-in — manual recording above is the way to record real measurements meanwhile."}
+          </p>
+        )}
+        {restoredFromTab && (
+          <p className="geo-note-small" role="status">
+            Test conditions restored from this tab — review them, then run a live sample or record manually. Nothing was
+            sent automatically.
           </p>
         )}
         {liveNote && (
