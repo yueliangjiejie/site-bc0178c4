@@ -377,6 +377,17 @@
       "canonical": "/cost-guide/"
     },
     {
+      "path": "/updates/",
+      "contentKey": "updates",
+      "role": "guide",
+      "title": "建站价格变动记录：每条价格怎么核对与更新 — 独立站网页开发",
+      "description": "建站价格变动记录：为什么本站每条建站价格都带来源网址与取数日期，服务商调价后本站怎么重查与更正，读者如何拿着本站的数字到服务商官网自行核对，发现过期价格怎么通过联系页面反馈；本页不列任何具体金额，算价请用首页免费成本测算器。",
+      "index": true,
+      "navLabel": "价格变动记录",
+      "lastModified": "2026-12-18",
+      "canonical": "/updates/"
+    },
+    {
       "path": "/about/",
       "contentKey": "about",
       "role": "guide",
@@ -408,6 +419,11 @@
           "label": "建站费用指南",
           "href": "/cost-guide/",
           "labelEn": "Cost guide"
+        },
+        {
+          "label": "价格变动记录",
+          "href": "/updates/",
+          "labelEn": "Price change log"
         },
         {
           "label": "测算口径",
