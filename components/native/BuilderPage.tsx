@@ -33,6 +33,9 @@ import "./builder.css";
 import "./site-extra.css";
 
 const DRAFT_KEY = "zhuye.drafts.v1";
+// Builder→GEO 同页接续：一次性 sessionStorage 键（仅本浏览器标签页，不经 URL、不传联系资料）。
+const GEO_HANDOFF_KEY = "indieweb.geo.handoff";
+const GEO_SPEC_STASH_KEY = "indieweb.geo.specStash";
 const MAX_DRAFTS = 20;
 
 type Draft = { id: string; name: string; spec: SiteSpec; savedAt: number };
@@ -41,6 +44,13 @@ function isDraft(v: unknown): v is Draft {
   if (typeof v !== "object" || v === null) return false;
   const d = v as Record<string, unknown>;
   return typeof d.id === "string" && typeof d.name === "string" && typeof d.spec === "object" && d.spec !== null;
+}
+
+/** GEO 返回恢复前的最小校验：确是这份草稿的 spec（brand/tagline/services 齐全）才恢复。 */
+function looksLikeSpec(v: unknown): v is SiteSpec {
+  if (typeof v !== "object" || v === null) return false;
+  const s = v as Record<string, unknown>;
+  return typeof s.brand === "string" && typeof s.tagline === "string" && Array.isArray(s.services);
 }
 
 type Strings = ReturnType<typeof uiStringsFor>;
@@ -81,7 +91,7 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
   // 提案以提出时的 spec 快照为基准：之后手动编辑或换稿（基准引用变了）提案即作废，需重新预览。
   const [reviseMsg, setReviseMsg] = useState("");
   const [reviseProposal, setReviseProposal] = useState<ReviseProposal | null>(null);
-  const [reviseLog, setReviseLog] = useState<{ message: string; before: SiteSpec }[]>([]);
+  const [reviseLog, setReviseLog] = useState<{ message: string; before: SiteSpec; after: SiteSpec }[]>([]);
   const [reviseStatus, setReviseStatus] = useState<
     "unknown" | "badColor" | "badUrl" | "badEmail" | "unchanged" | "applied" | "undone" | null
   >(null);
@@ -133,6 +143,27 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
   useEffect(() => {
     loadDrafts();
     // 仅在首次挂载时读取本地草稿
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // 从 GEO 工作台明确返回（/builder/?geoReturn=1）时恢复离开前暂存的同一份草稿。
+  // ref 守卫让 React strict mode 的双跑在第一次消费后成为空操作；无暂存时保持当前草稿。
+  const geoReturnRef = useRef(false);
+  useEffect(() => {
+    if (geoReturnRef.current) return;
+    if (typeof window === "undefined") return;
+    if (!window.location.search.includes("geoReturn=1")) return;
+    geoReturnRef.current = true;
+    try {
+      const raw = window.sessionStorage.getItem(GEO_SPEC_STASH_KEY);
+      window.sessionStorage.removeItem(GEO_SPEC_STASH_KEY);
+      if (!raw) return;
+      const parsed: unknown = JSON.parse(raw);
+      if (looksLikeSpec(parsed)) setSpec(parsed);
+    } catch {
+      // 暂存损坏时保留当前草稿，不中断页面
+    }
+    // 仅挂载时恢复一次；依赖不变化
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -342,6 +373,8 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
     setReviseProposal(null);
     setReviseLog([]);
     setReviseStatus(null);
+    setReviseMsg(""); // 旧对话输入一并清空
+    setAiStatus(null); // 旧诊断结果一并清空
     setAuditMsg("cleared");
   };
 
@@ -358,6 +391,30 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
   const setBooking = (key: "url" | "email", value: string) =>
     setSpec({ ...spec, booking: { url: spec.booking?.url ?? "", email: spec.booking?.email ?? "", [key]: value } });
 
+  /** 可选的已发布网址：只接受 https，本站绝不自动访问该网址（仅前往 GEO 时由用户主动带去）。 */
+  const publishedUrlRaw = (spec.publishedUrl ?? "").trim();
+  const publishedUrlOk = publishedUrlRaw === "" || /^https:\/\/[^\s]+\.[^\s]+/i.test(publishedUrlRaw);
+
+  /** 改稿输入一旦变动（手输、示例），旧提案立即作废，必须重新预览。 */
+  const updateReviseMsg = (v: string) => {
+    setReviseMsg(v);
+    setReviseProposal(null);
+  };
+
+  /** 前往 GEO 复测：同标签页一次性写入品牌与用户明确填写的域名（不含联系资料/HTML），并暂存本草稿供返回恢复。 */
+  const goGeoWorkbench = () => {
+    try {
+      const handoff: { brand: string; domain?: string } = { brand: spec.brand.trim() };
+      if (publishedUrlOk && publishedUrlRaw) {
+        handoff.domain = publishedUrlRaw.replace(/^https:\/\//i, "").replace(/\/.*$/, "");
+      }
+      window.sessionStorage.setItem(GEO_HANDOFF_KEY, JSON.stringify(handoff));
+      window.sessionStorage.setItem(GEO_SPEC_STASH_KEY, JSON.stringify(spec));
+    } catch {
+      // sessionStorage 不可用（如隐私模式）时跳过接续，链接照常打开
+    }
+  };
+
   // —— 本机改稿：reviseDraft 纯函数在浏览器里把指令映射到白名单字段，不调用任何 AI。 ——
   const reviseStale = reviseProposal !== null && reviseProposal.base !== spec;
   /** 云端改稿：patch 只改指令涉及的白名单字段，走同一 ReviseProposal 确认/撤销；失败保留旧稿。 */
@@ -370,6 +427,7 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
     setAiBusy(false);
     if (!r.ok) {
       setAiStatus(t.bldCloudFail);
+      setReviseProposal(null); // 预览失败：旧提案作废
       return;
     }
     const next = applyPatchToSpec(spec, r.patch);
@@ -398,9 +456,10 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
   };
   const applyRevise = () => {
     if (!reviseProposal || reviseProposal.base !== spec) return;
+    if (pending) return; // 待审计划打开时不允许应用旧提案
     setHistory((h) => [...h.slice(-49), spec]);
     setSpec(reviseProposal.next);
-    setReviseLog((log) => [{ message: reviseMsg.trim(), before: reviseProposal.base }, ...log].slice(0, 5));
+    setReviseLog((log) => [{ message: reviseMsg.trim(), before: reviseProposal.base, after: reviseProposal.next }, ...log].slice(0, 5));
     setReviseProposal(null);
     setReviseMsg("");
     setReviseStatus("applied");
@@ -413,10 +472,16 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
   const undoRevise = () => {
     if (!reviseLog.length) return;
     const [last, ...rest] = reviseLog;
-    setHistory((h) => [...h.slice(-49), spec]);
-    setSpec(last.before);
-    setReviseLog(rest);
-    setReviseStatus("undone");
+    if (spec === last.after) {
+      // 仅当草稿仍停留在该次改稿的结果上时回滚到改稿前快照；
+      // 之后已有手工编辑/Apply fix 时走通用撤销，不覆盖后续内容。
+      setHistory((h) => [...h.slice(-49), spec]);
+      setSpec(last.before);
+      setReviseLog(rest);
+      setReviseStatus("undone");
+    } else {
+      undo();
+    }
   };
   const reviseStatusText = reviseStatus
     ? reviseStatus === "unknown"
@@ -511,7 +576,7 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
                 id="bld-revise-msg"
                 type="text"
                 value={reviseMsg}
-                onChange={(e) => setReviseMsg(e.target.value)}
+                onChange={(e) => updateReviseMsg(e.target.value)}
                 placeholder={t.bldRevisePh}
                 maxLength={500}
               />
@@ -523,7 +588,7 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
               <span className="bld-presets-label">{t.bldReviseExamples}</span>
               <div className="bld-preset-btns" role="group" aria-label={t.bldReviseExamples}>
                 {REVISE_EXAMPLE_KEYS.map((k) => (
-                  <button key={k} type="button" className="bld-chip" onClick={() => setReviseMsg(t[k])}>
+                  <button key={k} type="button" className="bld-chip" onClick={() => updateReviseMsg(t[k])}>
                     {t[k]}
                   </button>
                 ))}
@@ -675,7 +740,7 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
                   </button>
                 </div>
                 <p className="bld-review-hint">
-                  <a className="body-link" href="/geo-workbench/#visibility">
+                  <a className="body-link" href="/geo-workbench/#visibility" onClick={goGeoWorkbench}>
                     {t.bldAuditWorkbench}
                   </a>
                 </p>
@@ -805,6 +870,13 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
                 ) : null}
                 <label htmlFor="bld-consult-email">{t.bldBookingEmail}</label>
                 <input id="bld-consult-email" type="email" value={spec.booking?.email ?? ""} onFocus={remember} onChange={(e) => setBooking("email", e.target.value)} />
+                <label htmlFor="bld-published-url">{t.bldPublishedUrl}</label>
+                <input id="bld-published-url" type="url" value={spec.publishedUrl ?? ""} onFocus={remember} onChange={(e) => setField("publishedUrl", e.target.value)} aria-invalid={publishedUrlRaw && !publishedUrlOk ? true : undefined} aria-describedby="bld-published-url-err" />
+                {publishedUrlRaw && !publishedUrlOk ? (
+                  <p id="bld-published-url-err" className="bld-field-err">
+                    {t.bldPublishedUrlErr}
+                  </p>
+                ) : null}
                 <h3 className="bld-receive-title">{t.bldReceiveTitle}</h3>
                 <p className="bld-review-hint">{receiveStatus}</p>
                 <p className="bld-review-hint">{t.bldReceiveForm}</p>

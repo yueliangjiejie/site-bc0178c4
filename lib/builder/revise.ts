@@ -204,6 +204,11 @@ const stepFaq: Handler = (clause, spec) => {
     // 意图明确但问答不全：不改稿，由界面提示需同时给出问题与答案。
     return unchanged(spec);
   }
+  // 同问同答（忽略首尾空格与大小写）已存在：不重复追加。
+  const key = (s: string) => s.trim().toLowerCase();
+  if ((spec.faqs ?? []).some((f) => key(f.q) === key(q) && key(f.a) === key(a))) {
+    return unchanged(spec);
+  }
   const label = "FAQ";
   return {
     spec: { ...spec, faqs: [...(spec.faqs ?? []), { q, a }] },
@@ -218,7 +223,11 @@ const stepAddService: Handler = (clause, spec) => {
   if (!zh && !en) return null;
   const name = cap(stripEdgePunct(zh ? zh[1] : en![1]), 60);
   if (!name) return null;
-  const body = CJK.test(name) ? "一句话说明这项服务。" : "One sentence about this service.";
+  // 同名服务（忽略首尾空格与大小写）已存在：不重复追加。
+  const key = (s: string) => s.trim().toLowerCase();
+  if (spec.services.some((s) => key(s.name) === key(name))) return unchanged(spec);
+  // 描述留空：编辑器用 placeholder 提示，导出页跳过空描述，绝不把编辑提示写进稿件。
+  const body = "";
   return {
     spec: { ...spec, services: [...spec.services, { name, body }] },
     changes: [
