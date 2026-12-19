@@ -44,10 +44,10 @@
         "columns": ["Item", "Hosted store", "Self-hosted WordPress"],
         "rows": [
           { "cells": ["Platform subscription", "Tiered plan (Basic US$29/month billed annually)", "No platform subscription"] },
-          { "cells": ["Domain and hosting", "Hosted by the platform; domain bought yearly", "Hosting US$15/month; domain renewed yearly"] },
+          { "cells": ["Domain and hosting", "Hosted by the platform; domain bought yearly", "Hosting US$10.99/month (renewal price); domain renewed yearly"] },
           { "cells": ["Theme", "Picked from the platform's theme library", "One-time purchase (US$59)"] },
           { "cells": ["Payment processing", "Charged on sales; grows with order volume", "Same basis, charged on sales"] },
-          { "cells": ["Technical upkeep", "Updates and security handled by the platform", "You maintain it; cost grows with SKU count"] }
+          { "cells": ["Technical upkeep", "Updates and security handled by the platform", "You maintain it; a care plan such as WP Buffs Maintain runs US$74.17/month billed yearly"] }
         ]
       }
     },
@@ -70,15 +70,15 @@
         },
         {
           "title": "How to read the result",
-          "body": "Look at the three-year gap first, then first-year cash outlay: the hosted store's monthly fee is lower but paid monthly, while self-hosting concentrates the upfront spend. On this default input the three-year gap is US$1,955.08, and it moves the moment your order volume does — which is exactly why you should run your own numbers instead of borrowing someone else's conclusion."
+          "body": "Look at the three-year gap first, then first-year cash outlay: the hosted store's monthly fee is lower but paid monthly, while self-hosting concentrates the upfront spend. On this default input the three-year gap is US$2,131.70, and it moves the moment your order volume does — which is exactly why you should run your own numbers instead of borrowing someone else's conclusion."
         }
       ],
       "table": {
         "caption": "Totals the calculator computes on this default input",
         "columns": ["Item", "Hosted store", "Self-hosted WordPress"],
         "rows": [
-          { "cells": ["First-year total", "US$2,976.00", "US$4,931.08"] },
-          { "cells": ["Three-year total", "US$8,928.00", "US$14,675.24"] }
+          { "cells": ["First-year total", "US$2,976.00", "US$3,725.90"] },
+          { "cells": ["Three-year total", "US$8,928.00", "US$11,059.70"] }
         ]
       }
     },

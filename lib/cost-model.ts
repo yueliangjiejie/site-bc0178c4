@@ -9,20 +9,22 @@
 // acceptance sample and the run record check:
 //   GMV US$72,000/yr; card fee US$2,628.00/yr (identical on both routes)
 //   SaaS   first year US$2,976.00, three years US$8,928.00
-//   自建    first year US$4,931.08, three years US$14,675.24
-//   差额    first year US$1,955.08
+//   自建    first year US$3,725.90, three years US$11,059.70
+//   差额    first year US$749.90
 
 export type BizType = "b2c" | "b2b" | "subscription";
 export type Market = "us-ca" | "eu" | "sea";
 
-export const OBSERVED_AT = "2026-11-30";
+export const OBSERVED_AT = "2026-12-19";
 
 export const SOURCES = {
   shopify: { label: "shopify.com/pricing", url: "https://www.shopify.com/pricing" },
+  shopifyEu: { label: "shopify.com/ie/pricing (Europe online card rate)", url: "https://www.shopify.com/ie/pricing" },
+  shopifySea: { label: "shopify.com/sg/pricing (Singapore online card rate)", url: "https://www.shopify.com/sg/pricing" },
   namecheap: { label: "namecheap.com/domains", url: "https://www.namecheap.com/domains/" },
   themeforest: { label: "themeforest.net (Flatsome theme)", url: "https://themeforest.net/item/flatsome-multipurpose-responsive-woocommerce-theme" },
-  hosting: { label: "hostinger.com (Premium hosting)", url: "https://www.hostinger.com/" },
-  szlogic: { label: "szlogic.net (WordPress maintenance)", url: "https://szlogic.net/" },
+  hosting: { label: "hostinger.com/web-hosting (Premium renews US$10.99/mo)", url: "https://www.hostinger.com/web-hosting" },
+  wpbuffs: { label: "wpbuffs.com/plans (Maintain, billed yearly)", url: "https://wpbuffs.com/plans/" },
 } as const;
 
 export type SourceRef = { label: string; url: string };
@@ -30,8 +32,8 @@ export type SourceRef = { label: string; url: string };
 /** The card rate each market is computed with: 比例费率 + 每笔固定费（美元）. */
 export const CARD_RATES: Record<Market, { pct: number; fixed: number; label: string }> = {
   "us-ca": { pct: 0.029, fixed: 0.3, label: "2.9% + US$0.30/txn" },
-  eu: { pct: 0.029, fixed: 0.32, label: "2.9% + US$0.32/txn" },
-  sea: { pct: 0.033, fixed: 0.3, label: "3.3% + US$0.30/txn" },
+  eu: { pct: 0.02, fixed: 0.25, label: "2% + €0.25/txn" },
+  sea: { pct: 0.032, fixed: 0.5, label: "3.2% + S$0.50/txn" },
 };
 
 /** Shopify Basic, 按年支付视图 US$29/月. */
@@ -40,9 +42,8 @@ export const SAAS_PLAN_ANNUAL = 348;
 /** 自建路线的一次性与按年常量（美元）. */
 export const SELF_ONCE_THEME = 59;
 export const SELF_DOMAIN_ANNUAL = 16.98;
-export const SELF_HOSTING_ANNUAL = 180;
-export const SELF_MAINT_BASE_ANNUAL = 1447.1;
-export const SELF_MAINT_PER_SKU = 100;
+export const SELF_HOSTING_ANNUAL = 131.88;
+export const SELF_MAINT_BASE_ANNUAL = 890.04;
 
 export type CostInput = { bizType: BizType; market: Market; aov: number; sku: number; orders: number };
 
@@ -69,8 +70,8 @@ export type CostResult = {
   rows: CostRow[];
 };
 
-export function maintenanceAnnual(sku: number): number {
-  return SELF_MAINT_BASE_ANNUAL + SELF_MAINT_PER_SKU * sku;
+export function maintenanceAnnual(_sku: number): number {
+  return SELF_MAINT_BASE_ANNUAL;
 }
 
 export function computeCost(input: CostInput): CostResult {
@@ -78,14 +79,16 @@ export function computeCost(input: CostInput): CostResult {
   const gmv = input.aov * input.orders * 12;
   const cardYear = gmv * rate.pct + input.orders * 12 * rate.fixed;
   const maint = maintenanceAnnual(input.sku);
+  const cardSource =
+    input.market === "eu" ? SOURCES.shopifyEu : input.market === "sea" ? SOURCES.shopifySea : SOURCES.shopify;
 
   const rows: CostRow[] = [
     { key: "saas-plan", label: "平台订阅（Shopify Basic，US$29/月按年付）", saas: SAAS_PLAN_ANNUAL, source: SOURCES.shopify },
     { key: "theme", label: "主题（一次性）", self: SELF_ONCE_THEME, firstOnly: true, source: SOURCES.themeforest },
     { key: "domain", label: "域名（.com，按年续费）", self: SELF_DOMAIN_ANNUAL, source: SOURCES.namecheap },
-    { key: "hosting", label: "托管主机（US$15/月）", self: SELF_HOSTING_ANNUAL, source: SOURCES.hosting },
-    { key: "maint", label: "技术维护与内容更新（每 SKU +US$100/年）", self: maint, source: SOURCES.szlogic, note: `含 ${input.sku} 个 SKU 的上架与维护` },
-    { key: "card", label: `卡费成本（${rate.label}）`, saas: cardYear, self: cardYear, source: SOURCES.shopify, note: `按年销售额 US$${fmt(gmv)} 估算` },
+    { key: "hosting", label: "托管主机（US$10.99/月续费）", self: SELF_HOSTING_ANNUAL, source: SOURCES.hosting },
+    { key: "maint", label: "技术维护与内容更新", self: maint, source: SOURCES.wpbuffs, note: `含 ${input.sku} 个 SKU 的上架与维护` },
+    { key: "card", label: `卡费成本（${rate.label}）`, saas: cardYear, self: cardYear, source: cardSource, note: `按年销售额 US$${fmt(gmv)} 估算` },
   ];
 
   const saasFirst = SAAS_PLAN_ANNUAL + cardYear;

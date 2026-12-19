@@ -7,21 +7,20 @@
     {
       "id": "constants",
       "title": "The source behind every price constant",
-      "body": "The table below lists every fixed price used in the calculator's itemized breakdown, checked on 2026-11-30. The source column links straight to the public pricing page; when a provider changes a price, the source page's current price is the one that counts.",
+      "body": "The table below lists every fixed price used in the calculator's itemized breakdown, checked on the date shown in each row. The source column links straight to the public pricing page; when a provider changes a price, the source page's current price is the one that counts.",
       "table": {
         "caption": "Price constants in the calculator and their public sources",
         "columns": ["Item", "Amount", "How it is counted", "Source"],
-        "lastCheckedAt": "2026-11-30",
+        "lastCheckedAt": "2026-12-19",
         "rows": [
           { "cells": ["Platform subscription (SaaS route, Shopify Basic)", "US$29/mo (billed annually)", "US$29×12 in each year; ×3 for three years", "shopify.com/zh/pricing"], "sourceUrl": "https://www.shopify.com/zh/pricing", "observedAt": "2026-11-30" },
           { "cells": ["Domain (self-hosted route)", "US$16.98/yr", "Annual item, ×3", "namecheap.com/domains"], "sourceUrl": "https://www.namecheap.com/domains/", "observedAt": "2026-11-30" },
-          { "cells": ["Hosting (self-hosted route)", "US$180/yr (US$15/mo)", "Annual item, ×3", "hostinger.com (Premium hosting)"], "sourceUrl": "https://www.hostinger.com/", "observedAt": "2026-11-30" },
+          { "cells": ["Hosting (self-hosted route)", "US$131.88/yr (US$10.99/month renewal price)", "Annual item, ×3", "hostinger.com/web-hosting (Premium, renews at US$10.99/mo)"], "sourceUrl": "https://www.hostinger.com/web-hosting", "observedAt": "2026-12-19" },
           { "cells": ["Theme (self-hosted route, Flatsome)", "US$59 one-time", "One-time item, first year only", "themeforest.net"], "sourceUrl": "https://themeforest.net/item/flatsome-multipurpose-responsive-woocommerce-theme", "observedAt": "2026-11-30" },
-          { "cells": ["Base technical maintenance (self-hosted route)", "US$1,447.10/yr", "Annual item, ×3", "szlogic.net (WordPress technical maintenance)"], "sourceUrl": "https://szlogic.net/", "observedAt": "2026-11-30" },
-          { "cells": ["Technical maintenance per SKU (self-hosted route)", "+US$100/SKU/yr", "Added per SKU, then ×3", "szlogic.net (WordPress technical maintenance)"], "sourceUrl": "https://szlogic.net/", "observedAt": "2026-11-30" },
-          { "cells": ["Card processing rate (US/Canada)", "2.9% + US$0.30 per transaction", "On sales, each year", "shopify.com/zh/pricing"], "sourceUrl": "https://www.shopify.com/zh/pricing", "observedAt": "2026-11-30" },
-          { "cells": ["Card processing rate (Europe)", "2.9% + US$0.32 per transaction", "On sales, each year", "shopify.com/zh/pricing"], "sourceUrl": "https://www.shopify.com/zh/pricing", "observedAt": "2026-11-30" },
-          { "cells": ["Card processing rate (Southeast Asia)", "3.3% + US$0.30 per transaction", "On sales, each year", "shopify.com/zh/pricing"], "sourceUrl": "https://www.shopify.com/zh/pricing", "observedAt": "2026-11-30" }
+          { "cells": ["Technical maintenance (self-hosted route, WP Buffs Maintain)", "US$890.04/yr (US$74.17/mo billed yearly)", "Annual item, ×3", "wpbuffs.com/plans (Maintain, billed yearly)"], "sourceUrl": "https://wpbuffs.com/plans/", "observedAt": "2026-12-19" },
+          { "cells": ["Card processing rate (US/Canada)", "2.9% + US$0.30 per transaction", "On sales, each year", "shopify.com/pricing"], "sourceUrl": "https://www.shopify.com/pricing", "observedAt": "2026-12-19" },
+          { "cells": ["Card processing rate (Europe)", "2% + €0.25 per transaction", "On sales, each year", "shopify.com/ie/pricing (Europe online card rate)"], "sourceUrl": "https://www.shopify.com/ie/pricing", "observedAt": "2026-12-19" },
+          { "cells": ["Card processing rate (Southeast Asia)", "3.2% + S$0.50 per transaction", "On sales, each year", "shopify.com/sg/pricing (Singapore online card rate)"], "sourceUrl": "https://www.shopify.com/sg/pricing", "observedAt": "2026-12-19" }
         ]
       }
     },

@@ -194,27 +194,9 @@ export function AccountAreaView({ account, layout = "menu", labels, planName, pr
   const leave = useCallback(() => { setOpen(false); void signOut(); }, []);
 
   if (account.status !== "signed-in") {
-    if (account.status !== "signed-out" || !account.signInReady) return null;
-    // Google sign-in is connected (the Worker reports sign_in_ready on /api/auth/config), so a
-    // signed-out visitor gets the real sign-in entry; payments stay closed and free use needs no
-    // account. The signed-in area below stays exactly as it was.
-    const signIn = (
-      <a data-shipsite-google-login="true" href={`/api/auth/google/start?returnTo=${encodeURIComponent(returnTo)}`} style={look.signIn}>
-        {words.signIn}
-      </a>
-    );
-    if (layout === "list") {
-      return (
-        <div className={className} data-shipsite-account="signed-out" style={look.list}>
-          {signIn}
-        </div>
-      );
-    }
-    return (
-      <div className={className} data-shipsite-account="signed-out" style={look.area}>
-        {signIn}
-      </div>
-    );
+    // This site launches free first: no sign-in entry is shown at all (free use needs no
+    // account). The signed-in area below stays exactly as it was.
+    return null;
   }
 
   const { user, plan, subscription } = account;

@@ -86,6 +86,9 @@ export default function PricingPage({ content, config }: NativeRouteProps) {
                   // 免费卡按标题判别，其余都是付费档（Studio 如实显示「支付
                   // 即将开放」，不误挂免费 CTA）。
                   const paid = !/^(Free|免费版)/.test(it.title);
+                  // 每句提示整页只出现一次：月付/年付提示只挂在两张 Pro 卡上，
+                  // Studio 卡不重复渲染同一段文字。
+                  const isPro = /^Pro/.test(it.title) || it.title.includes("专业版");
                   // 两张 Pro 卡同名（月付/年付），英文年付标题带
                   // 「billed yearly」；中文同名卡没有「年付」二字，年付卡的
                   // 正文以「按年一次支付」开头，按正文判别，避免两张卡各自
@@ -107,11 +110,13 @@ export default function PricingPage({ content, config }: NativeRouteProps) {
                       )}
                       {lead ? <p className="plan-body"><Mdx text={lead} /></p> : null}
                       {paid ? (
-                        annual ? (
-                          <p className="plan-note">{t.planNoteSwitch}</p>
-                        ) : (
-                          <p className="plan-note">{t.planNoteComing}</p>
-                        )
+                        isPro ? (
+                          annual ? (
+                            <p className="plan-note">{t.planNoteSwitch}</p>
+                          ) : (
+                            <p className="plan-note">{t.planNoteComing}</p>
+                          )
+                        ) : null
                       ) : (
                         <a className="btn btn-secondary plan-cta" href="/">{t.pricingFreeCta}</a>
                       )}

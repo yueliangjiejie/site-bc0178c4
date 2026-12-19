@@ -194,7 +194,7 @@ export default function CloudProposal({
             <strong>{t.proposalNotConnected}</strong> {t.proposalNotConnectedBody}
           </p>
           <div className="proposal-state-actions">
-            <button type="button" className="btn-secondary" onClick={generate}>
+            <button type="button" className="btn btn-secondary" onClick={generate}>
               {t.btnRetry}
             </button>
             <a className="quiet" href="#result">
@@ -235,10 +235,10 @@ export default function CloudProposal({
           </p>
           <div className="proposal-doc">{text}</div>
           <div className="proposal-doc-actions">
-            <button type="button" className="btn-secondary" onClick={copyText}>
+            <button type="button" className="btn btn-secondary" onClick={copyText}>
               {copied ? t.proposalCopied : t.proposalCopy}
             </button>
-            <button type="button" className="btn-secondary" onClick={download}>
+            <button type="button" className="btn btn-secondary" onClick={download}>
               {t.proposalExport}
             </button>
           </div>

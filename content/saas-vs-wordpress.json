@@ -13,11 +13,11 @@
         "columns": ["Dimension", "SaaS site builder", "Self-hosted WordPress"],
         "rows": [
           { "cells": ["Time to launch", "Sign up, pick a theme, list products the same day", "Buy a domain, hosting and a theme, then install and configure them yourself"] },
-          { "cells": ["Fixed monthly cost", "Platform subscription (Basic US$29/mo billed annually)", "No platform subscription, but hosting US$15/mo and the domain renewed yearly"] },
+          { "cells": ["Fixed monthly cost", "Platform subscription (Basic US$29/mo billed annually)", "No platform subscription, but hosting US$10.99/mo (renewal price) and the domain renewed yearly"] },
           { "cells": ["Upfront spend", "Low — mainly the domain and theme", "Concentrated: domain, hosting and theme all paid up front"] },
           { "cells": ["Control of data and code", "Data lives on the platform; export is limited to what the platform allows", "Open source; data and code stay in your own hands"] },
           { "cells": ["Migration", "Switching platforms usually means rebuilding", "Can be migrated wholesale or self-hosted anywhere"] },
-          { "cells": ["Technical and maintenance burden", "The platform handles updates and security", "You maintain it; cost grows with SKU count"] }
+          { "cells": ["Technical and maintenance burden", "The platform handles updates and security", "You maintain it; a care plan such as WP Buffs Maintain runs US$74.17/month billed yearly"] }
         ]
       }
     },
