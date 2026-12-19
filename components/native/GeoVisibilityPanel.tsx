@@ -42,6 +42,11 @@ type Sample = {
 const STORE_KEY = "geo-visibility-v1";
 // 已登出时本标签页暂存测试条件（sessionStorage，仅本页）：登录回调回来后恢复到表单。
 const COND_KEY = "geo-visibility-tab-conditions";
+// Builder → GEO 一次性交接（同一标签页 sessionStorage，只在 /builder/ 跳转前写入）：
+// 仅品牌名与访客明确提供的已发布域名；挂载时读取后立即删除，绝不自动采样。
+// GEO_SPEC_STASH_KEY 仅探测存在性（草稿由 /builder/?geoReturn=1 恢复，本页不读写）。
+const GEO_HANDOFF_KEY = "indieweb.geo.handoff";
+const GEO_SPEC_STASH_KEY = "indieweb.geo.specStash";
 const PLATFORMS = ["ChatGPT", "Perplexity", "Google AI Overviews", "Claude", "Copilot", "Other engine"];
 const MODE_OPTIONS = [
   { value: "web", label: "With web search (connected)" },
@@ -174,6 +179,7 @@ export default function GeoVisibilityPanel() {
   const [liveNote, setLiveNote] = useState("");
   const [channelReady, setChannelReady] = useState<boolean | null>(null);
   const [restoredFromTab, setRestoredFromTab] = useState(false);
+  const [hasBuilderStash, setHasBuilderStash] = useState(false);
 
   useEffect(() => {
     setSamples(loadSamples());
@@ -227,6 +233,36 @@ export default function GeoVisibilityPanel() {
     }
     restoredRef.current = true;
     // 仅挂载时恢复一次；依赖不变化
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Builder 交接：挂载时一次性读取并删除品牌/域名，仅在字段为空时预填；
+  // 不覆盖已有输入、不触碰任何已有采样记录，也绝不自动发起采样。
+  const handoffRef = useRef(false);
+  useEffect(() => {
+    if (handoffRef.current) return;
+    handoffRef.current = true;
+    let handoffRaw: string | null = null;
+    let stashRaw: string | null = null;
+    try {
+      handoffRaw = window.sessionStorage.getItem(GEO_HANDOFF_KEY);
+      window.sessionStorage.removeItem(GEO_HANDOFF_KEY);
+      stashRaw = window.sessionStorage.getItem(GEO_SPEC_STASH_KEY);
+    } catch {
+      handoffRaw = null;
+    }
+    if (stashRaw) setHasBuilderStash(true);
+    if (!handoffRaw) return;
+    try {
+      const h = JSON.parse(handoffRaw) as Record<string, unknown>;
+      const hb = typeof h.brand === "string" ? h.brand.trim() : "";
+      const hd = typeof h.domain === "string" ? h.domain.trim() : "";
+      if (hb) setBrand((b) => (b.trim() ? b : hb));
+      if (hd) setDomain((d) => (d.trim() ? d : hd));
+    } catch {
+      // 交接数据不可读：忽略，表单保持当前值
+    }
+    // 仅挂载时读取一次
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -523,6 +559,11 @@ export default function GeoVisibilityPanel() {
   return (
     <div role="group" className="geo-vis" aria-label="AI Search Visibility tracker">
       <div id="geo-vis-form" className="geo-vis-controls">
+        {hasBuilderStash ? (
+          <p className="geo-note-small">
+            <a href="/builder/?geoReturn=1#tool">Back to the website builder</a> — your draft is kept in this browser tab.
+          </p>
+        ) : null}
         <div className="geo-vis-grid">
           <div className="geo-field">
             <label htmlFor="geo-v-brand">Brand name</label>

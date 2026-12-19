@@ -37,6 +37,8 @@ export type SiteSpec = {
   seoDescription?: string;
   /** Consultation channel: an https booking/inquiry link, else an email address (mailto) */
   booking?: { url?: string; email?: string };
+  /** Optional: the visitor's published website https URL; handed to the GEO workbench only when the visitor opens it */
+  publishedUrl?: string;
   /** Structured data (Organization/Service JSON-LD) is emitted once the user confirms the brand/service facts */
   structured?: boolean;
 };
@@ -92,8 +94,8 @@ const PRESETS: Record<IndustryId, Omit<SiteSpec, "industry">> = {
     description:
       "Bridgehead Trading supplies overseas wholesalers and brands: OEM/ODM custom manufacturing, low minimum orders, and end-to-end export paperwork and logistics follow-up.",
     services: [
-      { name: "OEM / ODM manufacturing", body: "Samples built to the buyer's drawings and specs; first sample in 7 days." },
-      { name: "Low minimum orders", body: "First orders from 300 units, mixed styles in one container." },
+      { name: "OEM / ODM manufacturing", body: "Samples built to the buyer's drawings and specs; sample timing agreed per order." },
+      { name: "Low minimum orders", body: "Pilot orders accepted, mixed styles in one container." },
       { name: "Export & logistics", body: "Customs paperwork, sea and air freight options tracked end to end." },
     ],
     contact: { phone: "+1 (555) 010-8888", email: "sales@bridgehead.example", wechat: "", address: "Ningbo, China" },

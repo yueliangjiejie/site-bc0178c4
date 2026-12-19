@@ -153,6 +153,12 @@ img, svg, video { max-width: 100%; height: auto; }
 }
 .btn-secondary:hover { background: var(--accent-soft); border-color: var(--accent); }
 .btn-secondary:active { background: var(--surface-alt); color: var(--accent-hover); }
+.home-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin: 16px 0 20px;
+}
 .field {
   width: 100%;
   min-height: 44px;

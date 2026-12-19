@@ -344,7 +344,7 @@ ${m.services ? `<section class="block" id="services">
   <h2>${esc(c.servicesHeading)}</h2>
   <div class="cards">
     ${spec.services
-      .map((s) => `<div class="card"><h3>${esc(s.name)}</h3><p>${esc(s.body)}</p></div>`)
+      .map((s) => `<div class="card"><h3>${esc(s.name)}</h3>${s.body.trim() ? `<p>${esc(s.body)}</p>` : ""}</div>`)
       .join("\n    ")}
   </div>
 </section>` : ""}
