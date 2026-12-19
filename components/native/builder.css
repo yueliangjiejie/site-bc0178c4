@@ -62,21 +62,7 @@
   color: var(--text-muted, #5b6b66);
 }
 
-.bld-chip {
-  border: 0;
-  background: #ffffff;
-  color: #1d4ed8;
-  font: inherit;
-  font-size: 0.92rem;
-  padding: 8px 14px;
-  border-radius: 999px;
-  cursor: pointer;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
-}
 
-.bld-chip:hover {
-  background: #dbeafe;
-}
 
 /* —— 编辑栏 + 预览 —— */
 .bld-workbench {
@@ -254,42 +240,8 @@
   gap: 10px;
 }
 
-.bld-btn {
-  border: 0;
-  background: #2563eb;
-  color: #ffffff;
-  font: inherit;
-  font-size: 0.95rem;
-  font-weight: 600;
-  padding: 9px 16px;
-  border-radius: 9px;
-  cursor: pointer;
-}
+/* builder primary buttons use the shared .btn tiers; bespoke overrides removed */
 
-.bld-btn:hover {
-  background: #1d4ed8;
-}
-
-.bld-btn:disabled {
-  background: #94a3b8;
-  cursor: default;
-}
-
-.bld-btn-secondary {
-  border: 0;
-  background: #ffffff;
-  color: #1e293b;
-  font: inherit;
-  font-size: 0.95rem;
-  padding: 9px 16px;
-  border-radius: 9px;
-  cursor: pointer;
-  box-shadow: 0 1px 4px rgba(15, 23, 42, 0.15);
-}
-
-.bld-btn-secondary:hover {
-  background: #e2e8f0;
-}
 
 .bld-stage {
   background: #ffffff;
@@ -363,23 +315,6 @@
   opacity: 0.7;
 }
 
-.bld-draft-list button {
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: 0.9rem;
-  cursor: pointer;
-  padding: 2px 6px;
-}
-
-.bld-draft-list .bld-restore {
-  color: #1d4ed8;
-}
-
-.bld-draft-list .bld-restore:hover,
-.bld-draft-list .bld-remove:hover {
-  text-decoration: underline;
-}
 
 .bld-empty {
   font-size: 0.92rem;
@@ -461,26 +396,6 @@
   border: 0;
 }
 
-.bld-mini {
-  border: 0;
-  background: #e2e8f0;
-  color: #1e293b;
-  font: inherit;
-  font-size: 0.9rem;
-  padding: 7px 12px;
-  border-radius: 8px;
-  cursor: pointer;
-  justify-self: start;
-}
-
-.bld-mini:hover {
-  background: #cbd5e1;
-}
-
-.bld-mini:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
 
 .bld-device {
   display: inline-flex;
@@ -526,8 +441,8 @@
 }
 
 .bld-preset-btns {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 0.5rem;
 }
 

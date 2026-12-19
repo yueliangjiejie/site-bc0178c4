@@ -4,7 +4,6 @@ import { Fragment } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { SiteConfig } from "@/lib/site-config";
-import { AccountArea } from "@/components/AccountArea";
 import { uiStringsFor } from "@/lib/ui-strings";
 import "./site-chrome.css";
 
@@ -70,7 +69,6 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
           ))}
         </nav>
         <Link href="/#tool" className="btn btn-secondary nav-cta">{t.navBackToTool}</Link>
-        <AccountArea />
         <details className="nav-menu">
           <summary aria-label={t.menuOpenAria}>{t.menuOpen}</summary>
           <div className="menu-panel">
@@ -90,7 +88,6 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
               </Fragment>
             ))}
             <Link href="/#tool">{t.navBackToTool}</Link>
-            <AccountArea layout="list" />
           </div>
         </details>
       </div>

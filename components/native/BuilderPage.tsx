@@ -534,7 +534,7 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
                 onChange={(e) => setSentence(e.target.value)}
                 placeholder={t.bldSentencePh}
               />
-              <button type="button" className="btn btn-primary bld-btn" onClick={generate} disabled={aiBusy}>
+              <button type="button" className="btn btn-primary" onClick={generate} disabled={aiBusy}>
                 {t.bldGenerate}
               </button>
             </div>
@@ -542,7 +542,7 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
               <span className="bld-presets-label">{t.bldOrPreset}</span>
               <div className="bld-preset-btns" role="group" aria-label={t.bldPresetAria}>
                 {PRESET_BUTTONS.map((p) => (
-                  <button key={p.id} type="button" className="bld-chip" onClick={() => openReview(presetFor(p.id))}>
+                  <button key={p.id} type="button" className="btn btn-secondary" onClick={() => openReview(presetFor(p.id))}>
                     {p.label(t)}
                   </button>
                 ))}
@@ -580,7 +580,7 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
                 placeholder={t.bldRevisePh}
                 maxLength={500}
               />
-              <button type="button" className="btn btn-primary bld-btn" onClick={proposeRevise} disabled={!!pending}>
+              <button type="button" className="btn btn-primary" onClick={proposeRevise} disabled={!!pending}>
                 {t.bldReviseBtn}
               </button>
             </div>
@@ -588,7 +588,7 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
               <span className="bld-presets-label">{t.bldReviseExamples}</span>
               <div className="bld-preset-btns" role="group" aria-label={t.bldReviseExamples}>
                 {REVISE_EXAMPLE_KEYS.map((k) => (
-                  <button key={k} type="button" className="bld-chip" onClick={() => updateReviseMsg(t[k])}>
+                  <button key={k} type="button" className="btn btn-secondary" onClick={() => updateReviseMsg(t[k])}>
                     {t[k]}
                   </button>
                 ))}
@@ -615,13 +615,13 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
                 <div className="bld-row">
                   <button
                     type="button"
-                    className="btn btn-primary bld-btn"
+                    className="btn btn-primary"
                     onClick={applyRevise}
                     disabled={reviseStale}
                   >
                     {t.bldReviseApply}
                   </button>
-                  <button type="button" className="bld-mini" onClick={cancelRevise}>
+                  <button type="button" className="quiet" onClick={cancelRevise}>
                     {t.bldReviseCancel}
                   </button>
                 </div>
@@ -635,7 +635,7 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
                     <li key={i}>{e.message}</li>
                   ))}
                 </ul>
-                <button type="button" className="bld-mini" onClick={undoRevise}>
+                <button type="button" className="quiet" onClick={undoRevise}>
                   {t.bldReviseUndo}
                 </button>
               </div>
@@ -713,10 +713,10 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
                 </label>
               </fieldset>
               <div className="bld-row">
-                <button type="button" className="btn btn-primary bld-btn" onClick={confirmGenerate}>
+                <button type="button" className="btn btn-primary" onClick={confirmGenerate}>
                   {t.bldGenerate}
                 </button>
-                <button type="button" className="bld-mini" onClick={() => setPending(null)}>
+                <button type="button" className="quiet" onClick={() => setPending(null)}>
                   {t.bldReviewDiscard}
                 </button>
               </div>
@@ -729,13 +729,13 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
                 <h2 className="bld-group-title">{t.bldAuditTitle}</h2>
                 <p className="bld-review-hint">{t.bldAuditHint}</p>
                 <div className="bld-row">
-                  <button type="button" className="bld-mini" onClick={() => runAudit()}>
+                  <button type="button" className="quiet" onClick={() => runAudit()}>
                     {t.bldAuditRun}
                   </button>
-                  <button type="button" className="bld-mini" onClick={() => runAudit(true)} disabled={!report}>
+                  <button type="button" className="quiet" onClick={() => runAudit(true)} disabled={!report}>
                     {t.bldAuditRecheck}
                   </button>
-                  <button type="button" className="bld-mini" onClick={applyFix} disabled={!report}>
+                  <button type="button" className="quiet" onClick={applyFix} disabled={!report}>
                     {t.bldAuditApply}
                   </button>
                 </div>
@@ -809,12 +809,12 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
                     <input id={`bld-faq-q-${i}`} type="text" value={f.q} onFocus={remember} onChange={(e) => setFaq(i, "q", e.target.value)} />
                     <label htmlFor={`bld-faq-a-${i}`}>{`${t.bldFaqA} ${i + 1}`}</label>
                     <textarea id={`bld-faq-a-${i}`} rows={2} value={f.a} onFocus={remember} onChange={(e) => setFaq(i, "a", e.target.value)} />
-                    <button type="button" className="bld-mini" onClick={() => removeFaq(i)}>
+                    <button type="button" className="quiet" onClick={() => removeFaq(i)}>
                       {t.bldFaqRemove}
                     </button>
                   </div>
                 ))}
-                <button type="button" className="bld-mini" onClick={addFaq}>
+                <button type="button" className="quiet" onClick={addFaq}>
                   {t.bldFaqAdd}
                 </button>
               </div>
@@ -836,13 +836,13 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
                     <label htmlFor={`bld-svc-body-${i}`}>{t.bldSvcBody.replace("{n}", String(i + 1))}</label>
                     <textarea id={`bld-svc-body-${i}`} rows={2} value={s.body} onFocus={remember} onChange={(e) => setService(i, "body", e.target.value)} />
                     {spec.services.length > 1 ? (
-                      <button type="button" className="bld-mini" onClick={() => removeService(i)}>
+                      <button type="button" className="quiet" onClick={() => removeService(i)}>
                         {t.bldSvcRemove.replace("{n}", String(i + 1))}
                       </button>
                     ) : null}
                   </div>
                 ))}
-                <button type="button" className="bld-mini" onClick={addService}>
+                <button type="button" className="quiet" onClick={addService}>
                   {t.bldSvcAdd}
                 </button>
               </div>
@@ -925,7 +925,7 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
                     {t.bldMobile}
                   </button>
                 </div>
-                <button type="button" className="btn btn-primary bld-btn" onClick={downloadHtml}>
+                <button type="button" className="btn btn-primary" onClick={downloadHtml}>
                   {t.bldDownload}
                 </button>
               </div>
@@ -944,16 +944,16 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
                 {t.bldDraftName}
               </label>
               <input id="bld-draft-name" type="text" placeholder={t.bldDraftPh} value={draftName} onChange={(e) => setDraftName(e.target.value)} />
-              <button type="button" className="bld-mini" onClick={saveDraft}>
+              <button type="button" className="quiet" onClick={saveDraft}>
                 {t.bldDraftSave}
               </button>
-              <button type="button" className="bld-mini" onClick={undo} disabled={history.length === 0}>
+              <button type="button" className="quiet" onClick={undo} disabled={history.length === 0}>
                 {t.bldUndo}
               </button>
-              <button type="button" className="bld-mini" onClick={newDraft}>
+              <button type="button" className="quiet" onClick={newDraft}>
                 {t.bldDraftNew}
               </button>
-              <button type="button" className="bld-mini" onClick={() => openReview(spec)}>
+              <button type="button" className="quiet" onClick={() => openReview(spec)}>
                 {t.bldReviewOpen}
               </button>
             </div>
@@ -967,10 +967,10 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
                         {new Date(d.savedAt).toLocaleString(lang === "zh" ? "zh-CN" : "en-US", { hour12: false })}
                       </time>
                     </span>
-                    <button type="button" className="bld-mini" onClick={() => { restoreDraft(d.id); setPane("preview"); }}>
+                    <button type="button" className="quiet" onClick={() => { restoreDraft(d.id); setPane("preview"); }}>
                       {t.bldDraftRestore}
                     </button>
-                    <button type="button" className="bld-mini" onClick={() => deleteDraft(d.id)}>
+                    <button type="button" className="quiet" onClick={() => deleteDraft(d.id)}>
                       {t.bldDraftDelete}
                     </button>
                   </li>

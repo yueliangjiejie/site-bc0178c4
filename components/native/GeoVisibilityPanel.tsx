@@ -727,20 +727,12 @@ export default function GeoVisibilityPanel() {
           <p className="geo-note-small" data-shipsite-account="signed-out">
             {account.status === "loading" ? (
               "Checking sign-in…"
-            ) : account.signInReady ? (
-              <>
-                Live samples need a signed-in account.{" "}
-                <a
-                  data-shipsite-google-login="true"
-                  href="/api/auth/google/start?returnTo=%2Fgeo-workbench%2F%23visibility"
-                >
-                  Sign in with Google
-                </a>{" "}
-                — your test conditions are kept in this tab and restored when you come back from sign-in. Manual
-                recording above is the way to record real measurements meanwhile.
-              </>
             ) : (
-              "Live samples need a signed-in account, and sign-in is not connected on this site yet — manual recording above is the way to record real measurements meanwhile."
+              <>
+                Live samples need a signed-in account, and sign-in is not connected on this site yet — manual
+                recording above is the way to record real measurements meanwhile. Your test conditions are kept in this
+                tab.
+              </>
             )}
           </p>
         )}
@@ -783,10 +775,10 @@ export default function GeoVisibilityPanel() {
         <div className="geo-btn-row">
           <h3>Samples ({samples.length})</h3>
           <span className="geo-btn-row">
-            <button type="button" className="geo-mini" onClick={exportJson} disabled={samples.length === 0}>
+            <button type="button" className="quiet" onClick={exportJson} disabled={samples.length === 0}>
               Export JSON
             </button>
-            <button type="button" className="geo-mini" onClick={exportMarkdown} disabled={samples.length === 0}>
+            <button type="button" className="quiet" onClick={exportMarkdown} disabled={samples.length === 0}>
               Export Markdown
             </button>
           </span>
@@ -892,14 +884,14 @@ export default function GeoVisibilityPanel() {
                 <div className="geo-btn-row">
                   <button
                     type="button"
-                    className="geo-mini"
+                    className="quiet"
                     onClick={() => {
                       retest(s);
                     }}
                   >
                     Re-test under the same conditions
                   </button>
-                  <button type="button" className="geo-mini" onClick={() => deleteSample(s.id)}>
+                  <button type="button" className="quiet" onClick={() => deleteSample(s.id)}>
                     Delete
                   </button>
                 </div>

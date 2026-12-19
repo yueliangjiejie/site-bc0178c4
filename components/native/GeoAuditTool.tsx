@@ -288,7 +288,7 @@ export default function GeoAuditTool({ t }: { t: UiStrings }) {
           {htmlText.trim() === SAMPLE_PAGE_HTML && (
             <>
               <p className="geo-note">{t.geoSampleNote}</p>
-              <button type="button" className="geo-clear" onClick={() => setHtmlText("")}>
+              <button type="button" className="quiet" onClick={() => setHtmlText("")}>
                 {t.geoClearSample}
               </button>
             </>
@@ -343,7 +343,7 @@ export default function GeoAuditTool({ t }: { t: UiStrings }) {
                   {current && (
                     <>
                       {" · "}
-                      <button type="button" className="geo-clear" onClick={backToCurrent}>
+                      <button type="button" className="quiet" onClick={backToCurrent}>
                         {t.geoBackCurrent}
                       </button>
                     </>
@@ -386,13 +386,13 @@ export default function GeoAuditTool({ t }: { t: UiStrings }) {
                   {t.geoExportMd}
                 </button>
                 <div className="geo-report-quiet">
-                  <button type="button" className="geo-clear" onClick={() => download("json")}>
+                  <button type="button" className="quiet" onClick={() => download("json")}>
                     {t.geoExportJson}
                   </button>
-                  <button type="button" className="geo-clear" onClick={() => void copySummary()}>
+                  <button type="button" className="quiet" onClick={() => void copySummary()}>
                     {copied ? t.geoCopied : t.geoCopySummary}
                   </button>
-                  <button type="button" className="geo-clear" onClick={() => void run()}>
+                  <button type="button" className="quiet" onClick={() => void run()}>
                     {t.geoReAudit}
                   </button>
                 </div>
@@ -418,10 +418,10 @@ export default function GeoAuditTool({ t }: { t: UiStrings }) {
                   {new Date(entry.time).toLocaleString()} · {t.geoTotal} {entry.total === null ? "—" : entry.total}
                 </span>
                 <span className="geo-arch-actions">
-                  <button type="button" className="geo-mini" onClick={() => viewArchived(entry)}>
+                  <button type="button" className="quiet" onClick={() => viewArchived(entry)}>
                     {t.geoArchiveView}
                   </button>
-                  <button type="button" className="geo-mini" onClick={() => deleteEntry(entry.id)}>
+                  <button type="button" className="quiet" onClick={() => deleteEntry(entry.id)}>
                     {t.geoArchiveDelete}
                   </button>
                 </span>

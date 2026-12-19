@@ -7,21 +7,20 @@
     {
       "id": "constants",
       "title": "每个价格常量的来源",
-      "body": "下表是测算器逐项明细里用到的全部固定价格，取数日期 2026-11-30。来源一列直达公开报价页，报价变动时以来源页当期价格为准。",
+      "body": "下表是测算器逐项明细里用到的全部固定价格，每行标注取数日期。来源一列直达公开报价页，报价变动时以来源页当期价格为准。",
       "table": {
         "caption": "测算器价格常量与公开来源",
         "columns": ["项目", "金额", "计入方式", "来源"],
-        "lastCheckedAt": "2026-11-30",
+        "lastCheckedAt": "2026-12-19",
         "rows": [
           { "cells": ["平台订阅（SaaS 路线，Shopify Basic）", "US$29/月（按年付款）", "按 US$29×12 计入每年；乘 3 计三年", "shopify.com/zh/pricing"], "sourceUrl": "https://www.shopify.com/zh/pricing", "observedAt": "2026-11-30" },
           { "cells": ["域名（自建路线）", "US$16.98/年", "按年项，乘 3", "namecheap.com/domains"], "sourceUrl": "https://www.namecheap.com/domains/", "observedAt": "2026-11-30" },
-          { "cells": ["主机（自建路线）", "US$180/年（US$15/月）", "按年项，乘 3", "hostinger.com（Premium 托管）"], "sourceUrl": "https://www.hostinger.com/", "observedAt": "2026-11-30" },
+          { "cells": ["主机（自建路线）", "US$131.88/年（US$10.99/月续费价）", "按年项，乘 3", "hostinger.com/web-hosting（Premium 续费价 US$10.99/月）"], "sourceUrl": "https://www.hostinger.com/web-hosting", "observedAt": "2026-12-19" },
           { "cells": ["主题（自建路线，Flatsome）", "US$59 一次性", "一次性项，只计首年", "themeforest.net"], "sourceUrl": "https://themeforest.net/item/flatsome-multipurpose-responsive-woocommerce-theme", "observedAt": "2026-11-30" },
-          { "cells": ["技术维护基础（自建路线）", "US$1,447.10/年", "按年项，乘 3", "szlogic.net（WordPress 技术维护）"], "sourceUrl": "https://szlogic.net/", "observedAt": "2026-11-30" },
-          { "cells": ["技术维护每 SKU（自建路线）", "+US$100/SKU/年", "按 SKU 数叠加后乘 3", "szlogic.net（WordPress 技术维护）"], "sourceUrl": "https://szlogic.net/", "observedAt": "2026-11-30" },
-          { "cells": ["支付通道卡费率（美国/加拿大）", "2.9% + US$0.30/笔", "按销售额逐年计", "shopify.com/zh/pricing"], "sourceUrl": "https://www.shopify.com/zh/pricing", "observedAt": "2026-11-30" },
-          { "cells": ["支付通道卡费率（欧洲）", "2.9% + US$0.32/笔", "按销售额逐年计", "shopify.com/zh/pricing"], "sourceUrl": "https://www.shopify.com/zh/pricing", "observedAt": "2026-11-30" },
-          { "cells": ["支付通道卡费率（东南亚）", "3.3% + US$0.30/笔", "按销售额逐年计", "shopify.com/zh/pricing"], "sourceUrl": "https://www.shopify.com/zh/pricing", "observedAt": "2026-11-30" }
+          { "cells": ["技术维护（自建路线，WP Buffs Maintain）", "US$890.04/年（US$74.17/月按年付）", "按年项，乘 3", "wpbuffs.com/plans（Maintain，按年付）"], "sourceUrl": "https://wpbuffs.com/plans/", "observedAt": "2026-12-19" },
+          { "cells": ["支付通道卡费率（美国/加拿大）", "2.9% + US$0.30/笔", "按销售额逐年计", "shopify.com/pricing"], "sourceUrl": "https://www.shopify.com/pricing", "observedAt": "2026-12-19" },
+          { "cells": ["支付通道卡费率（欧洲）", "2% + €0.25/笔", "按销售额逐年计", "shopify.com/ie/pricing（欧洲线上卡费率）"], "sourceUrl": "https://www.shopify.com/ie/pricing", "observedAt": "2026-12-19" },
+          { "cells": ["支付通道卡费率（东南亚）", "3.2% + S$0.50/笔", "按销售额逐年计", "shopify.com/sg/pricing（新加坡线上卡费率）"], "sourceUrl": "https://www.shopify.com/sg/pricing", "observedAt": "2026-12-19" }
         ]
       }
     },
