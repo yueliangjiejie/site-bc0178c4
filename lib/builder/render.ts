@@ -13,6 +13,33 @@ const esc = (s: string) =>
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
 
+/** Colors are injected into CSS: accept hex (#rgb/#rrggbb) only, fall back otherwise. */
+const HEX_COLOR = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+function safeColor(value: string | undefined, fallback: string): string {
+  const v = String(value ?? "").trim();
+  return HEX_COLOR.test(v) ? v : fallback;
+}
+
+/** Hrefs go into attributes visitors click: allow https and well-formed mailto only. */
+function safeHref(value: string | undefined): string | null {
+  const v = String(value ?? "").trim();
+  if (!v) return null;
+  if (/^https:\/\//i.test(v)) {
+    try {
+      const u = new URL(v);
+      if (u.protocol === "https:") return v;
+    } catch {
+      return null;
+    }
+    return null;
+  }
+  if (/^mailto:/i.test(v)) {
+    const rest = v.slice(7);
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rest) ? `mailto:${rest}` : null;
+  }
+  return null;
+}
+
 /** 生成站点的界面语言：默认英文（本站主语言），/zh/ 用中文。 */
 export type RenderLang = "en" | "zh";
 
@@ -23,6 +50,8 @@ const CHROME: Record<RenderLang, {
   menuOpenAria: string; heroCta: string; servicesHeading: string; contactHeading: string;
   inquiryHeading: string; inquiryName: string; inquiryEmail: string; inquiryMessage: string;
   inquiryButton: string; inquiryNote: string;
+  consultButton: string; consultEmailNote: string; consultBookingNote: string; consultNoneNote: string; consultHeading: string; faqHeading: string;
+  navFaq: string; navConsult: string; audienceLabel: string; serviceAreaLabel: string;
   artWaves: string; artStudio: string; artCode: string; artMountains: string; htmlLang: string;
 }> = {
   en: {
@@ -44,6 +73,16 @@ const CHROME: Record<RenderLang, {
     inquiryMessage: "Your message",
     inquiryButton: "Send inquiry",
     inquiryNote: "This exported site is a static HTML file without a form backend, so the button stays disabled. Connect your own form service or endpoint to start receiving inquiries.",
+    consultButton: "Request a consultation",
+    consultEmailNote: "Opens your email app with a message ready to send.",
+    consultBookingNote: "Opens the booking page in a new tab.",
+    consultNoneNote: "No consultation channel is connected yet. Add your booking link or email in the builder to start receiving requests.",
+    consultHeading: "Request a consultation",
+    navFaq: "FAQ",
+    navConsult: "Consultation",
+    audienceLabel: "Who we serve",
+    serviceAreaLabel: "Service area",
+    faqHeading: "Frequently asked questions",
     artWaves: "Hand-drawn illustration of waves and a sea route",
     artStudio: "Hand-drawn illustration of a studio composition",
     artCode: "Hand-drawn illustration of a code window",
@@ -69,6 +108,16 @@ const CHROME: Record<RenderLang, {
     inquiryMessage: "需求描述",
     inquiryButton: "发送询盘",
     inquiryNote: "导出的站点是静态 HTML 文件，未接表单后端，按钮保持禁用；接入您自己的表单服务后即可开始接收询盘。",
+    consultButton: "预约咨询",
+    consultEmailNote: "将打开您的邮件应用，内容已准备好发送。",
+    consultBookingNote: "将在新标签页打开预约页面。",
+    consultNoneNote: "尚未连接咨询渠道。在筑页工作台填入预约链接或邮箱后即可接收咨询。",
+    consultHeading: "预约咨询",
+    navFaq: "常见问题",
+    navConsult: "咨询",
+    audienceLabel: "服务对象",
+    serviceAreaLabel: "服务区域",
+    faqHeading: "常见问题",
     artWaves: "海浪与航路的自绘插图",
     artStudio: "画板构成的自绘插图",
     artCode: "代码窗口的自绘插图",
@@ -161,6 +210,14 @@ section.block>h2{font-size:1.6rem;margin-bottom:24px}
 .inquiry input,.inquiry textarea{width:100%;padding:10px 12px;border:1px solid rgba(0,0,0,.18);border-radius:8px;font:inherit;background:#fff;color:var(--fg)}
 .inquiry button{justify-self:start;background:var(--accent);color:#fff;border:0;padding:12px 24px;border-radius:10px;font-weight:600;font-size:1rem;opacity:.55;cursor:not-allowed}
 .form-note{font-size:.9rem;opacity:.75;max-width:56ch}
+.meta-lines{margin-top:14px;font-size:.95rem;opacity:.8}
+.meta-lines b{font-weight:600;margin-right:6px}
+.faq .qa{max-width:68ch;padding:14px 0;border-bottom:1px solid rgba(0,0,0,.08)}
+.faq .qa:last-child{border-bottom:0}
+.faq .qa h3{font-size:1.05rem;margin-bottom:6px}
+.faq .qa p{font-size:.95rem;opacity:.85;white-space:pre-line}
+.consult .btn{margin-top:0}
+.consult .note{font-size:.9rem;opacity:.75;margin-top:10px;max-width:56ch}
 footer{border-top:1px solid rgba(0,0,0,.08);padding:28px 24px;text-align:center;font-size:.9rem;opacity:.7}
 @media (max-width:760px){
   .hero{grid-template-columns:1fr;padding:28px 20px 40px}
@@ -179,10 +236,54 @@ export function renderSite(spec: SiteSpec, lang: RenderLang = "en"): string {
   const c = CHROME[lang];
   const m = normalizeModules(spec);
   const brand = esc(spec.brand || c.defaultBrand);
+  const faqs = (spec.faqs ?? []).filter((f) => f.q.trim() && f.a.trim());
+  const bookingUrl = safeHref(spec.booking?.url);
+  const bookingEmail = String(spec.booking?.email ?? "").trim();
+  const consultHref =
+    bookingUrl ??
+    safeHref(bookingEmail ? `mailto:${bookingEmail}` : undefined) ??
+    safeHref(String(spec.contact.email ?? "").trim() ? `mailto:${String(spec.contact.email).trim()}` : undefined);
+  const consultNote = bookingUrl ? c.consultBookingNote : consultHref ? c.consultEmailNote : c.consultNoneNote;
+  // 结构化数据（Organization/Service）仅在用户确认品牌与服务事实后输出（Apply fix 打开）。
+  const org: Record<string, unknown> = { "@type": "Organization", name: spec.brand || c.defaultBrand };
+  if (spec.description?.trim()) org.description = spec.description.trim();
+  if (spec.serviceArea?.trim()) org.areaServed = [{ "@type": "AdministrativeArea", name: spec.serviceArea.trim() }];
+  const ldEmail = bookingEmail || String(spec.contact.email ?? "").trim();
+  if (ldEmail)
+    org.contactPoint = [
+      {
+        "@type": "ContactPoint",
+        contactType: "customer service",
+        email: ldEmail,
+        ...(spec.contact.phone?.trim() ? { telephone: spec.contact.phone.trim() } : {}),
+      },
+    ];
+  if (m.services) {
+    const offers = spec.services
+      .filter((s) => s.name.trim())
+      .map((s) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: s.name.trim() } }));
+    if (offers.length) org.makesOffer = offers;
+  }
+  const ldGraph: unknown[] = [];
+  if (spec.structured) ldGraph.push(org);
+  if (faqs.length)
+    ldGraph.push({
+      "@type": "FAQPage",
+      mainEntity: faqs.map((f) => ({
+        "@type": "Question",
+        name: f.q.trim(),
+        acceptedAnswer: { "@type": "Answer", text: f.a.trim() },
+      })),
+    });
+  const ld = ldGraph.length
+    ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": ldGraph }).replace(/</g, "\\u003c")}</script>`
+    : "";
   const nav = [
     ...(m.services ? [{ href: "#services", label: c.navServices }] : []),
     ...(m.inquiry ? [{ href: "#inquiry", label: c.navInquiry }] : []),
+    ...(faqs.length ? [{ href: "#faq", label: c.navFaq }] : []),
     ...(m.contact ? [{ href: "#contact", label: c.navContact }] : []),
+    { href: "#consult", label: c.navConsult },
   ];
   const cta = m.contact ? "#contact" : m.inquiry ? "#inquiry" : null;
   const contactRows = ([
@@ -196,9 +297,10 @@ export function renderSite(spec: SiteSpec, lang: RenderLang = "en"): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${esc(spec.tagline ? `${spec.brand} — ${spec.tagline}` : spec.brand)}</title>
-<meta name="description" content="${esc(spec.description)}">
+<title>${esc(spec.seoTitle?.trim() || (spec.tagline ? `${spec.brand} — ${spec.tagline}` : spec.brand))}</title>
+<meta name="description" content="${esc(spec.seoDescription?.trim() || spec.description)}">
 <style>${PAGE_CSS(spec.colors)}</style>
+${ld}
 </head>
 <body>
 <header class="top">
@@ -211,6 +313,10 @@ export function renderSite(spec: SiteSpec, lang: RenderLang = "en"): string {
     <h1>${esc(spec.tagline || spec.brand)}</h1>
     <p class="tagline">${brand}</p>
     <p class="lead">${esc(spec.description)}</p>
+    ${spec.serviceArea?.trim() || spec.audience?.trim() ? `<p class="meta-lines">${[
+      spec.serviceArea?.trim() ? `<b>${esc(c.serviceAreaLabel)}</b>${esc(spec.serviceArea)}` : "",
+      spec.audience?.trim() ? `<b>${esc(c.audienceLabel)}</b>${esc(spec.audience)}` : "",
+    ].filter(Boolean).join("<br>")}</p>` : ""}
     ${cta ? `<a class="btn" href="${cta}">${esc(c.heroCta)}</a>` : ""}
   </div>
   <div class="art">${heroArtSvg(spec.heroArt, spec.colors.accent, lang)}</div>
@@ -239,6 +345,15 @@ ${m.contact ? `<section class="block" id="contact">
     ${contactRows.map(([k, v]) => `<li><b>${k}</b>${esc(v)}</li>`).join("\n    ")}
   </ul>
 </section>` : ""}
+${faqs.length ? `<section class="block faq" id="faq">
+  <h2>${esc(c.faqHeading)}</h2>
+  ${faqs.map((f) => `<div class="qa"><h3>${esc(f.q)}</h3><p>${esc(f.a)}</p></div>`).join("\n  ")}
+</section>` : ""}
+<section class="block consult" id="consult">
+  <h2>${esc(c.consultHeading)}</h2>
+  ${consultHref ? `<a class="btn" href="${esc(consultHref)}"${bookingUrl ? ' target="_blank" rel="noopener noreferrer"' : ""}>${esc(c.consultButton)}</a>` : ""}
+  <p class="note">${esc(consultNote)}</p>
+</section>
 <footer>© ${new Date().getFullYear()} ${brand}</footer>
 <script>
 (function(){

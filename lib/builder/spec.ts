@@ -26,7 +26,23 @@ export type SiteSpec = {
    * field existed keep loading: missing modules mean "every section on".
    */
   modules?: SiteModules;
+  /** Service area the business serves (shown in copy and emitted as JSON-LD areaServed) */
+  serviceArea?: string;
+  /** Target customer: who the business serves (edit, shown in the hero lede) */
+  audience?: string;
+  /** Visible FAQ section; a matching FAQPage JSON-LD is emitted from it */
+  faqs?: Faq[];
+  /** Optional SEO overrides; when empty the title/description fall back to the brand fields */
+  seoTitle?: string;
+  seoDescription?: string;
+  /** Consultation channel: an https booking/inquiry link, else an email address (mailto) */
+  booking?: { url?: string; email?: string };
+  /** Structured data (Organization/Service JSON-LD) is emitted once the user confirms the brand/service facts */
+  structured?: boolean;
 };
+
+/** One visible question and its answer. */
+export type Faq = { q: string; a: string };
 
 export type SiteModules = { services: boolean; contact: boolean; inquiry: boolean };
 
@@ -290,5 +306,16 @@ export function generateFromSentence(sentence: string): SiteSpec {
   if (art) spec.heroArt = art;
   const brand = zh ? guessBrand(s) : guessBrandEn(s);
   if (brand) spec.brand = brand;
+  if (s.trim()) {
+    // A real sentence means a real draft: never carry the preset's sample
+    // phone/email/address (or its sample brand name) into it. Only facts from
+    // the sentence itself may appear in the draft.
+    spec.contact = { phone: "", email: "", wechat: "", address: "" };
+    const sampleBrand = PRESETS[best].brand;
+    if (brand && brand !== sampleBrand) {
+      spec.tagline = spec.tagline.split(sampleBrand).join(brand);
+      spec.description = spec.description.split(sampleBrand).join(brand);
+    }
+  }
   return spec;
 }
