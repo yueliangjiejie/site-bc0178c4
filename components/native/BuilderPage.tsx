@@ -19,6 +19,7 @@ import {
   type SiteSpec,
 } from "@/lib/builder/spec";
 import { renderSite } from "@/lib/builder/render";
+import { auditPage, statusWord, type GeoReport } from "@/lib/geo-audit";
 import { track, trackExport } from "@/lib/site-events";
 import { uiStringsFor } from "@/lib/ui-strings";
 import "./builder.css";
@@ -55,6 +56,12 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
   const [draftsLoaded, setDraftsLoaded] = useState(false);
   // 待审计划：一句话/预设先落在这里，Review plan 确认后才 commit 生成。
   const [pending, setPending] = useState<SiteSpec | null>(null);
+  // 本页 GEO 体检：auditPage 直接对预览/导出同一份 renderSite HTML 本地打分；
+  // 草稿再编辑后提示待复测，切换草稿/生成新站时清空前后对比。
+  const [report, setReport] = useState<GeoReport | null>(null);
+  const [auditedHtml, setAuditedHtml] = useState<string | null>(null);
+  const [comparison, setComparison] = useState<{ before: number | null; after: number | null; changed: string[] } | null>(null);
+  const [auditMsg, setAuditMsg] = useState<"applied" | "cleared" | null>(null);
   /** 待审计划的模块开关（老草稿无 modules 时归一化为全开）。 */
   const pendingModules = pending ? normalizeModules(pending) : undefined;
 
@@ -139,6 +146,7 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
     commit(pending);
     setPending(null);
     setPane("preview");
+    clearComparison();
     track("builder_generate");
   };
 
@@ -153,9 +161,23 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
     setDraftName("");
   };
 
+  // 咨询渠道现状（与 render.ts safeHref 同一规则：仅 https 预约链接算已接通）
+  const bookingUrl = spec.booking?.url?.trim() ?? "";
+  const bookingOk = /^https:\/\/[^\s]+\.[^\s]+/i.test(bookingUrl);
+  const consultEmail = spec.booking?.email?.trim() ?? "";
+  const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(consultEmail);
+  const receiveStatus = bookingOk
+    ? t.bldReceiveBooking.replace("{url}", bookingUrl)
+    : emailOk
+      ? t.bldReceiveEmail.replace("{email}", consultEmail)
+      : t.bldReceiveNone;
+
   const restoreDraft = (id: string) => {
     const d = drafts.find((x) => x.id === id);
-    if (d) commit(d.spec);
+    if (d) {
+      commit(d.spec);
+      clearComparison();
+    }
   };
 
   const deleteDraft = (id: string) => persistDrafts(drafts.filter((d) => d.id !== id));
@@ -182,6 +204,84 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
     setSpec({ ...spec, services: spec.services.map((s, j) => (j === i ? { ...s, [key]: value } : s)) });
   const addService = () => commit({ ...spec, services: [...spec.services, { name: t.bldSvcNewName, body: t.bldSvcNewBody }] });
   const removeService = (i: number) => commit({ ...spec, services: spec.services.filter((_, j) => j !== i) });
+
+  // —— 本页 GEO 体检 ——
+  /** 草稿在体检后又被编辑（HTML 已变化）→ 提示待复测。 */
+  const pendingRecheck = report !== null && auditedHtml !== null && auditedHtml !== html;
+
+  const diffItems = (before: GeoReport, after: GeoReport): string[] => {
+    const changed: string[] = [];
+    for (const g of after.groups) {
+      const prevGroup = before.groups.find((x) => x.id === g.id);
+      if (!prevGroup) continue;
+      for (const item of g.items) {
+        const prev = prevGroup.items.find((x) => x.id === item.id);
+        if (prev && prev.status !== item.status) changed.push(item.label);
+      }
+    }
+    return changed;
+  };
+
+  /** 对当前草稿 HTML 本地打分；recheck 时与上一次结果比较并保存前后分数/变化项。 */
+  const runAudit = (recheck?: boolean) => {
+    const r = auditPage({ html }, t);
+    if (recheck && report) {
+      setComparison({ before: report.total, after: r.total, changed: diffItems(report, r) });
+      setAuditMsg(null);
+    } else {
+      setComparison(null);
+    }
+    setReport(r);
+    setAuditedHtml(html);
+  };
+
+  /**
+   * 应用修复：只写入有依据的事实——SEO 标题取品牌/标语、描述取已填简介，
+   * 保留用户已填 FAQ；无 FAQ 且用户填了服务地区时补一条可编辑的
+   * “Where does <品牌> work?”（只陈述用户已填的地区，不杜撰）。
+   * commit 走撤销栈，预览/导出随之改变。
+   */
+  const applyFix = () => {
+    if (!report) return;
+    const brand = spec.brand.trim() || t.bldDraftUntitled;
+    const tagline = spec.tagline.trim();
+    const area = spec.serviceArea?.trim() ?? "";
+    const keptFaqs = (spec.faqs ?? []).filter((f) => f.q.trim() && f.a.trim());
+    const faqs = keptFaqs.length ? keptFaqs : area ? [{ q: `Where does ${brand} work?`, a: `${brand} serves ${area}.` }] : [];
+    const next: SiteSpec = {
+      ...spec,
+      structured: true,
+      faqs,
+      seoTitle: (spec.seoTitle?.trim() || [brand, tagline].filter(Boolean).join(" — ")).slice(0, 65),
+      seoDescription: (spec.seoDescription?.trim() || spec.description.trim() || tagline || brand).slice(0, 155),
+    };
+    const nextHtml = renderSite(next, lang);
+    const r = auditPage({ html: nextHtml }, t);
+    setComparison({ before: report.total, after: r.total, changed: diffItems(report, r) });
+    commit(next);
+    setReport(r);
+    setAuditedHtml(nextHtml);
+    setAuditMsg("applied");
+  };
+
+  /** 切换草稿/生成新站时清空前后对比（分数对比只属于同一次编辑会话）。 */
+  const clearComparison = () => {
+    setComparison(null);
+    setAuditMsg("cleared");
+  };
+
+  const newDraft = () => {
+    commit(presetFor("generic"));
+    clearComparison();
+  };
+
+  const setFaq = (i: number, key: "q" | "a", value: string) =>
+    setSpec({ ...spec, faqs: (spec.faqs ?? []).map((f, j) => (j === i ? { ...f, [key]: value } : f)) });
+  const addFaq = () => commit({ ...spec, faqs: [...(spec.faqs ?? []), { q: "", a: "" }] });
+  const removeFaq = (i: number) => commit({ ...spec, faqs: (spec.faqs ?? []).filter((_, j) => j !== i) });
+
+  const setBooking = (key: "url" | "email", value: string) =>
+    setSpec({ ...spec, booking: { url: spec.booking?.url ?? "", email: spec.booking?.email ?? "", [key]: value } });
 
   return (
     <div className="page">
@@ -317,6 +417,63 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
 
           <div className="bld-workbench">
             <div className={pane === "edit" ? "bld-editor" : "bld-editor bld-pane-off"}>
+              <div className="bld-group bld-audit">
+                <h2 className="bld-group-title">{t.bldAuditTitle}</h2>
+                <p className="bld-review-hint">{t.bldAuditHint}</p>
+                <div className="bld-row">
+                  <button type="button" className="bld-mini" onClick={() => runAudit()}>
+                    {t.bldAuditRun}
+                  </button>
+                  <button type="button" className="bld-mini" onClick={() => runAudit(true)} disabled={!report}>
+                    {t.bldAuditRecheck}
+                  </button>
+                  <button type="button" className="bld-mini" onClick={applyFix} disabled={!report}>
+                    {t.bldAuditApply}
+                  </button>
+                </div>
+                <p className="bld-review-hint">
+                  <a className="body-link" href="/geo-workbench/#visibility">
+                    {t.bldAuditWorkbench}
+                  </a>
+                </p>
+                {pendingRecheck ? <p className="bld-review-hint">{t.bldAuditRetest}</p> : null}
+                {auditMsg === "cleared" ? <p className="bld-review-hint">{t.bldAuditCleared}</p> : null}
+                {auditMsg === "applied" ? <p className="bld-review-hint">{t.bldApplyDone}</p> : null}
+                {comparison ? (
+                  <p className="bld-review-hint">
+                    {t.bldAuditBefore}: {comparison.before === null ? t.geoStatusNa : comparison.before} · {t.bldAuditAfter}:{" "}
+                    {comparison.after === null ? t.geoStatusNa : comparison.after}
+                    {comparison.changed.length
+                      ? ` · ${t.bldAuditChanged.replace("{n}", String(comparison.changed.length))}: ${comparison.changed.join("、")}`
+                      : ""}
+                  </p>
+                ) : null}
+                {report ? (
+                  <div className="bld-audit-report">
+                    <p className="bld-review-hint">
+                      {t.geoTotal}: {report.total === null ? t.geoStatusNa : `${report.total}/100`}
+                    </p>
+                    {report.groups.map((g) => (
+                      <div key={g.id} className="bld-audit-group">
+                        <h3 className="bld-audit-group-title">
+                          {g.label} — {g.score === null ? t.geoStatusNa : g.score}
+                        </h3>
+                        <ul className="bld-audit-list">
+                          {g.items.map((it) => (
+                            <li key={it.id} className={`bld-audit-item bld-audit-${it.status}`}>
+                              <span className="bld-audit-status">{statusWord(t, it.status)}</span>
+                              <strong>{it.label}</strong>
+                              <span className="bld-audit-evidence">{it.evidence}</span>
+                              {it.fix ? <span className="bld-audit-fix">{t.geoFixLabel}: {it.fix}</span> : null}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                ) : null}
+              </div>
+
               <div className="bld-group">
                 <h2 className="bld-group-title">{t.bldGroupBrand}</h2>
                 <label htmlFor="bld-brand">{t.bldBrandLabel}</label>
@@ -325,6 +482,41 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
                 <input id="bld-tagline" type="text" value={spec.tagline} onFocus={remember} onChange={(e) => setField("tagline", e.target.value)} />
                 <label htmlFor="bld-desc">{t.bldDescLabel}</label>
                 <textarea id="bld-desc" rows={3} value={spec.description} onFocus={remember} onChange={(e) => setField("description", e.target.value)} />
+              </div>
+
+              <div className="bld-group">
+                <h2 className="bld-group-title">{t.bldGroupAudience}</h2>
+                <label htmlFor="bld-area">{t.bldServiceArea}</label>
+                <input id="bld-area" type="text" value={spec.serviceArea ?? ""} onFocus={remember} onChange={(e) => setField("serviceArea", e.target.value)} />
+                <label htmlFor="bld-audience">{t.bldAudience}</label>
+                <input id="bld-audience" type="text" value={spec.audience ?? ""} onFocus={remember} onChange={(e) => setField("audience", e.target.value)} />
+              </div>
+
+              <div className="bld-group">
+                <h2 className="bld-group-title">{t.bldGroupFaq}</h2>
+                <p className="bld-review-hint">{t.bldFaqHint}</p>
+                {(spec.faqs ?? []).map((f, i) => (
+                  <div key={i} className="bld-faq">
+                    <label htmlFor={`bld-faq-q-${i}`}>{`${t.bldFaqQ} ${i + 1}`}</label>
+                    <input id={`bld-faq-q-${i}`} type="text" value={f.q} onFocus={remember} onChange={(e) => setFaq(i, "q", e.target.value)} />
+                    <label htmlFor={`bld-faq-a-${i}`}>{`${t.bldFaqA} ${i + 1}`}</label>
+                    <textarea id={`bld-faq-a-${i}`} rows={2} value={f.a} onFocus={remember} onChange={(e) => setFaq(i, "a", e.target.value)} />
+                    <button type="button" className="bld-mini" onClick={() => removeFaq(i)}>
+                      {t.bldFaqRemove}
+                    </button>
+                  </div>
+                ))}
+                <button type="button" className="bld-mini" onClick={addFaq}>
+                  {t.bldFaqAdd}
+                </button>
+              </div>
+
+              <div className="bld-group">
+                <h2 className="bld-group-title">{t.bldGroupSeo}</h2>
+                <label htmlFor="bld-seo-title">{t.bldSeoTitle}</label>
+                <input id="bld-seo-title" type="text" maxLength={65} value={spec.seoTitle ?? ""} onFocus={remember} onChange={(e) => setField("seoTitle", e.target.value)} />
+                <label htmlFor="bld-seo-desc">{t.bldSeoDesc}</label>
+                <textarea id="bld-seo-desc" rows={2} maxLength={155} value={spec.seoDescription ?? ""} onFocus={remember} onChange={(e) => setField("seoDescription", e.target.value)} />
               </div>
 
               <div className="bld-group">
@@ -360,6 +552,22 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
               </div>
 
               <div className="bld-group">
+                <h2 className="bld-group-title">{t.bldGroupConsult}</h2>
+                <label htmlFor="bld-booking">{t.bldBookingUrl}</label>
+                <input id="bld-booking" type="url" value={spec.booking?.url ?? ""} onFocus={remember} onChange={(e) => setBooking("url", e.target.value)} aria-invalid={bookingUrl && !bookingOk ? true : undefined} aria-describedby="bld-booking-err" />
+                {bookingUrl && !bookingOk ? (
+                  <p id="bld-booking-err" className="bld-field-err">
+                    {t.bldBookingErr}
+                  </p>
+                ) : null}
+                <label htmlFor="bld-consult-email">{t.bldBookingEmail}</label>
+                <input id="bld-consult-email" type="email" value={spec.booking?.email ?? ""} onFocus={remember} onChange={(e) => setBooking("email", e.target.value)} />
+                <h3 className="bld-receive-title">{t.bldReceiveTitle}</h3>
+                <p className="bld-review-hint">{receiveStatus}</p>
+                <p className="bld-review-hint">{t.bldReceiveForm}</p>
+              </div>
+
+              <div className="bld-group">
                 <h2 className="bld-group-title">{t.bldGroupDesign}</h2>
                 <div className="bld-colors">
                   <label htmlFor="bld-c-bg">{t.bldBg}</label>
@@ -377,6 +585,18 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
                     </option>
                   ))}
                 </select>
+              </div>
+
+              <div className="bld-group">
+                <h2 className="bld-group-title">{t.bldExportGroup}</h2>
+                <p className="bld-review-hint">{t.bldNotLive}</p>
+                <h3 className="bld-receive-title">{t.bldHostTitle}</h3>
+                <ul className="bld-audit-list bld-host-steps">
+                  <li className="bld-review-hint">{t.bldHostStep1}</li>
+                  <li className="bld-review-hint">{t.bldHostStep2}</li>
+                  <li className="bld-review-hint">{t.bldHostStep3}</li>
+                  <li className="bld-review-hint">{t.bldHostStep4}</li>
+                </ul>
               </div>
             </div>
 
@@ -415,7 +635,7 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
               <button type="button" className="bld-mini" onClick={undo} disabled={history.length === 0}>
                 {t.bldUndo}
               </button>
-              <button type="button" className="bld-mini" onClick={() => commit(presetFor("generic"))}>
+              <button type="button" className="bld-mini" onClick={newDraft}>
                 {t.bldDraftNew}
               </button>
               <button type="button" className="bld-mini" onClick={() => openReview(spec)}>

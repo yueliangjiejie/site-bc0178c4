@@ -311,6 +311,27 @@ export function generateFromSentence(sentence: string): SiteSpec {
     // phone/email/address (or its sample brand name) into it. Only facts from
     // the sentence itself may appear in the draft.
     spec.contact = { phone: "", email: "", wechat: "", address: "" };
+    // "… designs compact gardens in Seattle for busy families." → the place
+    // after "in" is the service area and the group after "for" is the target
+    // audience (English only; a capitalized token keeps "specializes in
+    // garden design" out). Only facts from the sentence are copied.
+    if (!zh) {
+      const tail = (v: string) => v.replace(/\s+/g, " ").replace(/[,.;:!?]+$/, "").trim();
+      const inMatch = /\bin\s+((?:[A-Z][\w'’.-]*|\d{4,5})(?:\s+(?:[A-Z][\w'’.-]*|City|County|Bay|Area|Hills|Heights))?)(?=\s+(?:for|near|and|with)\b|[,.;:!?]|$)/.exec(s);
+      if (inMatch) {
+        const area = tail(inMatch[1]);
+        if (area) spec.serviceArea = area;
+      }
+      const forMatch = /\bfor\s+((?:the\s+)?[A-Za-z][\w'’-]*(?:\s+[A-Za-z][\w'’-]*){0,4})(?=\s+(?:in|near|around|with|who|and)\b|[,.;:!?]|$)/.exec(s);
+      if (forMatch) {
+        const aud = tail(forMatch[1]);
+        const low = aud.toLowerCase();
+        const brandLow = (spec.brand || "").toLowerCase();
+        if (aud && !/^(?:me|us|him|her|them|my|our)$/.test(low) && !brandLow.includes(low)) {
+          spec.audience = aud;
+        }
+      }
+    }
     const sampleBrand = PRESETS[best].brand;
     if (brand && brand !== sampleBrand) {
       spec.tagline = spec.tagline.split(sampleBrand).join(brand);
