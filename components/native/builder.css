@@ -445,6 +445,9 @@
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 0.5rem;
 }
+.bld-preset-btns .btn {
+  min-width: 0;
+}
 
 /* 手机预览：iframe 收窄到手机宽度并居中 */
 .bld-stage-mobile iframe {
