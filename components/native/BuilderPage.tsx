@@ -20,6 +20,12 @@ import {
 } from "@/lib/builder/spec";
 import { isDemoEmail, renderSite } from "@/lib/builder/render";
 import { reviseDraft, type ReviseChange } from "@/lib/builder/revise";
+import {
+  applyPatchToSpec,
+  checkBuilderAIEnabled,
+  describeSpecChanges,
+  requestBuilderAI,
+} from "@/lib/builder/ai";
 import { auditPage, statusWord, type GeoReport } from "@/lib/geo-audit";
 import { track, trackExport } from "@/lib/site-events";
 import { uiStringsFor } from "@/lib/ui-strings";
@@ -79,6 +85,24 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
   const [reviseStatus, setReviseStatus] = useState<
     "unknown" | "badColor" | "badUrl" | "badEmail" | "unchanged" | "applied" | "undone" | null
   >(null);
+  // —— 云端 AI（/api/builder-ai）：默认关闭。只有服务端状态 enabled=true 且用户
+  // 勾选才显示云端操作；API 未开启时不发送任何草稿。过期答复按请求序号丢弃。
+  const [cloudEnabled, setCloudEnabled] = useState(false);
+  const [cloudOptIn, setCloudOptIn] = useState(false);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiStatus, setAiStatus] = useState<string | null>(null);
+  const aiReqRef = useRef(0);
+
+  useEffect(() => {
+    let alive = true;
+    checkBuilderAIEnabled().then((on) => {
+      if (alive) setCloudEnabled(on);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   /** 待审计划的模块开关（老草稿无 modules 时归一化为全开）。 */
   const pendingModules = pending ? normalizeModules(pending) : undefined;
 
@@ -167,7 +191,26 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
     track("builder_generate");
   };
 
+  /** 云端创作：patch 只合到本机安全新稿上，仍进入同一 Review plan；失败回落本机生成。 */
+  const cloudCreate = async () => {
+    const safe = generateFromSentence(sentence);
+    const id = ++aiReqRef.current;
+    setAiBusy(true);
+    setAiStatus(t.bldCloudBusy);
+    const r = await requestBuilderAI({ mode: "create", message: sentence, spec: safe });
+    if (id !== aiReqRef.current) return; // 过期答复丢弃
+    setAiBusy(false);
+    setAiStatus(null);
+    const merged = r.ok ? applyPatchToSpec(safe, r.patch) : null;
+    openReview(merged ?? safe);
+    if (!r.ok) setAiStatus(t.bldCloudCreateFail);
+  };
+
   const generate = () => {
+    if (cloudEnabled && cloudOptIn && !aiBusy) {
+      void cloudCreate();
+      return;
+    }
     openReview(generateFromSentence(sentence));
   };
 
@@ -317,8 +360,34 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
 
   // —— 本机改稿：reviseDraft 纯函数在浏览器里把指令映射到白名单字段，不调用任何 AI。 ——
   const reviseStale = reviseProposal !== null && reviseProposal.base !== spec;
+  /** 云端改稿：patch 只改指令涉及的白名单字段，走同一 ReviseProposal 确认/撤销；失败保留旧稿。 */
+  const cloudRevise = async () => {
+    const id = ++aiReqRef.current;
+    setAiBusy(true);
+    setAiStatus(t.bldCloudBusy);
+    const r = await requestBuilderAI({ mode: "revise", message: reviseMsg, spec });
+    if (id !== aiReqRef.current) return; // 过期答复丢弃
+    setAiBusy(false);
+    if (!r.ok) {
+      setAiStatus(t.bldCloudFail);
+      return;
+    }
+    const next = applyPatchToSpec(spec, r.patch);
+    if (!next) {
+      setAiStatus(t.bldReviseNoChange);
+      return;
+    }
+    setReviseProposal({ base: spec, next, changes: describeSpecChanges(spec, next) });
+    setReviseStatus(null);
+    setAiStatus(null);
+  };
+
   const proposeRevise = () => {
     if (pending) return;
+    if (cloudEnabled && cloudOptIn && !aiBusy) {
+      void cloudRevise();
+      return;
+    }
     const r = reviseDraft(spec, reviseMsg);
     if (!r.ok) {
       setReviseStatus(r.reason === "empty" ? null : r.reason);
@@ -400,7 +469,7 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
                 onChange={(e) => setSentence(e.target.value)}
                 placeholder={t.bldSentencePh}
               />
-              <button type="button" className="btn btn-primary bld-btn" onClick={generate}>
+              <button type="button" className="btn btn-primary bld-btn" onClick={generate} disabled={aiBusy}>
                 {t.bldGenerate}
               </button>
             </div>
@@ -419,7 +488,20 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
           <div className="bld-group bld-revise">
             <div className="bld-revise-head">
               <h2 className="bld-group-title">{t.bldReviseTitle}</h2>
-              <span className="bld-revise-badge">{t.bldReviseBadge}</span>
+              <span className="bld-revise-badge">{cloudEnabled && cloudOptIn ? t.bldCloudOnBadge : t.bldReviseBadge}</span>
+              {cloudEnabled ? (
+                <label className="bld-cloud-toggle">
+                  <input
+                    type="checkbox"
+                    checked={cloudOptIn}
+                    onChange={(e) => {
+                      setCloudOptIn(e.target.checked);
+                      setAiStatus(null);
+                    }}
+                  />
+                  {t.bldCloudToggle}
+                </label>
+              ) : null}
             </div>
             <p className="bld-review-hint">{t.bldReviseHint}</p>
             {pending ? <p className="bld-review-hint bld-revise-warn">{t.bldRevisePending}</p> : null}
@@ -448,6 +530,11 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
               </div>
             </div>
             {reviseStatusText ? <p className="bld-review-hint">{reviseStatusText}</p> : null}
+            {aiStatus ? (
+              <p className="bld-review-hint" role="status">
+                {aiStatus}
+              </p>
+            ) : null}
             {reviseProposal ? (
               <div className="bld-revise-proposal">
                 <h3 className="bld-revise-subtitle">{t.bldReviseChangesTitle}</h3>
