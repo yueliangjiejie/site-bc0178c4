@@ -7,6 +7,13 @@
 // address gets a page, a file or a redirect; a JSON body is only for the
 // site's own fetch() calls.
 
+// Builder AI (筑页云端改稿): wired hard-off. handleBuilderAI only ever runs
+// with server-side dependencies injected in-process (unit tests); the
+// production route below passes none, so GET always answers {enabled:false}
+// and POST always answers 503 ai_disabled — nothing in a request (header,
+// path, query or body) can turn it on.
+import { handleBuilderAI } from "./builder-ai.mjs";
+
 const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
 
 function json(body, status = 200, extra = {}) {
@@ -167,7 +174,7 @@ const OFFERS = {
   },
 };
 
-function tierFor(planId) {
+export function tierFor(planId) {
   const key = PLAN_ALIASES[String(planId ?? "").toLowerCase()];
   return key ? PLANS[key] : null;
 }
@@ -1453,6 +1460,9 @@ export async function handleApi(request, env) {
   if (path === "/api/_site/results-week") return handleResultsWeek(request, env);
   if (path === "/api/geo-fetch") return geoFetch(request);
   if (path === "/api/geo-search") return geoSearch(request, env);
+  // Hard-off in both environments: no deps are passed, ever. A visitor's
+  // draft never leaves the browser while this route answers enabled:false.
+  if (path === "/api/builder-ai") return handleBuilderAI(request);
   if (path === "/api/pay/plan") return json(await planPayload(request, env));
   if (path === "/api/pay/status") return json(payStatus(env));
   if (path === "/api/plans") return json(await planPayload(request, env));

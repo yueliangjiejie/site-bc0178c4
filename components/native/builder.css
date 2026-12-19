@@ -804,3 +804,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* 云端 AI 开关：只在服务端 enabled=true 时渲染（Local mode 下不存在）。 */
+.bld-cloud-toggle { display: inline-flex; align-items: center; gap: 6px; margin-left: 12px; font-size: 0.85rem; }
+.bld-cloud-toggle input { margin: 0; }
