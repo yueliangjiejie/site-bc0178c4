@@ -436,6 +436,8 @@
 }
 
 .bld-group input[type="text"],
+.bld-group input[type="url"],
+.bld-group input[type="email"],
 .bld-group textarea,
 .bld-group select {
   width: 100%;
@@ -580,6 +582,129 @@
   margin: 0;
   font-size: 0.9rem;
   color: var(--ss-muted, #52606d);
+}
+
+/* —— FAQ 编辑：每组问答一张小卡片 —— */
+.bld-faq {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border: 1px solid var(--ss-border, #d9e2ec);
+  border-radius: 8px;
+  padding: 12px;
+  background: #ffffff;
+}
+
+.bld-faq > .bld-mini {
+  align-self: flex-start;
+}
+
+/* —— 字段旁的校验错误 —— */
+.bld-field-err {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #b42318;
+}
+
+/* —— 咨询渠道与上线步骤的小标题 —— */
+.bld-receive-title {
+  margin: 4px 0 0;
+  font-size: 0.95rem;
+}
+
+/* —— GEO 体检面板（Audit this draft / Apply fix / Recheck） —— */
+.bld-audit {
+  background: var(--ss-surface, #f3f4f6);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.bld-audit .bld-row {
+  flex-wrap: wrap;
+}
+
+.bld-audit-report {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.bld-audit-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bld-audit-group-title {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.bld-audit-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bld-audit-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 0.92rem;
+  border: 1px solid var(--ss-border, #d9e2ec);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #ffffff;
+}
+
+.bld-audit-status {
+  flex: none;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.bld-audit-pass .bld-audit-status {
+  background: #dcfce7;
+  color: #14532d;
+}
+
+.bld-audit-warn .bld-audit-status {
+  background: #fef3c7;
+  color: #713f12;
+}
+
+.bld-audit-fail .bld-audit-status {
+  background: #fee2e2;
+  color: #7f1d1d;
+}
+
+.bld-audit-na .bld-audit-status {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.bld-audit-evidence {
+  color: var(--ss-muted, #52606d);
+}
+
+.bld-audit-fix {
+  flex-basis: 100%;
+  color: #1e293b;
+}
+
+/* —— 导出区：上线步骤 —— */
+.bld-host-steps {
+  padding-left: 18px;
+  list-style: decimal;
 }
 
 /* 草稿栏一行按钮较多（含 Review plan），手机上允许换行，输入框不再被挤没。 */
