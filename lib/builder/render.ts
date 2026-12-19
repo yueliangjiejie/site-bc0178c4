@@ -20,6 +20,22 @@ function safeColor(value: string | undefined, fallback: string): string {
   return HEX_COLOR.test(v) ? v : fallback;
 }
 
+/** RFC 2606/6761 保留域名（example.com、*.example、*.test 等）只是演示占位，不算已接通渠道。 */
+export function isDemoEmail(addr: string): boolean {
+  const domain = (addr.split("@")[1] ?? "").toLowerCase();
+  return (
+    domain === "example.com" ||
+    domain === "example.org" ||
+    domain === "example.net" ||
+    domain.endsWith(".example") ||
+    domain === "test" ||
+    domain.endsWith(".test") ||
+    domain === "invalid" ||
+    domain.endsWith(".invalid") ||
+    domain === "localhost"
+  );
+}
+
 /** Hrefs go into attributes visitors click: allow https and well-formed mailto only. */
 function safeHref(value: string | undefined): string | null {
   const v = String(value ?? "").trim();
@@ -239,10 +255,13 @@ export function renderSite(spec: SiteSpec, lang: RenderLang = "en"): string {
   const faqs = (spec.faqs ?? []).filter((f) => f.q.trim() && f.a.trim());
   const bookingUrl = safeHref(spec.booking?.url);
   const bookingEmail = String(spec.booking?.email ?? "").trim();
+  const contactEmail = String(spec.contact.email ?? "").trim();
+  // 咨询渠道解析与编辑区 receiveStatus 同一条链：https 预约链接 → 预约邮箱 → 联系邮箱；
+  // .example 之类的演示邮箱不算已接通，不渲染获客 mailto 按钮。
   const consultHref =
     bookingUrl ??
-    safeHref(bookingEmail ? `mailto:${bookingEmail}` : undefined) ??
-    safeHref(String(spec.contact.email ?? "").trim() ? `mailto:${String(spec.contact.email).trim()}` : undefined);
+    safeHref(bookingEmail && !isDemoEmail(bookingEmail) ? `mailto:${bookingEmail}` : undefined) ??
+    safeHref(contactEmail && !isDemoEmail(contactEmail) ? `mailto:${contactEmail}` : undefined);
   const consultNote = bookingUrl ? c.consultBookingNote : consultHref ? c.consultEmailNote : c.consultNoneNote;
   // 结构化数据（Organization/Service）仅在用户确认品牌与服务事实后输出（Apply fix 打开）。
   const org: Record<string, unknown> = { "@type": "Organization", name: spec.brand || c.defaultBrand };

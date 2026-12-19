@@ -18,7 +18,8 @@ import {
   type HeroArtId,
   type SiteSpec,
 } from "@/lib/builder/spec";
-import { renderSite } from "@/lib/builder/render";
+import { isDemoEmail, renderSite } from "@/lib/builder/render";
+import { reviseDraft, type ReviseChange } from "@/lib/builder/revise";
 import { auditPage, statusWord, type GeoReport } from "@/lib/geo-audit";
 import { track, trackExport } from "@/lib/site-events";
 import { uiStringsFor } from "@/lib/ui-strings";
@@ -37,6 +38,14 @@ function isDraft(v: unknown): v is Draft {
 }
 
 type Strings = ReturnType<typeof uiStringsFor>;
+const REVISE_EXAMPLE_KEYS = [
+  "bldReviseExample1",
+  "bldReviseExample2",
+  "bldReviseExample3",
+  "bldReviseExample4",
+  "bldReviseExample5",
+] as const;
+type ReviseProposal = { base: SiteSpec; next: SiteSpec; changes: ReviseChange[] };
 const PRESET_BUTTONS: { id: Parameters<typeof presetFor>[0]; label: (t: Strings) => string }[] = [
   { id: "garden", label: (t) => t.presetGarden },
   { id: "trade", label: (t) => t.presetTrade },
@@ -62,6 +71,14 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
   const [auditedHtml, setAuditedHtml] = useState<string | null>(null);
   const [comparison, setComparison] = useState<{ before: number | null; after: number | null; changed: string[] } | null>(null);
   const [auditMsg, setAuditMsg] = useState<"applied" | "cleared" | null>(null);
+  // —— 本机改稿（Local mode · Cloud AI off）——
+  // 提案以提出时的 spec 快照为基准：之后手动编辑或换稿（基准引用变了）提案即作废，需重新预览。
+  const [reviseMsg, setReviseMsg] = useState("");
+  const [reviseProposal, setReviseProposal] = useState<ReviseProposal | null>(null);
+  const [reviseLog, setReviseLog] = useState<{ message: string; before: SiteSpec }[]>([]);
+  const [reviseStatus, setReviseStatus] = useState<
+    "unknown" | "badColor" | "badUrl" | "badEmail" | "unchanged" | "applied" | "undone" | null
+  >(null);
   /** 待审计划的模块开关（老草稿无 modules 时归一化为全开）。 */
   const pendingModules = pending ? normalizeModules(pending) : undefined;
 
@@ -166,11 +183,17 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
   const bookingOk = /^https:\/\/[^\s]+\.[^\s]+/i.test(bookingUrl);
   const consultEmail = spec.booking?.email?.trim() ?? "";
   const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(consultEmail);
+  // 与 render.ts consultHref 同一条链：https 预约链接 → 预约邮箱 → 联系邮箱；
+  // .example 之类的演示占位邮箱不算已接通，不显示成咨询渠道。
+  const contactEmailRaw = spec.contact.email?.trim() ?? "";
+  const contactOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmailRaw) && !isDemoEmail(contactEmailRaw);
   const receiveStatus = bookingOk
     ? t.bldReceiveBooking.replace("{url}", bookingUrl)
-    : emailOk
+    : emailOk && !isDemoEmail(consultEmail)
       ? t.bldReceiveEmail.replace("{email}", consultEmail)
-      : t.bldReceiveNone;
+      : contactOk
+        ? t.bldReceiveContact.replace("{email}", contactEmailRaw)
+        : t.bldReceiveNone;
 
   const restoreDraft = (id: string) => {
     const d = drafts.find((x) => x.id === id);
@@ -226,7 +249,11 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
   const runAudit = (recheck?: boolean) => {
     const r = auditPage({ html }, t);
     if (recheck && report) {
-      setComparison({ before: report.total, after: r.total, changed: diffItems(report, r) });
+      const changed = diffItems(report, r);
+      // 复测没有发生任何变化时保留最近一次有意义的前后对比，不覆盖成空差异。
+      if (report.total !== r.total || changed.length > 0) {
+        setComparison({ before: report.total, after: r.total, changed });
+      }
       setAuditMsg(null);
     } else {
       setComparison(null);
@@ -264,9 +291,14 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
     setAuditMsg("applied");
   };
 
-  /** 切换草稿/生成新站时清空前后对比（分数对比只属于同一次编辑会话）。 */
+  /** 换稿/生成新站时彻底清掉体检报告、前后对比与旧改稿提案（它们只属于同一份草稿）。 */
   const clearComparison = () => {
     setComparison(null);
+    setReport(null);
+    setAuditedHtml(null);
+    setReviseProposal(null);
+    setReviseLog([]);
+    setReviseStatus(null);
     setAuditMsg("cleared");
   };
 
@@ -282,6 +314,56 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
 
   const setBooking = (key: "url" | "email", value: string) =>
     setSpec({ ...spec, booking: { url: spec.booking?.url ?? "", email: spec.booking?.email ?? "", [key]: value } });
+
+  // —— 本机改稿：reviseDraft 纯函数在浏览器里把指令映射到白名单字段，不调用任何 AI。 ——
+  const reviseStale = reviseProposal !== null && reviseProposal.base !== spec;
+  const proposeRevise = () => {
+    if (pending) return;
+    const r = reviseDraft(spec, reviseMsg);
+    if (!r.ok) {
+      setReviseStatus(r.reason === "empty" ? null : r.reason);
+      return;
+    }
+    setReviseProposal({ base: spec, next: r.spec, changes: r.changes });
+    setReviseStatus(null);
+  };
+  const applyRevise = () => {
+    if (!reviseProposal || reviseProposal.base !== spec) return;
+    setHistory((h) => [...h.slice(-49), spec]);
+    setSpec(reviseProposal.next);
+    setReviseLog((log) => [{ message: reviseMsg.trim(), before: reviseProposal.base }, ...log].slice(0, 5));
+    setReviseProposal(null);
+    setReviseMsg("");
+    setReviseStatus("applied");
+  };
+  const cancelRevise = () => {
+    setReviseProposal(null);
+    setReviseStatus(null);
+    setReviseMsg("");
+  };
+  const undoRevise = () => {
+    if (!reviseLog.length) return;
+    const [last, ...rest] = reviseLog;
+    setHistory((h) => [...h.slice(-49), spec]);
+    setSpec(last.before);
+    setReviseLog(rest);
+    setReviseStatus("undone");
+  };
+  const reviseStatusText = reviseStatus
+    ? reviseStatus === "unknown"
+      ? t.bldReviseNone
+      : reviseStatus === "badColor"
+        ? t.bldReviseBadColor
+        : reviseStatus === "badUrl"
+          ? t.bldReviseBadUrl
+          : reviseStatus === "badEmail"
+            ? t.bldReviseBadEmail
+            : reviseStatus === "unchanged"
+              ? t.bldReviseNoChange
+              : reviseStatus === "applied"
+                ? t.bldReviseApplied
+                : t.bldReviseUndone
+    : null;
 
   return (
     <div className="page">
@@ -332,6 +414,80 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
                 ))}
               </div>
             </div>
+          </div>
+
+          <div className="bld-group bld-revise">
+            <div className="bld-revise-head">
+              <h2 className="bld-group-title">{t.bldReviseTitle}</h2>
+              <span className="bld-revise-badge">{t.bldReviseBadge}</span>
+            </div>
+            <p className="bld-review-hint">{t.bldReviseHint}</p>
+            {pending ? <p className="bld-review-hint bld-revise-warn">{t.bldRevisePending}</p> : null}
+            <label htmlFor="bld-revise-msg">{t.bldReviseLabel}</label>
+            <div className="bld-row">
+              <input
+                id="bld-revise-msg"
+                type="text"
+                value={reviseMsg}
+                onChange={(e) => setReviseMsg(e.target.value)}
+                placeholder={t.bldRevisePh}
+                maxLength={500}
+              />
+              <button type="button" className="btn btn-primary bld-btn" onClick={proposeRevise} disabled={!!pending}>
+                {t.bldReviseBtn}
+              </button>
+            </div>
+            <div className="bld-presets">
+              <span className="bld-presets-label">{t.bldReviseExamples}</span>
+              <div className="bld-preset-btns" role="group" aria-label={t.bldReviseExamples}>
+                {REVISE_EXAMPLE_KEYS.map((k) => (
+                  <button key={k} type="button" className="bld-chip" onClick={() => setReviseMsg(t[k])}>
+                    {t[k]}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {reviseStatusText ? <p className="bld-review-hint">{reviseStatusText}</p> : null}
+            {reviseProposal ? (
+              <div className="bld-revise-proposal">
+                <h3 className="bld-revise-subtitle">{t.bldReviseChangesTitle}</h3>
+                <ul className="bld-revise-changes">
+                  {reviseProposal.changes.map((c, i) => (
+                    <li key={i}>
+                      <strong>{c.label}</strong> — {c.before === "" ? t.bldReviseEmptyValue : c.before} →{" "}
+                      {c.after === "" ? t.bldReviseEmptyValue : c.after}
+                    </li>
+                  ))}
+                </ul>
+                {reviseStale ? <p className="bld-review-hint bld-revise-warn">{t.bldReviseStale}</p> : null}
+                <div className="bld-row">
+                  <button
+                    type="button"
+                    className="btn btn-primary bld-btn"
+                    onClick={applyRevise}
+                    disabled={reviseStale}
+                  >
+                    {t.bldReviseApply}
+                  </button>
+                  <button type="button" className="bld-mini" onClick={cancelRevise}>
+                    {t.bldReviseCancel}
+                  </button>
+                </div>
+              </div>
+            ) : null}
+            {reviseLog.length ? (
+              <div className="bld-revise-history">
+                <h3 className="bld-revise-subtitle">{t.bldReviseHistoryTitle}</h3>
+                <ul className="bld-revise-history-list">
+                  {reviseLog.map((e, i) => (
+                    <li key={i}>{e.message}</li>
+                  ))}
+                </ul>
+                <button type="button" className="bld-mini" onClick={undoRevise}>
+                  {t.bldReviseUndo}
+                </button>
+              </div>
+            ) : null}
           </div>
 
           <div className="bld-pane-tabs" role="group" aria-label={t.bldPaneAria}>
@@ -444,7 +600,7 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
                     {t.bldAuditBefore}: {comparison.before === null ? t.geoStatusNa : comparison.before} · {t.bldAuditAfter}:{" "}
                     {comparison.after === null ? t.geoStatusNa : comparison.after}
                     {comparison.changed.length
-                      ? ` · ${t.bldAuditChanged.replace("{n}", String(comparison.changed.length))}: ${comparison.changed.join("、")}`
+                      ? ` · ${t.bldAuditChanged.replace("{n}", String(comparison.changed.length))}: ${comparison.changed.join(", ")}`
                       : ""}
                   </p>
                 ) : null}
