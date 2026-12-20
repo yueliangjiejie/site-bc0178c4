@@ -1,7 +1,7 @@
 {
-  "title": "Free GEO Audit Tool for AI Search Visibility | Indie Web Dev",
-  "description": "Enter a URL or paste HTML to check crawler access, structured data, headings and quotable content. See the evidence and a suggested fix for each failed check.",
-  "dateModified": "2026-12-12",
+  "title": "Free AI Search Visibility Audit — Crawler, Schema & Headings",
+  "description": "Paste a URL or page HTML to check AI crawler access, structured data, headings and quotable content, with one concrete fix per failed check. Free, no sign-in.",
+  "dateModified": "2026-12-20",
   "h1": "Free GEO Audit Tool for AI Search Visibility",
   "heroText": "GEO Audit: enter a URL or paste a page's HTML to check, item by item, whether AI search engines can read your site. Four categories are scored independently, each failed check comes with one concrete fix.",
   "ctas": [
@@ -143,7 +143,7 @@
     "@context": "https://schema.org",
     "@type": "WebApplication",
     "name": "GEO Workbench",
-    "dateModified": "2026-12-12",
+ "dateModified": "2026-12-20",
     "applicationCategory": "WebApplication",
     "operatingSystem": "Web",
     "offers": {
