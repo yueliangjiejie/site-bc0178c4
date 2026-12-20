@@ -21,6 +21,7 @@ import {
   type GeoReport,
 } from "@/lib/geo-audit";
 import { trackExport, trackTaskComplete, trackTaskStart } from "@/lib/site-events";
+import { HOME_GEO_HANDOFF_KEY } from "@/lib/home-handoff";
 
 type Phase = "empty" | "loading" | "success" | "error";
 
@@ -68,6 +69,26 @@ export default function GeoAuditTool({ t }: { t: UiStrings }) {
 
   useEffect(() => {
     setArchive(loadArchive());
+  }, []);
+
+  // 首页网址输入的一次性交接（lib/home-handoff 独立键）：读到即删，
+  // 只预填原 Page URL 输入框并聚焦；抓取仍由访客在工具内点审计按钮才发生，
+  // 不自动发请求、不开始采样。存储被禁用时跳过，访客手动填写。
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    let raw: string | null = null;
+    try {
+      raw = window.sessionStorage.getItem(HOME_GEO_HANDOFF_KEY);
+      window.sessionStorage.removeItem(HOME_GEO_HANDOFF_KEY);
+    } catch {
+      return;
+    }
+    const value = (raw ?? "").trim();
+    if (!value) return;
+    setUrl(value);
+    urlRef.current?.focus();
+    // 仅挂载时消费一次；依赖不变化
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const hasInput = url.trim() !== "" || htmlText.trim() !== "";

@@ -177,8 +177,8 @@
     {
       "path": "/",
       "contentKey": "home",
-      "title": "Indie Web Dev",
-      "description": "Free calculator: enter your business type, average order value and monthly orders to compare hosted-store vs self-hosted-WordPress first-year and three-year totals, every price with its source URL and retrieval date. No sign-up needed to export.",
+      "title": "Build a Website. Help Customers Find It. | Indie Web Dev",
+      "description": "Draft an editable website from one sentence about your business, then run a free GEO audit to see how clearly AI search engines understand your pages. All in your browser, no sign-in.",
       "index": true,
       "canonical": "/",
       "navLabel": "Home",

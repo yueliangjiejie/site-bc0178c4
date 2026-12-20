@@ -1,21 +1,61 @@
 {
-  "title": "Compare Online Store Costs",
-  "description": "Free store cost calculator: enter your business type, average order value and expected monthly orders, compare first-year and three-year totals for a hosted store and self-hosted WordPress side by side. Every price carries a source URL and the date it was retrieved. Export without signing up.",
-  "dateModified": "2026-12-12",
-  "h1": "Compare online store costs",
-  "heroText": "Compare first-year and three-year costs for a hosted store and self-hosted WordPress. No sign-in required.",
-  "ctas": [
-    {
-      "label": "Compare costs",
-      "href": "/",
-      "primary": true
+  "title": "Build a Website. Help Customers Find It. | Indie Web Dev",
+  "description": "Draft an editable website from one sentence about your business, then run a free GEO audit to see how clearly AI search engines understand your pages. All in your browser, no sign-in.",
+  "dateModified": "2026-12-20",
+  "h1": "Build a website. Help customers find it.",
+  "h1Line1": "Build a website.",
+  "h1Line2": "Help customers find it.",
+  "heroText": "Describe your business to draft a site, or check how clearly your pages explain what you offer to AI search engines.",
+  "workspaces": {
+    "builder": {
+      "title": "Draft your website",
+      "desc": "One sentence about your business becomes an editable site plan you can revise, with a booking entry and a one-file HTML export.",
+      "label": "Describe your business",
+      "placeholder": "What you sell, who it is for, and where",
+      "exampleAction": "Try an example",
+      "example": "Harbor Studio designs compact gardens in Seattle for busy families.",
+      "action": "Draft my website",
+      "hint": "Local draft · Cloud AI off. Review before publishing.",
+      "note": "Editable plan, booking entry, HTML export. [Open the builder directly](/builder/#tool)."
     },
-    {
-      "label": "See plans and pricing",
-      "href": "/pricing/",
-      "primary": false
+    "geo": {
+      "title": "Audit your page",
+      "desc": "Check how quotable one page is for AI search: what it states, how clearly, and the concrete fixes to apply before you re-test.",
+      "label": "Website URL",
+      "placeholder": "example.org",
+      "action": "Open GEO audit",
+      "hint": "Page checks only. Live AI sampling is off.",
+      "errorEmpty": "Enter a page URL, like example.org.",
+      "errorFormat": "That does not look like a URL — try example.org or https://example.org/pricing.",
+      "errorCredentials": "Remove the username and password from the URL, then open the audit again.",
+      "note": "Checks quotable content, suggests fixes, re-test anytime. [Paste HTML instead](/geo-workbench/#tool)."
     }
-  ],
+  },
+  "howItWorks": {
+    "title": "How customers find you",
+    "steps": [
+      {
+        "body": "Describe your business, review the draft, add a booking button, then export the HTML and publish it on any host.",
+        "href": "/builder/#tool",
+        "label": "Open the website builder"
+      },
+      {
+        "body": "Already have a site? Audit a page, apply the suggested fixes, and re-test to see the score move.",
+        "href": "/geo-workbench/#tool",
+        "label": "Run a GEO audit"
+      },
+      {
+        "body": "For an existing site, a GEO service review starts with a short note about your pages.",
+        "href": "/contact/",
+        "label": "Ask about GEO consulting"
+      }
+    ],
+    "costLink": { "label": "Estimate website costs", "href": "#tool" }
+  },
+  "calcHeading": "Cost calculator",
+  "closingText": "Start with the workbench that fits where you are: describe your business to draft a site, or audit a page you already have.",
+  "closingCta": "Open the website builder",
+  "closingAlt": "Run a GEO audit",
   "sections": [
     {
       "id": "answer",
@@ -123,6 +163,14 @@
   ],
   "faq": [
     {
+      "question": "How do I build a website from a description of my business?",
+      "answer": "Type one sentence about your business in the builder at the top of this page — what you sell, who it is for, and where — and choose Draft my website. The builder drafts an editable plan in your browser: revise any text, add a booking button or contact details, then export the finished page as one HTML file. Drafts and HTML downloads run in your browser without sign-in."
+    },
+    {
+      "question": "How does a GEO audit help customers find my site?",
+      "answer": "The GEO workbench checks one page at a time for what AI search engines can quote: a clear statement of what you offer, headings and facts that back it up, and a concrete fix for every failed check. Apply the fixes, re-test the page, and compare. Page checks only — live AI sampling is off."
+    },
+    {
       "question": "Do I need an account to use the calculator?",
       "answer": "No. You enter your four business numbers and the result page assembles in the same pass: two-column totals, line-item breakdown, launch checklist and export buttons — nothing to set up first. Only expanding a result into a complete requirements document runs in the cloud and is metered per document — limits are in the \"Boundaries and usage limits\" section above, tiers and prices on the [pricing page](/pricing/)."
     },
@@ -152,11 +200,27 @@
           "price": "0",
           "priceCurrency": "USD"
         },
-        "description": "Enter your business type, average order value and expected monthly orders to compare first-year and three-year totals for a hosted store and self-hosted WordPress. Every price carries a source URL and the date it was retrieved."
+        "description": "Draft an editable website from one sentence about your business, run a free GEO audit on any page, and compare online store costs in your browser — no sign-in."
       },
       {
         "@type": "FAQPage",
         "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do I build a website from a description of my business?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Type one sentence about your business in the builder at the top of this page — what you sell, who it is for, and where — and choose Draft my website. The builder drafts an editable plan in your browser: revise any text, add a booking button or contact details, then export the finished page as one HTML file. Drafts and HTML downloads run in your browser without sign-in."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does a GEO audit help customers find my site?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The GEO workbench checks one page at a time for what AI search engines can quote: a clear statement of what you offer, headings and facts that back it up, and a concrete fix for every failed check. Apply the fixes, re-test the page, and compare. Page checks only — live AI sampling is off."
+            }
+          },
           {
             "@type": "Question",
             "name": "Do I need an account to use the calculator?",

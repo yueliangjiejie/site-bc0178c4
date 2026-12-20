@@ -32,7 +32,16 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
   const en = config.language === "en";
   const pathname = usePathname() ?? currentPath;
   const name = chromeName(config);
-  const links = config.nav ?? [];
+  // 英文首页改版：主导航优先两个工作台入口，Cost calculator 从 / 锚到 /#tool；
+  // 中文导航保持 site-config 投影不变（zh 走 localeNav，不经过这里）。
+  const rawNav = config.nav ?? [];
+  const links = en
+    ? [
+        { labelEn: "Website builder", href: "/builder/" },
+        { labelEn: "GEO workbench", href: "/geo-workbench/" },
+        ...rawNav.map((l) => (l.href === "/" ? { ...l, href: "/#tool" } : l)),
+      ]
+    : rawNav;
   const groups = config.navGroups ?? [];
   const t = uiStringsFor(config.language);
   const home = en ? "/" : "/zh/";
@@ -69,7 +78,8 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
             </details>
           ))}
         </nav>
-        <Link href={home + "#tool"} className="btn btn-secondary nav-cta">{t.navBackToTool}</Link>
+        {/* 英文页眉不再放第二个通往工具的主按钮（导航里已有三个工具入口） */}
+        {!en && <Link href={home + "#tool"} className="btn btn-secondary nav-cta">{t.navBackToTool}</Link>}
         <details className="nav-menu">
           <summary aria-label={t.menuOpenAria}>{t.menuOpen}</summary>
           <div className="menu-panel">
@@ -88,7 +98,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
                 ))}
               </Fragment>
             ))}
-            <Link href={home + "#tool"}>{t.navBackToTool}</Link>
+            {!en && <Link href={home + "#tool"}>{t.navBackToTool}</Link>}
           </div>
         </details>
       </div>
