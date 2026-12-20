@@ -76,8 +76,13 @@
 
 /* ---------- 区块与长文案 ---------- */
 /* 全站各节同一节奏：内容节的上方留白统一走 --space-section（与筑页页 .section 相同）。 */
-.page-section { padding-top: var(--space-section); max-width: 780px; }
+.page-section { padding-top: var(--space-section); max-width: 780px; margin-inline: auto; }
 .page-section:has(.section-grid) { max-width: 1040px; }
+/* GEO 页的阅读行宽本来就是 40em（见下方 .geo-top :is(.section-body, …) 一档），
+   所以它的纯文字节整节也收同一档：标题与正文共用一条左右缘，
+   节居中（继承上一条 margin-inline: auto），列两侧留白对称，不再整块偏左；
+   带 .section-grid 的宽节仍走 1040px 一档。 */
+.geo-top .page-section:not(:has(.section-grid)) { max-width: 40em; }
 /* 页面级标题与正文同一行宽：全站阅读文字一档 780px（与 .page-section 相同），
    各页大标题、导语、价格页说明不再各用各的宽度，右缘逐块对齐；
    工具卡与价格档卡内部的控件文字不在此列（column-void / 阅读行宽）。 */
