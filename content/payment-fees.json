@@ -45,7 +45,7 @@
         }
       ],
       "table": {
-        "caption": "Stripe official rates (retrieved 2026-12-11)",
+        "caption": "Stripe official rates (retrieved 2026-12-11, archived snapshot)",
         "columns": [
           "Fee",
           "Official rate"
@@ -63,7 +63,7 @@
               "ev_068"
             ],
             "observedAt": "2026-12-11",
-            "sourceUrl": "https://stripe.com/payments/pricing"
+            "sourceUrl": "https://web.archive.org/web/20261211154125/https://stripe.com/payments/pricing"
           },
           {
             "cells": [
@@ -76,7 +76,7 @@
               "ev_068"
             ],
             "observedAt": "2026-12-11",
-            "sourceUrl": "https://stripe.com/payments/pricing"
+            "sourceUrl": "https://web.archive.org/web/20261211154125/https://stripe.com/payments/pricing"
           },
           {
             "cells": [
@@ -89,7 +89,7 @@
               "ev_068"
             ],
             "observedAt": "2026-12-11",
-            "sourceUrl": "https://stripe.com/payments/pricing"
+            "sourceUrl": "https://web.archive.org/web/20261211154125/https://stripe.com/payments/pricing"
           }
         ],
         "lastCheckedAt": "2026-12-11"
