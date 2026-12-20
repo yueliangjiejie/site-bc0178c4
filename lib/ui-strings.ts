@@ -581,7 +581,7 @@ const primary = {
   bldCloudBusy: "Cloud AI is working…",
   bldCloudFail: "Cloud AI is unavailable — the draft is unchanged; local editing keeps working.",
   bldCloudCreateFail: "Cloud AI is unavailable — a local draft was generated instead.",
-  bldReviseHint: "Free: drafting, editing and the HTML download all run in your browser — no sign-in; paid plans only add a higher cloud AI quota (coming soon).",
+  bldReviseHint: "Your draft stays on this device, undo steps back through your edits, and Export downloads a copy you keep; paid plans only add a higher cloud AI quota (coming soon).",
   bldCloudNote: "Cloud AI is on: this draft's visible text is sent to this site's server and processed by the site's configured text-model provider for this revision only — not stored long-term.",
   bldReviseLabel: "Describe the change",
   bldRevisePh: "e.g. Add a rain garden service",

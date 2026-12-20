@@ -3,7 +3,7 @@
   "description": "The price change log: why every build price on this site carries a source URL and a checked date, how the site re-checks and corrects after a provider changes a price, how readers can verify a number on the provider's own site, and how to report a stale price through the contact page. This page lists no amounts — for prices, use the free cost calculator on the home page.",
   "dateModified": "2026-12-18",
   "h1": "Price change log",
-  "heroText": "Every build price in this site's calculator — platform subscription, domain, hosting, theme, processing rates — carries two pieces of information: which provider's page the number came from (the source URL) and the date we opened that page (the checked date). This page explains why it is built this way, how we update after a provider changes a price, and how you can check yourself whether a number still holds; it lists no amounts — what each cost is worth for your business is computed on the spot with the [free cost calculator on the home page](/).",
+  "heroText": "Every build price in this site's calculator — platform subscription, domain, hosting, theme, processing rates — carries two pieces of information: which provider's page the number came from (the source URL) and the date we opened that page (the checked date). This page explains why it is built this way, how we update after a provider changes a price, and how you can check yourself whether a number still holds.",
   "ctas": [
     { "label": "Open the free cost calculator", "href": "/", "primary": true }
   ],
@@ -57,7 +57,7 @@
         },
         {
           "title": "No promised update frequency",
-          "body": "This site states each number's age honestly by its checked date instead of claiming an impossible \"updated daily\"; found a stale number? Tell us through the contact page."
+          "body": "This site states each number's age honestly by its checked date instead of claiming an impossible \"updated daily\"."
         }
       ]
     },

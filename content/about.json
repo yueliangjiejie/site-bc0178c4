@@ -34,7 +34,7 @@
     {
       "id": "how-calculator-works",
       "title": "How the cost calculator works",
-      "body": "The calculator needs only four business numbers you already know: business type, average order value, SKU count and expected monthly orders. Internally it splits six cost groups line by line under fixed rules: one-time items (such as a domain or a one-off theme license) count toward the first year only, monthly or annual recurring items accumulate year by year, payment processing fees are converted from your sales volume and order count month by month, and you get the first-year and three-year totals for the hosted and self-hosted routes side by side, with a line-item breakdown. The full calculation rules, sourcing rules and limits are set out line by line on the [methodology page](/methodology/).",
+      "body": "Four business numbers are all the calculator needs, because each one drives a different part of the cost: business type picks the platform plans and presets to price, average order value and expected monthly orders set the annual sales volume that payment processing is computed from, and the SKU count sizes the self-hosted route's maintenance line (product listing and upkeep). Internally it splits six cost groups line by line under fixed rules: one-time items (such as a domain or a one-off theme license) count toward the first year only, monthly or annual recurring items accumulate year by year, payment processing fees are converted from your sales volume and order count month by month, and you get the first-year and three-year totals for the hosted and self-hosted routes side by side, with a line-item breakdown. The full calculation rules, sourcing rules and limits are set out line by line on the [methodology page](/methodology/).",
       "steps": [
         { "title": "Enter four business numbers", "body": "Business type, average order value, SKU count and expected monthly orders — numbers you already know. No sign-up, no contact details." },
         { "title": "Calculated line by line", "body": "One-time items count toward the first year only, monthly and annual items accumulate year by year, sales-based items follow your orders; the three-year total accumulates year by year, never first year times three." },
@@ -63,7 +63,7 @@
     {
       "id": "entries",
       "title": "Where to go next",
-      "body": "Continue from here: run your own numbers in the [free cost calculator on the home page](/); read the [methodology](/methodology/) to see how each figure is derived; the [terms](/terms/) set out the agreement for using the site; current plans and what comes next are on the [pricing page](/pricing/); questions and corrections go through the [contact page](/contact/).",
+      "body": "Continue from here: run your own numbers in the [free cost calculator on the home page](/); read the [methodology](/methodology/) to see how each figure is derived; the [terms](/terms/) set out the agreement for using the site; current plans and what comes next are on the [pricing page](/pricing/).",
       "items": [
         {
           "title": "Free cost calculator",
@@ -83,7 +83,7 @@
         },
         {
           "title": "Contact",
-          "body": "[/contact/](/contact/): corrections, questions and data-update requests."
+          "body": "[/contact/](/contact/): send a question or a correction; for a price re-check, name the figure and its retrieval date so the right line is found fast."
         }
       ]
     }
