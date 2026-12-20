@@ -509,7 +509,6 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
         {content.dateModified ? (
           <p className="last-updated">{t.lastUpdated}: <time dateTime={String(content.dateModified)}>{String(content.dateModified)}</time></p>
         ) : null}
-        <p className="section-body builder-lede"><Mdx text={content.heroText} /></p>
         <div className="builder-toolbar">
           <Link href={config.language === "zh" ? "/zh/#tool" : "/#tool"} className="body-link">
             {t.bldBack}
@@ -553,7 +552,7 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
           <div className="bld-group bld-revise">
             <div className="bld-revise-head">
               <h2 className="bld-group-title">{t.bldReviseTitle}</h2>
-              <span className="bld-revise-badge">{cloudEnabled && cloudOptIn ? t.bldCloudOnBadge : t.bldReviseBadge}</span>
+              {cloudEnabled && cloudOptIn ? <span className="bld-revise-badge">{t.bldCloudOnBadge}</span> : null}
               {cloudEnabled ? (
                 <label className="bld-cloud-toggle">
                   <input
@@ -569,6 +568,7 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
               ) : null}
             </div>
             <p className="bld-review-hint">{t.bldReviseHint}</p>
+            {cloudEnabled && cloudOptIn ? <p className="bld-review-hint">{t.bldCloudNote}</p> : null}
             {pending ? <p className="bld-review-hint bld-revise-warn">{t.bldRevisePending}</p> : null}
             <label htmlFor="bld-revise-msg">{t.bldReviseLabel}</label>
             <div className="bld-row">
@@ -981,6 +981,8 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
             )}
           </div>
         </section>
+
+        <p className="section-body builder-lede"><Mdx text={content.heroText} /></p>
 
         {(content.sections as unknown as SectionShape[]).map((s) => (
           <section key={s.id} id={s.id} className="page-section builder-section">

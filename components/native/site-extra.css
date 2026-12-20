@@ -63,7 +63,7 @@
    整行文字，居中会让首行起点落在半空（1440px 上 x=492，既不居中也不靠边）；
    首页的它在 .home-top 网格里由 justify-items 居中，不靠这条例。 */
 .last-updated { color: var(--muted2); font-size: 14px; margin: 0; }
-.lede { font-size: 16px; line-height: 1.7; color: var(--ink2); margin: 0 0 18px; max-width: 780px; }
+.lede { font-size: 16px; line-height: 1.7; color: var(--ink2); margin: 0 0 18px; max-width: 40em; }
 /* 工具卡要有一条看得见的边：白底对 #f1f4f2 页面对比太弱，窄屏上六个控件
    像是散在页面上（设计检查 tool-card-edge），描边加深并加一层浅投影。 */
 .home-tool { width: 100%; max-width: none; background: var(--surface2); border: 1px solid #8fa39c; border-radius: var(--radius-lg2); padding: 24px; box-shadow: 0 1px 2px rgba(27, 42, 42, 0.06), 0 10px 24px rgba(27, 42, 42, 0.10); }
@@ -94,6 +94,15 @@
 /* 全站正文一个行宽：.section-body 不再自带 72ch 窄栏，直接落满 .page-section 的 780px，
    与同页标题、其余段落共用同一条右缘（设计检查 page-order）。 */
 .section-body { line-height: 1.75; margin: 0 0 14px; }
+/* 全站阅读行宽（reading-rhythm）：780px 页栏对英文正文是每行约 97 字符，读着串行；
+   正文段、FAQ 答案、要点/步骤说明统一收 40em（16px 下 640px，约每行 80–85 字符），
+   与 GEO 页、价格页说明段和页脚已用的同一档。40em 随字号缩放，窄字号不回长行。
+   覆盖所有落在 780px 宽容器（page-section / page-article / doc-top）里的段落，
+   以及 13px 小字在 780px 下每行约 120 字符的 plan-trust。 */
+.section-body, .faq-item dd, .point-list p, .step-list p, main li,
+.page-section :is(p), .page-article :is(p), .doc-top :is(p),
+.tool-statusline, .proposal-note, .proposal-value, .plan-trust,
+.bld-review-hint, .bld-draft-empty { max-width: 40em; }
 .point-list, .step-list { list-style: none; margin: 0 0 12px; padding: 0; display: grid; gap: 16px; }
 .step-list { list-style: decimal inside; padding-left: 0; }
 .step-list li::marker { color: var(--accent2); font-weight: 600; }
@@ -135,14 +144,11 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 
 /* ---------- 工具卡内部 ---------- */
 .tool-card { display: grid; gap: 16px; }
-/* 工具卡里的整行说明文字与页内正文同一个行宽（780px），不随卡片拉到 1022px。 */
-/* One reading measure page-wide: any text block inside a tool card uses the
-   same 780px measure as the page sections (QA page-order), however deep it sits
-   (archive note, proposal note…). */
-/* One reading measure page-wide: text blocks inside the tool cards use the
-   same 780px measure as the page sections (QA page-order), however deep they
-   sit (archive note, proposal note…). */
-.tool-card :is(p, h3), .home-tool :is(p, h3), .geo-top :is(h1, p) { max-width: 780px; }
+/* One reading measure page-wide: paragraphs inside the tool cards read at the
+   same 40em measure as the page body, however deep they sit (status line,
+   archive note, proposal note…); headings keep the 780px section edge. */
+.tool-card :is(p), .home-tool :is(p), .geo-top :is(p) { max-width: 40em; }
+.tool-card :is(h3), .home-tool :is(h3), .geo-top :is(h1) { max-width: 780px; }
 .tool-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .field { display: grid; gap: 6px; font-size: 14px; color: var(--ink2); }
 .field > span { font-weight: 600; }
