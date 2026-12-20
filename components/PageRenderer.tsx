@@ -1,5 +1,5 @@
 import type { Route, SiteConfig, SiteLocale } from "../lib/site-config";
-import { absoluteSiteUrl, hreflangAlternates, isPreviewDeployment, localeNav, localeNavGroups, localeNavMore, normalizeRoutePath, ogLocaleFor } from "../lib/site-config";
+import { absoluteSiteUrl, hreflangAlternates, isPreviewDeployment, localeNav, localeNavGroups, localeNavMore, projectNav, normalizeRoutePath, ogLocaleFor } from "../lib/site-config";
 import type { PageContent } from "../lib/content";
 import { recipeStyles } from "./native/recipe-styles";
 import { staticAssetHref } from "../lib/static-assets";
@@ -264,7 +264,11 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
   // site) gets the site chrome strings of that language; nothing else about
   // the composition contract changes.
   const renderConfig = locale
-    ? { ...config, language: locale.code, nav: localeNav(locale), navGroups: localeNavGroups(locale), navMore: localeNavMore(locale) }
+    ? { ...config, language: locale.code, nav: localeNav(locale), navGroups: localeNavGroups(locale), navMore: localeNavMore(locale),
+        footerGroups: config.footerGroups?.map((group) => ({
+          title: locale.code === "zh" ? ({ Tools: "工具", Support: "支持", Legal: "政策" } as Record<string, string>)[group.title] ?? group.title : group.title,
+          links: projectNav(locale, group.links),
+        })) }
     : route.language
       ? { ...config, language: route.language }
       : config;
@@ -370,11 +374,11 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
   // One breadcrumb trail per page: the copy's own when it wrote one (it may
   // be deeper, e.g. Home › Guides › this guide), else the platform's two levels.
   // Beat Maker's explainer carried both, one with relative URLs.
-  const breadcrumbSchema = !isHome && !jsonLdDeclares(synchronizedSchema.value, "BreadcrumbList") ? {
+  const breadcrumbSchema = nativePath !== "/" && !jsonLdDeclares(synchronizedSchema.value, "BreadcrumbList") ? {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: [
-      breadcrumbListItem(homeRoute?.navLabel || config.brandName, homeUrl, 1),
+      breadcrumbListItem(locale?.routes.find((r) => r.path === "/")?.navLabel || homeRoute?.navLabel || config.brandName, locale ? absoluteSiteUrl("/" + locale.code + "/") : homeUrl, 1),
       breadcrumbListItem(route.navLabel || content.h1 || pageTitle, canonical, 2),
     ],
   } : null;

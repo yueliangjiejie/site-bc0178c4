@@ -511,7 +511,7 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
         ) : null}
         <p className="section-body builder-lede"><Mdx text={content.heroText} /></p>
         <div className="builder-toolbar">
-          <Link href="/#tool" className="body-link">
+          <Link href={config.language === "zh" ? "/zh/#tool" : "/#tool"} className="body-link">
             {t.bldBack}
           </Link>
         </div>
@@ -740,7 +740,7 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
                   </button>
                 </div>
                 <p className="bld-review-hint">
-                  <a className="body-link" href="/geo-workbench/#visibility" onClick={goGeoWorkbench}>
+                  <a className="body-link" href={config.language === "zh" ? "/zh/geo-workbench/#visibility" : "/geo-workbench/#visibility"} onClick={goGeoWorkbench}>
                     {t.bldAuditWorkbench}
                   </a>
                 </p>
