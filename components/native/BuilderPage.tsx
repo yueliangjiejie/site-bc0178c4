@@ -28,6 +28,7 @@ import {
 } from "@/lib/builder/ai";
 import { auditPage, statusWord, type GeoReport } from "@/lib/geo-audit";
 import { track, trackExport } from "@/lib/site-events";
+import { HOME_BUILDER_HANDOFF_KEY } from "@/lib/home-handoff";
 import { uiStringsFor } from "@/lib/ui-strings";
 import "./builder.css";
 import "./site-extra.css";
@@ -164,6 +165,27 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
       // 暂存损坏时保留当前草稿，不中断页面
     }
     // 仅挂载时恢复一次；依赖不变化
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // 首页需求输入的一次性交接（lib/home-handoff 独立键）：读到即删；GEO 返回
+  // （?geoReturn=1）优先，绝不覆盖其恢复的草稿。直接走本机 generateFromSentence
+  // → Review plan，不调云端 AI，不触碰已保存的本地草稿。
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (window.location.search.includes("geoReturn=1")) return;
+    let raw: string | null = null;
+    try {
+      raw = window.sessionStorage.getItem(HOME_BUILDER_HANDOFF_KEY);
+      window.sessionStorage.removeItem(HOME_BUILDER_HANDOFF_KEY);
+    } catch {
+      return;
+    }
+    if (!raw || !raw.trim()) return;
+    const sentence = raw.trim();
+    setSentence(sentence);
+    openReview(generateFromSentence(sentence));
+    // 仅挂载时消费一次；依赖不变化
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 

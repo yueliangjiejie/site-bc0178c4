@@ -8,12 +8,192 @@ import BuildCostTool from "./BuildCostTool";
 import CloudProposal, { type CloudCalc } from "./CloudProposal";
 import { Blocks, Faq, type SectionShape } from "@/components/site/prose";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
+import {
+  HOME_BUILDER_HANDOFF_KEY,
+  HOME_GEO_HANDOFF_KEY,
+  pageUrlProblem,
+  type PageUrlProblem,
+} from "@/lib/home-handoff";
 import "./site-extra.css";
 
-// 首页（批准稿首屏）：标题一行在最上，工具卡居中作首屏主角，
-// 导语与入口链接按冻结稿排在工具下方；测算结果落到 #result，云端需求书接在其后。
+// 首页。英文首页已改版为「许愿式建站 + GEO 获客」首屏：content.home.workspaces
+// 存在时渲染双工作区表单，输入经独立的一次性 sessionStorage 键（lib/home-handoff）
+// 交给原工作台；测算器整体后移为辅助段，保留 id="tool"（旧 /#tool 直达）。
+// 中文首页（zh-home.json）没有新字段，走原版式，不受影响。
+
+const BUILDER_PATH = "/builder/#tool";
+const GEO_PATH = "/geo-workbench/#tool";
+
+type WorkspaceShape = {
+  title: string;
+  desc: string;
+  label: string;
+  placeholder: string;
+  action: string;
+  hint: string;
+  note: string;
+  exampleAction?: string;
+  example?: string;
+  errorEmpty?: string;
+  errorFormat?: string;
+  errorCredentials?: string;
+};
+
+type HowShape = {
+  title: string;
+  steps: { body: string; href: string; label: string }[];
+  costLink: { label: string; href: string };
+};
+
+type HomeExtras = {
+  h1Line1?: string;
+  h1Line2?: string;
+  workspaces?: { builder: WorkspaceShape; geo: WorkspaceShape };
+  howItWorks?: HowShape;
+  calcHeading?: string;
+  closingText?: string;
+  closingCta?: string;
+  closingAlt?: string;
+};
+
+/** 网页编辑线图标。 */
+function BuilderIcon() {
+  return (
+    <svg className="home-ws-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M13 5h7" />
+      <path d="M13 9h7" />
+      <path d="M4 4h6v6H4z" />
+      <path d="M4 14h16" />
+      <path d="M4 18h9" />
+    </svg>
+  );
+}
+
+/** 扫描定位线图标（四角取景框 + 圆点）。 */
+function GeoIcon() {
+  return (
+    <svg className="home-ws-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+      <path d="M3 7V5a2 2 0 0 1 2-2h2" />
+      <path d="M17 3h2a2 2 0 0 1 2 2v2" />
+      <path d="M21 17v2a2 2 0 0 1-2 2h-2" />
+      <path d="M7 21H5a2 2 0 0 1-2-2v-2" />
+      <circle cx="12" cy="12" r="3.2" />
+    </svg>
+  );
+}
+
+function BuilderWorkspace({ ws }: { ws: WorkspaceShape }) {
+  const [text, setText] = useState("");
+  const example = ws.example;
+  const start = () => {
+    const sentence = text.trim();
+    if (!sentence) return;
+    try {
+      window.sessionStorage.setItem(HOME_BUILDER_HANDOFF_KEY, sentence);
+    } catch {
+      // 浏览器禁止存储时仍进入工作台，访客可在工具内手动输入
+    }
+    window.location.assign(BUILDER_PATH);
+  };
+  return (
+    <form
+      className="home-ws"
+      onSubmit={(e) => {
+        e.preventDefault();
+        start();
+      }}
+    >
+      <div className="home-ws-head">
+        <BuilderIcon />
+        <h2>{ws.title}</h2>
+      </div>
+      <p className="home-ws-desc">{ws.desc}</p>
+      <div className="home-ws-labelrow">
+        <label className="home-ws-label" htmlFor="home-build-input">{ws.label}</label>
+        {ws.exampleAction && example ? (
+          <button type="button" className="quiet home-ws-example" onClick={() => setText(example)}>
+            {ws.exampleAction}
+          </button>
+        ) : null}
+      </div>
+      <textarea
+        id="home-build-input"
+        className="home-ws-field"
+        rows={3}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        placeholder={ws.placeholder}
+      />
+      <p className="home-ws-hint">{ws.hint}</p>
+      <p className="home-ws-note">{renderCopy(ws.note)}</p>
+      <div className="home-ws-bottom">
+        <button type="submit" className="btn btn-primary">{ws.action}</button>
+      </div>
+    </form>
+  );
+}
+
+function GeoWorkspace({ ws }: { ws: WorkspaceShape }) {
+  const [url, setUrl] = useState("");
+  const [problem, setProblem] = useState<PageUrlProblem | null>(null);
+  const message =
+    problem === "empty" ? ws.errorEmpty : problem === "credentials" ? ws.errorCredentials : ws.errorFormat;
+  const open = () => {
+    const p = pageUrlProblem(url);
+    setProblem(p);
+    if (p) return;
+    try {
+      window.sessionStorage.setItem(HOME_GEO_HANDOFF_KEY, url.trim());
+    } catch {
+      // 同上：禁止存储时仍进入工作台，访客可在工具内手动填写网址
+    }
+    window.location.assign(GEO_PATH);
+  };
+  return (
+    <form
+      className="home-ws"
+      onSubmit={(e) => {
+        e.preventDefault();
+        open();
+      }}
+    >
+      <div className="home-ws-head">
+        <GeoIcon />
+        <h2>{ws.title}</h2>
+      </div>
+      <p className="home-ws-desc">{ws.desc}</p>
+      <label className="home-ws-label" htmlFor="home-geo-url">{ws.label}</label>
+      <input
+        id="home-geo-url"
+        className="home-ws-field"
+        type="text"
+        inputMode="url"
+        autoComplete="off"
+        spellCheck={false}
+        placeholder={ws.placeholder}
+        value={url}
+        onChange={(e) => {
+          setUrl(e.target.value);
+          if (problem) setProblem(null);
+        }}
+        aria-invalid={problem ? true : undefined}
+        aria-describedby={problem && message ? "home-geo-error" : undefined}
+      />
+      {problem && message ? (
+        <p className="home-ws-error" id="home-geo-error" role="alert">{message}</p>
+      ) : null}
+      <p className="home-ws-hint">{ws.hint}</p>
+      <p className="home-ws-note">{renderCopy(ws.note)}</p>
+      <div className="home-ws-bottom">
+        <button type="submit" className="btn btn-primary">{ws.action}</button>
+      </div>
+    </form>
+  );
+}
+
 export default function HomePage({ content, config }: NativeRouteProps) {
   const t = uiStringsFor(config.language);
+  const c = content as typeof content & HomeExtras;
   const dateModified = (content as { dateModified?: string }).dateModified;
   const [calc, setCalc] = useState<CloudCalc | null>(null);
 
@@ -47,32 +227,101 @@ export default function HomePage({ content, config }: NativeRouteProps) {
   }
 
   const sections = (content.sections ?? []) as unknown as SectionShape[];
+  const workspaces = c.workspaces;
+
+  // 中文首页（zh-home.json）：没有改版字段，保持原版式原样。
+  if (!workspaces) {
+    return (
+      <>
+        <a className="skip-link" href="#main">{t.skipLink}</a>
+        <SiteHeader config={config} />
+        <main id="main">
+          <div className="container home-top">
+            <h1 className="home-title">{content.h1}</h1>
+            {dateModified ? (
+              <p className="last-updated">{t.lastUpdated}: <time dateTime={dateModified}>{dateModified}</time></p>
+            ) : null}
+            <div className="home-cta-row">
+              <a className="btn btn-primary" href={config.language === "zh" ? "/zh/builder/#tool" : "/builder/#tool"}>{t.homeCtaBuild}</a>
+              <a className="btn btn-secondary" href={config.language === "zh" ? "/zh/geo-workbench/" : "/geo-workbench/"}>{t.homeCtaGeo}</a>
+            </div>
+            <div className="home-tool" id="tool">
+              <BuildCostTool t={t} onResult={handleResult} />
+              <CloudProposal strings={t} calc={calc} calcReady={calc !== null} />
+            </div>
+            <p className="hero-intro">{renderCopy(content.heroText)}</p>
+            <div className="hero-ctas">
+              {content.ctas?.map((cta) => (
+                <a key={cta.href} className="quiet" href={cta.href}>{cta.label}</a>
+              ))}
+            </div>
+          </div>
+          <div className="container sections">
+            {sections.map((s) => (
+              <section key={s.id} id={s.id} className="page-section">
+                <h2>{s.title}</h2>
+                <Blocks section={s} />
+              </section>
+            ))}
+            <section id="faq" className="page-section">
+              <h2>{t.faqHeading}</h2>
+              <Faq items={content.faq ?? []} />
+            </section>
+            <section id="closing" className="page-section closing-cta">
+              <p>{t.homeClosing}</p>
+              <a className="quiet" href="#tool">{t.homeClosingCta}</a>
+            </section>
+          </div>
+        </main>
+        <SiteFooter config={config} />
+      </>
+    );
+  }
+
+  // 英文首页改版：双工作区首屏 + 获客说明段 + 辅助测算器段（id="tool"）。
   return (
     <>
       <a className="skip-link" href="#main">{t.skipLink}</a>
       <SiteHeader config={config} />
       <main id="main">
         <div className="container home-top">
-          <h1 className="home-title">{content.h1}</h1>
-          {dateModified ? (
-            <p className="last-updated">{t.lastUpdated}: <time dateTime={dateModified}>{dateModified}</time></p>
-          ) : null}
-          <div className="home-cta-row">
-            <a className="btn btn-primary" href={config.language === "zh" ? "/zh/builder/#tool" : "/builder/#tool"}>{t.homeCtaBuild}</a>
-            <a className="btn btn-secondary" href={config.language === "zh" ? "/zh/geo-workbench/" : "/geo-workbench/"}>{t.homeCtaGeo}</a>
-          </div>
-          <div className="home-tool" id="tool">
-            <BuildCostTool t={t} onResult={handleResult} />
-            <CloudProposal strings={t} calc={calc} calcReady={calc !== null} />
-          </div>
-          <p className="hero-intro">{renderCopy(content.heroText)}</p>
-          <div className="hero-ctas">
-            {content.ctas?.map((c) => (
-              <a key={c.href} className="quiet" href={c.href}>{c.label}</a>
-            ))}
+          <h1 className="home-title home-hero-title">
+            <span className="home-h1-line">{c.h1Line1 ?? content.h1}</span>{" "}
+            {c.h1Line2 ? <span className="home-h1-line home-h1-line2">{c.h1Line2}</span> : null}
+          </h1>
+          <p className="home-sub">{renderCopy(content.heroText)}</p>
+          <div className="home-workspaces">
+            <BuilderWorkspace ws={workspaces.builder} />
+            <GeoWorkspace ws={workspaces.geo} />
           </div>
         </div>
         <div className="container sections">
+          {c.howItWorks ? (
+            <section className="page-section home-how">
+              <h2>{c.howItWorks.title}</h2>
+              <ul className="home-how-list">
+                {c.howItWorks.steps.map((s) => (
+                  <li key={s.href}>
+                    <p>{s.body}</p>
+                    <a className="quiet" href={s.href}>{s.label}</a>
+                  </li>
+                ))}
+              </ul>
+              <p className="home-how-cost">
+                <a className="quiet" href={c.howItWorks.costLink.href}>{c.howItWorks.costLink.label}</a>
+              </p>
+            </section>
+          ) : null}
+          <section id="tool" className="page-section home-calc">
+            <h2>{c.calcHeading ?? "Cost calculator"}</h2>
+            {dateModified ? (
+              <p className="last-updated">{t.lastUpdated}: <time dateTime={dateModified}>{dateModified}</time></p>
+            ) : null}
+            <div className="home-tool">
+              <BuildCostTool t={t} onResult={handleResult} />
+              <CloudProposal strings={t} calc={calc} calcReady={calc !== null} />
+            </div>
+          </section>
           {sections.map((s) => (
             <section key={s.id} id={s.id} className="page-section">
               <h2>{s.title}</h2>
@@ -84,8 +333,11 @@ export default function HomePage({ content, config }: NativeRouteProps) {
             <Faq items={content.faq ?? []} />
           </section>
           <section id="closing" className="page-section closing-cta">
-            <p>{t.homeClosing}</p>
-            <a className="quiet" href="#tool">{t.homeClosingCta}</a>
+            {c.closingText ? <p>{c.closingText}</p> : <p>{t.homeClosing}</p>}
+            <div className="home-cta-row">
+              <a className="btn btn-primary" href={BUILDER_PATH}>{c.closingCta ?? t.homeClosingCta}</a>
+              <a className="btn btn-secondary" href={GEO_PATH}>{c.closingAlt ?? t.homeCtaGeo}</a>
+            </div>
           </section>
         </div>
       </main>
@@ -93,7 +345,6 @@ export default function HomePage({ content, config }: NativeRouteProps) {
     </>
   );
 }
-
 
 function renderCopy(value: string) {
   const text = String(value ?? "");

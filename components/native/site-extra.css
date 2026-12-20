@@ -436,3 +436,31 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
   opacity: 0.5;
   cursor: default;
 }
+
+/* ---------- 英文首页改版：双工作区首屏（home-ws*，仅含 workspaces 字段的首页） ---------- */
+.home-h1-line { display: block; }
+.home-h1-line2 { color: var(--accent2); }
+.home-sub { max-width: 60ch; margin: 0 auto; color: var(--muted2); font-size: 16px; line-height: 1.6; }
+.home-workspaces { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; width: 100%; margin-top: 26px; align-items: stretch; }
+.home-ws { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 22px; background: var(--surface2); border: 1px solid var(--line2); border-radius: 14px; text-align: left; }
+.home-ws-head { display: flex; align-items: center; gap: 10px; margin: 0; }
+.home-ws-head h2 { margin: 0; font-size: 20px; }
+.home-ws-icon { width: 26px; height: 26px; flex: none; color: var(--accent2); }
+.home-ws-desc { margin: 0; font-size: 14px; line-height: 1.55; color: var(--muted2); }
+.home-ws-labelrow { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.home-ws-label { font-size: 13px; font-weight: 700; color: var(--ink2); }
+.home-ws-example { font-size: 12.5px; padding: 0; background: none; border: none; cursor: pointer; }
+.home-ws-field { width: 100%; font: inherit; color: inherit; padding: 10px 12px; border: 1px solid var(--line2); border-radius: 10px; background: var(--bg2); resize: vertical; }
+.home-ws-field:focus-visible { outline: 2px solid var(--accent2); outline-offset: 1px; }
+.home-ws-hint { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted2); }
+.home-ws-note { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--muted2); }
+.home-ws-note a, .home-ws-example { font-size: 12.5px; }
+.home-ws-error { margin: 0; font-size: 13px; color: #8a2d2d; }
+.home-ws-bottom { margin-top: auto; padding-top: 6px; }
+.home-how-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 14px; }
+.home-how-list li { display: grid; gap: 4px; }
+.home-how-list p { margin: 0; }
+.home-how-cost { margin: 18px 0 0; font-size: 14px; }
+@media (max-width: 720px) {
+  .home-workspaces { grid-template-columns: 1fr; }
+}
