@@ -573,7 +573,7 @@ export default function GeoVisibilityPanel({ zh }: { zh: boolean }) {
               onChange={(e) => setBrand(e.target.value)}
               aria-invalid={errors.brand ? true : undefined}
               aria-describedby={errors.brand ? "geo-v-brand-err" : undefined}
-              placeholder={zh ? "填写回答中可能出现的品牌名" : "Your brand, as engines would write it"}
+              placeholder={zh ? "填写回答中可能出现的品牌名" : "Your brand, as engines write it"}
             />
             {errors.brand && (
               <p className="geo-err" id="geo-v-brand-err">
