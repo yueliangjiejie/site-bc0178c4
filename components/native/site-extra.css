@@ -440,8 +440,8 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 /* ---------- 英文首页改版：双工作区首屏（home-ws*，仅含 workspaces 字段的首页） ---------- */
 .home-h1-line { display: block; }
 .home-h1-line2 { color: var(--accent2); }
-.home-sub { max-width: 60ch; margin: 0 auto; color: var(--muted2); font-size: 16px; line-height: 1.6; }
-.home-workspaces { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; width: 100%; margin-top: 26px; align-items: stretch; }
+.home-sub { max-width: 60ch; margin: 0 auto; color: var(--muted2); font-size: 16px; line-height: 1.6; text-align: center; text-wrap: balance; }
+.home-workspaces { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; width: 100%; margin-top: 6px; align-items: stretch; }
 .home-ws { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 22px; background: var(--surface2); border: 1px solid var(--line2); border-radius: 14px; text-align: left; }
 .home-ws-head { display: flex; align-items: center; gap: 10px; margin: 0; }
 .home-ws-head h2 { margin: 0; font-size: 20px; }
@@ -503,6 +503,8 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 24px;
   }
+  .home-hero-title { font-size: clamp(38px, 4vw, 52px); }
+  .home-ws-desc { min-height: 3.1em; }
 }
 .home-how-geo {
   margin: 0 auto 20px;
@@ -511,9 +513,14 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 }
 .home-how-cost { margin: 18px 0 0; font-size: 14px; }
 @media (max-width: 720px) {
-  .home-workspaces { grid-template-columns: 1fr; gap: 12px; margin-top: 16px; }
+  .home-workspaces { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 2px; }
   .home-top { padding-top: 24px; gap: 14px; }
-  .home-ws { padding: 14px; gap: 8px; }
+  .home-top:has(.home-workspaces) { padding-top: 16px; gap: 10px; }
+  .home-sub { font-size: 15px; line-height: 1.4; }
+  .home-ws { padding: 12px; gap: 6px; }
+  .home-ws-icon { width: 32px; height: 32px; }
+  .home-ws-head h2 { font-size: 18px; }
+  .home-ws-bottom { padding-top: 0; }
   .home-ws-desc { display: none; }
   .home-ws textarea.home-ws-field { height: 4.2em; min-height: 0; }
 }
