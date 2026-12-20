@@ -1,8 +1,8 @@
 {
-  "title": "GEO Workbench: Free AI Search Visibility Audit",
-  "description": "Free GEO audit workbench: enter a URL or paste HTML to check how well AI search engines can read your site — a score per category with a concrete fix for every failed check, plus a visibility tracker and a GEO consultation.",
+  "title": "Free GEO Audit Tool for AI Search Visibility | Indie Web Dev",
+  "description": "Enter a URL or paste HTML to check crawler access, structured data, headings and quotable content. See the evidence and a suggested fix for each failed check.",
   "dateModified": "2026-12-12",
-  "h1": "GEO Workbench: Audit Your AI Search Visibility",
+  "h1": "Free GEO Audit Tool for AI Search Visibility",
   "heroText": "GEO Audit: enter a URL or paste a page's HTML to check, item by item, whether AI search engines can read your site. Four categories are scored independently, each failed check comes with one concrete fix.",
   "ctas": [
     {
@@ -67,7 +67,7 @@
     {
       "id": "after-audit",
       "title": "After the audit",
-      "body": "The report tells you what to improve; acting on it can go back through this site's toolchain. The builder turns a one-line brand and requirement description into an editable, exportable site, and the homepage cost calculator works out first-year and three-year costs for the SaaS and self-hosted routes line by line. Usage and paid tiers are on the [pricing page](/pricing/) (in Chinese); the scoring rules and the page work behind them are documented on this page under [Method](#geo-method). For GEO work done for your site by our team, [request a GEO consultation](#consultation)."
+      "body": "The report tells you what to improve; acting on it can go back through this site's toolchain. The builder turns a one-line brand and requirement description into an editable, exportable site, and the homepage cost calculator works out first-year and three-year costs for the SaaS and self-hosted routes line by line. Usage and paid tiers are on the [pricing page](/pricing/); the scoring rules and the page work behind them are documented on this page under [Method](#geo-method). For GEO work done for your site by our team, [request a GEO consultation](#consultation)."
     },
     {
       "id": "visibility",

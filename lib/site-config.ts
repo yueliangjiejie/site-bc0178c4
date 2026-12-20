@@ -407,7 +407,7 @@ export function languageSwitcherLinks(path: string): LocaleSwitchLink[] {
 /** Project a nav list into a locale: items whose target the locale
  * translated link that translation under the locale's own navLabel; items
  * without a translation keep their primary href and label. */
-function projectNav(
+export function projectNav(
   locale: SiteLocale,
   items: readonly { label: string; href: string }[],
 ): { label: string; href: string }[] {
@@ -432,7 +432,7 @@ export function localeNav(locale: SiteLocale): { label: string; href: string }[]
 
 export function localeNavGroups(locale: SiteLocale): { label: string; items: { label: string; href: string }[] }[] {
   return (siteConfig.navGroups ?? []).map((group) => ({
-    label: group.label,
+    label: locale.code === "zh" && group.label === "Guides" ? "指南" : group.label,
     items: projectNav(locale, group.items),
   }));
 }
