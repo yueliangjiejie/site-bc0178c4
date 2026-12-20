@@ -52,6 +52,9 @@ export default function ContactPage({ content, config }: NativeRouteProps) {
       <main id="main">
         <div className="container doc-top">
           <h1>{content.h1}</h1>
+          {content.dateModified ? (
+            <p className="last-updated">{t.lastUpdated}: <time dateTime={String(content.dateModified)}>{String(content.dateModified)}</time></p>
+          ) : null}
           <p className="lede"><Mdx text={content.heroText} /></p>
           <div className="home-ctas">
             {content.ctas?.map((c) => (
