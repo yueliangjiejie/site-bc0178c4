@@ -20,7 +20,7 @@
     {
       "id": "answer",
       "title": "What the calculator gives you",
-      "body": "The result page shows three layers of numbers: the card fee per transaction, the monthly payment cost, and the first-year cost. It computes both routes at once: the hosted route is charged by the platform's transaction fee, and the self-hosted route by WordPress plus a standalone payment gateway, with hosting listed separately and never mixed together. Every line item carries a source URL and a retrieval date so you can verify it directly. The full hosted-vs-self-hosted store cost estimate runs in the [home calculator](/)."
+      "body": "The result page shows three layers of numbers: the card fee per transaction, the monthly payment cost, and the first-year cost. It computes both routes at once: the hosted route is charged by the platform's transaction fee, and the self-hosted route by WordPress plus a standalone payment gateway, with hosting listed separately and never mixed together. To check a rate yourself, open the fee table in the next section and follow its source links. The full hosted-vs-self-hosted store cost estimate runs in the [home calculator](/)."
     },
     {
       "id": "how-it-computes",

@@ -124,7 +124,7 @@
   "faq": [
     {
       "question": "Do I need an account to use the calculator?",
-      "answer": "No. The calculation, the line-item breakdown, the launch checklist and exports all run without signing in. Only expanding a result into a complete requirements document runs in the cloud and is metered per document — limits are in the \"Boundaries and usage limits\" section above, tiers and prices on the [pricing page](/pricing/)."
+      "answer": "No. You enter your four business numbers and the result page assembles in the same pass: two-column totals, line-item breakdown, launch checklist and export buttons — nothing to set up first. Only expanding a result into a complete requirements document runs in the cloud and is metered per document — limits are in the \"Boundaries and usage limits\" section above, tiers and prices on the [pricing page](/pricing/)."
     },
     {
       "question": "Where do the prices in the result come from?",
@@ -162,7 +162,7 @@
             "name": "Do I need an account to use the calculator?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "No. The calculation, the breakdown, the launch checklist and exports all run without signing in. Only expanding a result into a complete requirements document runs in the cloud and is metered per document."
+              "text": "No. You enter your four business numbers and the result page assembles in the same pass: two-column totals, line-item breakdown, launch checklist and export buttons — nothing to set up first. Only expanding a result into a complete requirements document runs in the cloud and is metered per document."
             }
           },
           {
