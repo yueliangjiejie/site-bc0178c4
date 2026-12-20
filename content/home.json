@@ -1,26 +1,26 @@
 {
-  "title": "Build a Website. Help Customers Find It. | Indie Web Dev",
-  "description": "Draft an editable website from one sentence about your business, then run a free GEO audit to see how clearly AI search engines understand your pages. All in your browser, no sign-in.",
+  "title": "Build a Website from a Prompt. Get Found in AI Search | Indie Web Dev",
+  "description": "Build an editable website from a one-sentence prompt, then run a free GEO audit to see how clearly AI search engines understand your pages. Free, no sign-in.",
   "dateModified": "2026-12-20",
   "h1": "Build a website. Help customers find it.",
   "h1Line1": "Build a website.",
   "h1Line2": "Help customers find it.",
-  "heroText": "Describe your business to draft a site, or check how clearly your pages explain what you offer to AI search engines.",
+  "heroText": "Start with one sentence, or check how easily AI search engines can understand your site.",
   "workspaces": {
     "builder": {
-      "title": "Draft your website",
-      "desc": "One sentence about your business becomes an editable site plan you can revise, with a booking entry and a one-file HTML export.",
+      "title": "Build from a prompt",
+      "desc": "Turn one sentence into an editable page. Add a booking link and export the HTML.",
       "label": "Describe your business",
       "placeholder": "What you sell, who it is for, and where",
       "exampleAction": "Try an example",
       "example": "Harbor Studio designs compact gardens in Seattle for busy families.",
       "action": "Draft my website",
-      "hint": "Local draft · Cloud AI off. Review before publishing.",
-      "note": "Editable plan, booking entry, HTML export. [Open the builder directly](/builder/#tool)."
+      "hint": "Local draft only. Cloud AI is off.",
+      "note": "[Open the builder directly](/builder/#tool)."
     },
     "geo": {
-      "title": "Audit your page",
-      "desc": "Check how quotable one page is for AI search: what it states, how clearly, and the concrete fixes to apply before you re-test.",
+      "title": "Check your site for AI search",
+      "desc": "Find missing answers, see what to fix and recheck your page.",
       "label": "Website URL",
       "placeholder": "example.org",
       "action": "Open GEO audit",
@@ -28,25 +28,26 @@
       "errorEmpty": "Enter a page URL, like example.org.",
       "errorFormat": "That does not look like a URL — try example.org or https://example.org/pricing.",
       "errorCredentials": "Remove the username and password from the URL, then open the audit again.",
-      "note": "Checks quotable content, suggests fixes, re-test anytime. [Paste HTML instead](/geo-workbench/#tool)."
+      "note": "[Paste HTML instead](/geo-workbench/#tool)."
     }
   },
   "howItWorks": {
     "title": "How customers find you",
+    "geoIntro": "GEO — Generative Engine Optimization — is the work of making your own pages easy for AI search engines to read and quote: a clear answer to each common customer question, plain headings, and facts a visitor can check. It changes what is on your page; it does not promise rankings or traffic.",
     "steps": [
       {
-        "body": "Describe your business, review the draft, add a booking button, then export the HTML and publish it on any host.",
+        "body": "Describe your business in one sentence, review the draft, add a booking link, then export the HTML and publish it on any host.",
         "href": "/builder/#tool",
         "label": "Open the website builder"
       },
       {
-        "body": "Already have a site? Audit a page, apply the suggested fixes, and re-test to see the score move.",
+        "body": "Audit a page and see how clearly it answers questions customers actually ask — \"What areas do you serve?\", \"How do I book?\" Add your service area and booking link, then re-test.",
         "href": "/geo-workbench/#tool",
         "label": "Run a GEO audit"
       },
       {
-        "body": "For an existing site, a GEO service review starts with a short note about your pages.",
-        "href": "/contact/",
+        "body": "Want the audit and the fixes done for your site? The consultation request form is on the GEO workbench.",
+        "href": "/geo-workbench/#consultation",
         "label": "Ask about GEO consulting"
       }
     ],
@@ -76,7 +77,7 @@
         },
         {
           "title": "What to do after the calculation",
-          "body": "The result page gives you a launch checklist and you can export it for your records; if you lean toward the WordPress route, read [Hosted store or self-hosted WordPress?](/saas-vs-wordpress/) first. Once the store is live, a [geo audit](/geo-workbench/) shows how AI search assistants answer questions about what you sell."
+          "body": "The result page gives you a launch checklist and you can export it for your records; if you lean toward the WordPress route, read [Hosted store or self-hosted WordPress?](/saas-vs-wordpress/) first. Once the store is live, a [geo audit](/geo-workbench/) checks whether your page answers common customer questions clearly."
         }
       ],
       "table": {

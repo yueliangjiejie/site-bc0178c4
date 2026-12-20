@@ -41,6 +41,7 @@ type WorkspaceShape = {
 
 type HowShape = {
   title: string;
+  geoIntro?: string;
   steps: { body: string; href: string; label: string }[];
   costLink: { label: string; href: string };
 };
@@ -87,12 +88,14 @@ function BuilderWorkspace({ ws }: { ws: WorkspaceShape }) {
   const example = ws.example;
   const start = () => {
     const sentence = text.trim();
-    if (!sentence) return;
-    try {
-      window.sessionStorage.setItem(HOME_BUILDER_HANDOFF_KEY, sentence);
-    } catch {
-      // 浏览器禁止存储时仍进入工作台，访客可在工具内手动输入
+    if (sentence) {
+      try {
+        window.sessionStorage.setItem(HOME_BUILDER_HANDOFF_KEY, sentence);
+      } catch {
+        // 浏览器禁止存储时仍进入工作台，访客可在工具内手动输入
+      }
     }
+    // 空点不再静默无反馈：直接打开 /builder/#tool，由访客在工作台内自行手填。
     window.location.assign(BUILDER_PATH);
   };
   return (
@@ -299,6 +302,9 @@ export default function HomePage({ content, config }: NativeRouteProps) {
           {c.howItWorks ? (
             <section className="page-section home-how">
               <h2>{c.howItWorks.title}</h2>
+              {c.howItWorks.geoIntro ? (
+                <p className="home-how-geo">{c.howItWorks.geoIntro}</p>
+              ) : null}
               <ul className="home-how-list">
                 {c.howItWorks.steps.map((s) => (
                   <li key={s.href}>
