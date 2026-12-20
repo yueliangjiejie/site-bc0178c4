@@ -15,7 +15,7 @@
         "rows": [
           { "cells": ["Platform subscription (SaaS route, Shopify Basic)", "US$29/mo (billed annually)", "US$29×12 in each year; ×3 for three years", "shopify.com/zh/pricing"], "sourceUrl": "https://www.shopify.com/zh/pricing", "observedAt": "2026-11-30" },
           { "cells": ["Domain (self-hosted route)", "US$16.98/yr", "Annual item, ×3", "namecheap.com/domains"], "sourceUrl": "https://www.namecheap.com/domains/", "observedAt": "2026-11-30" },
-          { "cells": ["Hosting (self-hosted route)", "US$131.88/yr (US$10.99/month renewal price)", "Annual item, ×3", "hostinger.com/web-hosting (Premium, renews at US$10.99/mo)"], "sourceUrl": "https://www.hostinger.com/web-hosting", "observedAt": "2026-12-19" },
+          { "cells": ["Hosting (self-hosted route)", "US$10.99/mo (renewal price)", "US$10.99×12 in each year; ×3 for three years", "hostinger.com/web-hosting (Premium, renews at US$10.99/mo)"], "sourceUrl": "https://www.hostinger.com/web-hosting", "observedAt": "2026-12-19" },
           { "cells": ["Theme (self-hosted route, Flatsome)", "US$59 one-time", "One-time item, first year only", "themeforest.net"], "sourceUrl": "https://themeforest.net/item/flatsome-multipurpose-responsive-woocommerce-theme", "observedAt": "2026-11-30" },
           { "cells": ["Technical maintenance (self-hosted route, WP Buffs Maintain)", "US$890.04/yr (US$74.17/mo billed yearly)", "Annual item, ×3", "wpbuffs.com/plans (Maintain, billed yearly)"], "sourceUrl": "https://wpbuffs.com/plans/", "observedAt": "2026-12-19" },
           { "cells": ["Card processing rate (US/Canada)", "2.9% + US$0.30 per transaction", "On sales, each year", "shopify.com/pricing"], "sourceUrl": "https://www.shopify.com/pricing", "observedAt": "2026-12-19" },
