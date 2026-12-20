@@ -66,7 +66,7 @@
     {
       "id": "export-notes",
       "title": "Export notes: one file you can take anywhere",
-      "body": "Clicking \"Download index.html\" gives you a complete, standalone HTML file: double-click it to open in a browser — no need for this site, any account or any platform. The export is a local browser download: no requests are sent, no sign-in, no limits. What's in the file and how to use it are below. When your site's content is finished and ready to go public, walk through the [launch checklist](/launch-checklist/) to verify everything before and after go-live.",
+      "body": "Clicking \"Download index.html\" gives you a complete, standalone HTML file: double-click it to open in a browser — no need for this site, any account or any platform. The export is a local browser download: no requests are sent, no sign-in, no limits. What's in the file and how to use it are below. When your site's content is finished and ready to go public, walk through the [launch checklist](/launch-checklist/) to verify everything before and after go-live, then run a [geo audit](/geo-workbench/) to see how AI search engines surface the finished site.",
       "items": [
         {
           "title": "Styles and scripts are all inline",
@@ -108,7 +108,7 @@
     {
       "id": "before-you-build",
       "title": "Run the numbers first",
-      "body": "How you build decides the next three years of costs. Start with the [cost calculator on the home page](/), item by item for the hosted and self-hosted routes by business type and order volume; usage beyond the free tier and Pro are on the [pricing page](/pricing/); to check how visible your site is to AI search, use the [GEO Audit workbench](/geo-workbench/)."
+      "body": "How you build decides the next three years of costs. Start with the [cost calculator on the home page](/), item by item for the hosted and self-hosted routes by business type and order volume; usage beyond the free tier and Pro are on the [pricing page](/pricing/); to check how visible your site is to AI search, use the [GEO Audit workbench](/geo-workbench/) — its [ai search visibility audit](/geo-workbench/) reports which AI assistants find and cite your site."
     }
   ],
   "faq": [
