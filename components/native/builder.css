@@ -341,10 +341,7 @@
 }
 
 /* —— 组件用到的分组、切换与小按钮 —— */
-.builder-lede {
-  max-width: 780px;
-}
-
+/* .builder-lede 行宽随全站 .section-body 的 40em 阅读档（site-extra.css），不再单独声明 780px。 */
 .builder-toolbar {
   display: flex;
   gap: 12px;
@@ -696,10 +693,15 @@
 .bld-group,
 .bld-audit-report,
 .bld-audit-list,
-.bld-audit-item,
-.bld-review-hint {
+.bld-audit-item {
   min-width: 0;
   max-width: 100%;
+  overflow-wrap: anywhere;
+}
+/* .bld-review-hint 不进上面的 max-width:100% 组：它有自己的 76ch 阅读行宽，
+   组里的 max-width 会覆盖它，让长提示又拉回 1024px 满栏。 */
+.bld-review-hint {
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 
