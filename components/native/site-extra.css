@@ -164,6 +164,9 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 .btn-secondary { background: var(--surface2); color: var(--accent2); border-color: var(--accent2); }
 .btn-secondary:hover { background: var(--accent-soft2); }
 .btn-secondary:active { background: #c8ded2; }
+.btn-quiet { background: var(--surface-alt2); color: var(--ink2); border-color: transparent; }
+.btn-quiet:hover { background: #d3e0d7; }
+.btn-quiet:active { background: #c6d5cb; }
 .btn-block { width: 100%; }
 /* 工具里的主按钮：左侧栏内全宽，未就绪降对比不变形 */
 .btn-calc { width: 100%; }
@@ -366,7 +369,7 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 /* 药丸导航的文字要比药丸盒子缩进 1px 边框 + 14px 内边距：整体左移 15px，
    让第一颗药丸的文字落在页面共用的左边缘上（与其他版块同一条竖线）。 */
 .geo-nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0 -15px; }
-.geo-nav a { font-size: 14px; color: var(--blue2); text-decoration: none; border: 1px solid var(--line2); border-radius: 999px; padding: 5px 14px; min-height: 28px; background: var(--surface2); }
+.geo-nav a { font-size: 14px; color: var(--ink2); text-decoration: none; border: 1px solid var(--line2); border-radius: var(--radius2); padding: 5px 14px; min-height: 28px; background: var(--surface-alt2); }
 .geo-nav a:hover { border-color: var(--accent2); color: var(--accent2); }
 /* GEO 页是英文页：780px 的中文行宽对英文是每行约 100+ 字符，读着串行
    （reading-rhythm）；正文段落（导语、分节正文、要点/步骤列表、FAQ 答案、

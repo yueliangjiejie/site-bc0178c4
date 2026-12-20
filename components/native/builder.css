@@ -403,19 +403,20 @@
 }
 
 .bld-tab {
-  border: 0;
-  background: #e2e8f0;
+  border: 1.5px solid transparent;
+  background: var(--surface-alt2);
   font: inherit;
   font-size: 0.9rem;
   padding: 6px 16px;
-  border-radius: 999px;
+  border-radius: var(--radius2);
   cursor: pointer;
-  color: #334155;
+  color: var(--ink2);
 }
 
 .bld-tab-on {
-  background: #2563eb;
-  color: #ffffff;
+  background: var(--surface2);
+  color: var(--accent2);
+  border-color: var(--accent2);
 }
 
 .bld-draft-empty {

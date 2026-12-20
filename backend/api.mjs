@@ -1133,43 +1133,171 @@ async function fetchCapped(url, timeoutMs, maxBytes) {
     signal: AbortSignal.timeout(timeoutMs),
     headers: { "user-agent": GEO_UA, accept: "text/html,application/xhtml+xml;q=0.9,text/plain;q=0.8,*/*;q=0.5" },
   });
+  return readCapped(res, maxBytes, String(url));
+}
+
+// Shared body reader for both fetch paths: the same size cap and UTF-8 decode,
+// the same result shape, so a network response and an ASSETS response are
+// indistinguishable to the caller.
+async function readCapped(res, maxBytes, fallbackUrl) {
   const buf = await res.arrayBuffer();
   const sliced = buf.byteLength > maxBytes ? buf.slice(0, maxBytes) : buf;
   return {
     status: res.status,
     contentType: res.headers.get("content-type") || "",
-    finalUrl: res.url || String(url),
+    finalUrl: res.url || fallbackUrl,
     text: new TextDecoder("utf-8").decode(sliced),
     bytes: buf.byteLength,
   };
 }
 
-async function geoFetch(request) {
+// Same-origin targets are never fetched back over the network: on Cloudflare a
+// Worker that fetch()es its own hostname recurses into itself and dies with
+// HTTP 522 (auditing indiewebdev.com on indiewebdev.com failed exactly that
+// way while example.org worked). The deployment's own public static pages, and
+// their /robots.txt and /llms.txt, are read from the ASSETS binding instead.
+// The read is a fresh GET built from scratch — no cookies, no authorization,
+// no credentials, only normalized public page paths — so the audit sees what a
+// first-time visitor's browser sees, and a missing page or an unfollowed
+// redirect keeps its original status instead of being scored as a success.
+function isInternalAssetPath(pathname) {
+  return /^\/(api|__shipsite)(\/|$)/i.test(pathname);
+}
+
+function isPublicAssetPath(pathname) {
+  if (!pathname.startsWith("/") || pathname.includes("//")) return false;
+  // No percent-encoding tricks, no dot segments, no dotfiles, no query or
+  // fragment characters: a normalized public path only.
+  if (/[%?#\u0000-\u001f\u007f]/.test(pathname)) return false;
+  if (pathname.split("/").some((segment) => segment === ".." || segment === "." || segment.startsWith("."))) return false;
+  if (!/^\/[A-Za-z0-9._/-]*$/.test(pathname)) return false;
+  return !isInternalAssetPath(pathname);
+}
+
+// Pages ship as <path>/index.html with the canonical trailing slash, so a
+// slashless public page path is normalized to that form; real files such as
+// robots.txt keep their name as typed.
+function publicAssetPath(pathname) {
+  if (pathname === "" || pathname === "/") return "/";
+  if (!/\.[A-Za-z0-9]+$/.test(pathname) && !pathname.endsWith("/")) return `${pathname}/`;
+  return pathname;
+}
+
+function isSameOriginAssetTarget(requestUrl, parsed) {
+  let here;
+  try {
+    here = new URL(requestUrl);
+  } catch {
+    return false;
+  }
+  return (
+    here.protocol === "https:" &&
+    parsed.protocol === "https:" &&
+    here.origin === parsed.origin &&
+    isPublicAssetPath(parsed.pathname)
+  );
+}
+
+// One failure mapping for both paths, so the API's error codes stay identical:
+// blocked (401/403), not_found (404/410), fetch_failed otherwise. A 3xx from
+// the asset binding is an unfollowed redirect and lands on fetch_failed with
+// its original status — never an empty success.
+function geoFetchFailure(status) {
+  const error =
+    status === 403 || status === 401
+      ? "blocked"
+      : status === 404 || status === 410
+        ? "not_found"
+        : "fetch_failed";
+  return json({ ok: false, error, status, detail: `Target page returned HTTP ${status}` }, 502);
+}
+
+async function assetFetchCapped(env, origin, path, timeoutMs, maxBytes) {
+  // A brand-new Request each time: only method GET and an accept header — the
+  // visitor's cookies, authorization and any other credential never ride along.
+  const request = new Request(`${origin}${path}`, {
+    method: "GET",
+    headers: { accept: "text/html,application/xhtml+xml;q=0.9,text/plain;q=0.8,*/*;q=0.5" },
+  });
+  let timer;
+  const res = await Promise.race([
+    env.ASSETS.fetch(request),
+    new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error(`asset read timed out after ${timeoutMs} ms`)), timeoutMs);
+    }),
+  ]).finally(() => clearTimeout(timer));
+  return readCapped(res, maxBytes, `${origin}${path}`);
+}
+
+async function geoFetch(request, env) {
   const target = (new URL(request.url).searchParams.get("url") || "").trim();
   if (!target) return geoFetchExplainer();
   let parsed;
   try {
     parsed = new URL(/^https?:\/\//i.test(target) ? target : `https://${target}`);
   } catch {
-    return json({ ok: false, error: "invalid_url", detail: "网址无法解析" }, 400);
+    return json({ ok: false, error: "invalid_url", detail: "The URL could not be parsed." }, 400);
   }
   if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-    return json({ ok: false, error: "invalid_url", detail: "只支持 http(s) 网址" }, 400);
+    return json({ ok: false, error: "invalid_url", detail: "Only http(s) URLs are supported." }, 400);
   }
   if (isForbiddenHost(parsed.hostname)) {
-    return json({ ok: false, error: "invalid_url", detail: "内网地址不可取" }, 400);
+    return json({ ok: false, error: "invalid_url", detail: "Private or internal addresses cannot be fetched." }, 400);
+  }
+  if (parsed.username || parsed.password) {
+    return json(
+      { ok: false, error: "invalid_url", detail: "URLs with embedded credentials (user:password) are not audited." },
+      400,
+    );
+  }
+  if (parsed.origin === new URL(request.url).origin && !isSameOriginAssetTarget(request.url, parsed)) {
+    // Same origin but not a readable public static page (an /api route, an
+    // internal path, a non-https scheme): refuse instead of fetching this
+    // Worker back into itself — that recursion is what answered HTTP 522.
+    return json({ ok: false, error: "invalid_url", detail: "Only public pages of this site can be audited." }, 400);
+  }
+  if (isSameOriginAssetTarget(request.url, parsed)) {
+    // The deployment's own page is read from ASSETS: a fresh credential-free
+    // GET, the same 20 s timeout and 3 MB byte cap as the network path, and
+    // the original status kept. Never a network fetch to this own origin —
+    // that recursion is exactly what failed with HTTP 522.
+    try {
+      const origin = parsed.origin;
+      const assetPath = publicAssetPath(parsed.pathname);
+      const page = await assetFetchCapped(env, origin, assetPath, 20000, 3000000);
+      if (page.status < 200 || page.status >= 300) return geoFetchFailure(page.status);
+      const readMeta = async (name) => {
+        try {
+          const meta = await assetFetchCapped(env, origin, `/${name}`, 8000, 262144);
+          return meta.status >= 200 && meta.status < 300 ? { status: meta.status, text: meta.text } : null;
+        } catch {
+          return null;
+        }
+      };
+      const [robots, llms] = await Promise.all([readMeta("robots.txt"), readMeta("llms.txt")]);
+      return json({
+        ok: true,
+        url: parsed.href,
+        finalUrl: page.finalUrl,
+        status: page.status,
+        contentType: page.contentType,
+        html: page.text,
+        bytes: page.bytes,
+        robots,
+        llms,
+      });
+    } catch (err) {
+      const msg = String((err && err.message) || err);
+      const timedOut = /abort|timeout/i.test(msg);
+      return json(
+        { ok: false, error: timedOut ? "timeout" : "fetch_failed", detail: timedOut ? "The fetch timed out (20 seconds)." : msg.slice(0, 160) },
+        timedOut ? 504 : 502,
+      );
+    }
   }
   try {
     const page = await fetchCapped(parsed.href, 20000, 3000000);
-    if (page.status >= 400) {
-      const error =
-        page.status === 403 || page.status === 401
-          ? "blocked"
-          : page.status === 404 || page.status === 410
-            ? "not_found"
-            : "fetch_failed";
-      return json({ ok: false, error, status: page.status, detail: `目标页面返回 HTTP ${page.status}` }, 502);
-    }
+    if (page.status >= 400) return geoFetchFailure(page.status);
     const origin = `${parsed.protocol}//${parsed.host}`;
     const [robots, llms] = await Promise.all([
       fetchCapped(`${origin}/robots.txt`, 8000, 262144).catch(() => null),
@@ -1190,7 +1318,7 @@ async function geoFetch(request) {
     const msg = String((err && err.message) || err);
     const timedOut = /abort|timeout/i.test(msg);
     return json(
-      { ok: false, error: timedOut ? "timeout" : "fetch_failed", detail: timedOut ? "抓取超时（20 秒）" : msg.slice(0, 160) },
+      { ok: false, error: timedOut ? "timeout" : "fetch_failed", detail: timedOut ? "The fetch timed out (20 seconds)." : msg.slice(0, 160) },
       timedOut ? 504 : 502,
     );
   }
@@ -1458,7 +1586,9 @@ export async function handleApi(request, env) {
   if (path === "/api/site/contact" || path === "/api/contact" || path === "/api/_site/contact") return handleContact(request, env);
   if (path === "/api/_site/events") return handleEvents(request, env);
   if (path === "/api/_site/results-week") return handleResultsWeek(request, env);
-  if (path === "/api/geo-fetch") return geoFetch(request);
+  if (path === "/api/geo-fetch") // env reaches geoFetch so a same-origin audit can read the deployed pages
+  // from ASSETS instead of fetching this Worker back into itself (HTTP 522).
+  return geoFetch(request, env);
   if (path === "/api/geo-search") return geoSearch(request, env);
   // Hard-off in both environments: no deps are passed, ever. A visitor's
   // draft never leaves the browser while this route answers enabled:false.
