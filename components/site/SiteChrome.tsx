@@ -133,7 +133,8 @@ export function SiteFooter({ config }: { config: SiteConfig }) {
             <ul>
               {g.links.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href}>{labelOf(l, en)}</Link>
+                  {/* 英文页脚的 Cost calculator 与顶部导航一致锚到 /#tool，其余链接不动 */}
+                  <Link href={en && l.href === "/" && l.labelEn === "Cost calculator" ? "/#tool" : l.href}>{labelOf(l, en)}</Link>
                 </li>
               ))}
             </ul>
