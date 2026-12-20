@@ -605,7 +605,7 @@ export default function GeoVisibilityPanel({ zh }: { zh: boolean }) {
               onChange={(e) => setQuestion(e.target.value)}
               aria-invalid={errors.question ? true : undefined}
               aria-describedby={errors.question ? "geo-v-question-err" : undefined}
-              placeholder={zh ? "粘贴实际提问，例如，商品少的店铺用哪个建站平台更省钱？" : "The exact question asked, e.g. which website builder is cheapest for a small catalogue"}
+              placeholder={zh ? "粘贴实际提问，逐字保留" : "Paste the exact question, verbatim"}
             />
             {errors.question && (
               <p className="geo-err" id="geo-v-question-err">

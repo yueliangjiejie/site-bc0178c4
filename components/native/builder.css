@@ -41,13 +41,15 @@
 
 .bld-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   align-items: stretch;
 }
 
 .bld-row input[type="text"] {
-  flex: 1;
+  flex: 1 1 16rem;
   min-width: 0;
+  max-width: 100%;
 }
 
 .bld-presets {
@@ -535,10 +537,6 @@
   padding: 20px;
 }
 
-.bld-audit .bld-row {
-  flex-wrap: wrap;
-}
-
 .bld-audit-report {
   display: flex;
   flex-direction: column;
@@ -623,16 +621,6 @@
   list-style: decimal;
 }
 
-/* 草稿栏一行按钮较多（含 Review plan），手机上允许换行，输入框不再被挤没。 */
-.bld-drafts > .bld-row {
-  flex-wrap: wrap;
-}
-
-.bld-drafts > .bld-row input[type="text"] {
-  flex: 1 1 12rem;
-  max-width: 100%;
-}
-
 /* —— Revise this draft（本机改稿 · Cloud AI off）—— */
 .bld-revise-head {
   display: flex;
@@ -710,10 +698,6 @@
 .bld-editor select {
   min-width: 0;
   max-width: 100%;
-}
-
-.bld-editor .bld-row {
-  flex-wrap: wrap;
 }
 
 .bld-audit-item {
