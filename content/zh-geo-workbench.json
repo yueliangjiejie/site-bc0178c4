@@ -1,148 +1,148 @@
 {
-  "title": "GEO Workbench: Free AI Search Visibility Audit",
-  "description": "Free GEO audit workbench: enter a URL or paste HTML to check how well AI search engines can read your site — a score per category with a concrete fix for every failed check, plus a visibility tracker and a GEO consultation.",
+  "title": "免费 GEO 检测工具｜检查 AI 搜索能否读取你的网页",
+  "description": "输入网址或粘贴 HTML，逐项检查爬虫访问、结构化数据、标题层级和可引用内容。查看扣分原因和修改建议，再单独记录 AI 回答里的品牌提及与来源链接。",
   "dateModified": "2026-12-12",
-  "h1": "GEO Workbench: Audit Your AI Search Visibility",
-  "heroText": "GEO Audit: enter a URL or paste a page's HTML to check, item by item, whether AI search engines can read your site. Four categories are scored independently, each failed check comes with one concrete fix.",
+  "h1": "免费 GEO 检测工具",
+  "heroText": "先用示例试一遍，再换成你自己的网址或 HTML。报告会列出网页上能查到的证据和修改建议。想知道 AI 有没有引用你的网站，请在下方核对真实回答里的来源链接。",
   "ctas": [
     {
-      "label": "Run the audit",
+      "label": "检测网页",
       "href": "#tool",
       "primary": true
     },
     {
-      "label": "Request a GEO consultation",
+      "label": "咨询 GEO 优化",
       "href": "#consultation",
       "primary": false
     },
     {
-      "label": "Estimate your site costs first",
-      "href": "/",
+      "label": "测算建站成本",
+      "href": "/zh/",
       "primary": false
     }
   ],
   "sections": [
     {
       "id": "what-it-checks",
-      "title": "What it checks",
-      "body": "The audit follows the four steps an AI engine takes when it crawls, reads and quotes a page — each is scored independently.",
+      "title": "这张报告检查什么？",
+      "body": "如果买家问“这个产品适合我吗”，网页上需要有能直接回答这个问题的内容。先从下面四项检查开始。",
       "items": [
         {
-          "title": "Crawler access",
-          "body": "Can the AI engines' crawlers read the page? If robots rules or access limits keep them out, even great content never gets quoted. See [robotstxt.org](https://www.robotstxt.org) for how robots.txt works and [llmstxt.org](https://llmstxt.org) for the llms.txt convention."
+          "title": "爬虫能否访问",
+          "body": "检查页面是否允许抓取。只粘贴 HTML 时，工具无法核实网站当前的 [robots.txt 规则](https://www.robotstxt.org/)，相应项目会标为未测量。"
         },
         {
-          "title": "Structured data",
-          "body": "Does the page mark up its entity with Schema.org? Machines need that markup to confirm who you are and what you sell; [Google's structured-data documentation](https://developers.google.com/search/docs/appearance/structured-data) explains the vocabulary."
+          "title": "结构化数据",
+          "body": "检查页面是否声明了可识别的实体。对照[结构化数据文档](https://developers.google.com/search/docs/appearance/structured-data)，确认名称、类型和页面可见内容一致。"
         },
         {
-          "title": "Title & headings",
-          "body": "Do the title and the heading outline state the page's topic in one sentence? AI engines use them to decide which question a page answers."
+          "title": "标题层级",
+          "body": "检查标题和小标题能否说明页面解决的问题。比如，费用指南可以把一次性支出和每月开销分成两个小节。"
         },
         {
-          "title": "Quotable content",
-          "body": "Are there complete, self-contained question-and-answer passages? AI engines prefer to quote answers that stand on their own."
+          "title": "可引用的内容",
+          "body": "查看页面有没有清晰的问答、数据出处和日期。写出结论时也交代适用范围，让读者能回到原文核实。"
         }
       ]
     },
     {
       "id": "how-to-use",
-      "title": "How to use it",
-      "body": "Three steps to a diagnosis report.",
+      "title": "如何查看和复测结果？",
+      "body": "每次检查一个网页，修改前后使用同一种输入方式。",
       "steps": [
         {
-          "title": "Enter a URL or paste HTML",
-          "body": "Type the address of the page you want audited, or paste its source directly."
+          "title": "输入网址或粘贴源码",
+          "body": "先清空示例，再填入要检查的公开页面网址或 HTML。"
         },
         {
-          "title": "Item-by-item scoring",
-          "body": "Each of the four categories gets a score, with failed checks listed first."
+          "title": "核对扣分原因",
+          "body": "展开每项检查，先看证据，再判断建议是否适用于你的页面。"
         },
         {
-          "title": "Apply the fixes",
-          "body": "Every failed check comes with one concrete fix — change it and re-audit to compare."
+          "title": "修改后复测",
+          "body": "页面上线后用原网址再测一次。若用源码检查，请换成修改后的 HTML。"
         }
       ]
     },
     {
       "id": "after-audit",
-      "title": "After the audit",
-      "body": "The report tells you what to improve; acting on it can go back through this site's toolchain. The builder turns a one-line brand and requirement description into an editable, exportable site, and the homepage cost calculator works out first-year and three-year costs for the SaaS and self-hosted routes line by line. Usage and paid tiers are on the [pricing page](/pricing/) (in Chinese); the scoring rules and the page work behind them are documented on this page under [Method](#geo-method). For GEO work done for your site by our team, [request a GEO consultation](#consultation)."
+      "title": "拿到报告后先改什么？",
+      "body": "先解决阻止抓取的问题，再修正标题和结构化数据，最后补充买家关心的问题和证据。可以先用[建站工作台](/zh/builder/)整理页面，或查看[套餐说明](/zh/pricing/)和[评分方法](#geo-method)。"
     },
     {
       "id": "visibility",
-      "title": "Track your AI search visibility",
-      "body": "This panel is separate from the page score above: it records what AI engines actually answer about your brand, and whether those answers mention you and cite your site.",
+      "title": "核对 AI 回答中的品牌提及与引用",
+      "body": "页面得分和 AI 实际回答分开记录。固定一个买家问题，保存回答原文和来源，下一次才有可比的结果。",
       "items": [
         {
-          "title": "Record a sample from a real answer",
-          "body": "Paste the answer verbatim, with the real source URLs the engine showed, and it is stored as “Manually recorded” with the engine, the product mode and the time."
+          "title": "保存回答原文",
+          "body": "记录提问时间、平台、模式和完整回答，并保留平台列出的来源网址。"
         },
         {
-          "title": "Stored in this browser, not on a server",
-          "body": "Recording needs no account and sends nothing to a server: the answer and its source links stay in this browser, so the archive travels with this device — export it before you switch machines."
+          "title": "手动记录保存在浏览器里",
+          "body": "更换设备前请导出手动记录。主动发起联网采样时，平台需要处理你的问题。"
         },
         {
-          "title": "A mention is not a citation",
-          "body": "A mention is your brand name appearing in the answer text. A citation is stricter: only a listed source URL whose domain is your target domain or a subdomain of it counts — a bare URL written inside the answer text is not a citation."
+          "title": "提及和引用分开统计",
+          "body": "回答写出品牌名算提及。只有来源列表中出现目标域名或其子域名，才算本站引用。"
         },
         {
-          "title": "What each sample keeps",
-          "body": "The verbatim answer and safe source links next to it, hits counted against the valid sample denominator (empty, failed and no-web samples are excluded), and your optimisation actions with a publish URL and date — kept in this browser's history, with export, delete and a one-click re-test that brings the same question back under the same conditions."
+          "title": "保留复测记录",
+          "body": "记录修改页面、发布时间和复测结果。空回答、请求失败或没有联网的样本不计入有效联网样本。"
         },
         {
-          "title": "Compare like with like",
-          "body": "Samples that differ in question, domain, brand, platform, model, mode or market and language are not comparable."
+          "title": "保持测试条件一致",
+          "body": "问题、品牌、域名、市场、语言、平台、模型和采样模式相同，结果才适合直接对比。"
         }
       ]
     },
     {
       "id": "geo-method",
-      "title": "The MoonAI GEO method",
-      "body": "The audit scores the four things an AI engine needs from a page: crawler access, structured data, title and headings, and quotable content.",
+      "title": "MoonAI GEO 评分方法",
+      "body": "四类检查分别计分。以下说明可以帮助你判断哪些结论需要另找证据。",
       "items": [
         {
-          "title": "How the score is computed",
-          "body": "Every check scores pass = 1, warning = 0.5, fail = 0. A check that cannot be measured is excluded — unmeasured is never scored. A category's score is the sum of its measured checks as a percentage, rounded to a whole number; the total score is the average of the categories that have a score, rounded to a whole number."
+          "title": "分数怎么算？",
+          "body": "通过得 1 分，警告得 0.5 分，未通过得 0 分。每类用实际得分除以已测项目数，换算成整数百分制。总分取有分数的类别的平均值，四舍五入到整数。未测量项目不计分。"
         },
         {
-          "title": "One question, one page",
-          "body": "Each visibility sample records one fixed question, asked once, in the buyer's language, and every answer is read in the same order: the direct answer first, then the sources the engine lists. For each source note its date where the engine shows one, and note the answer's limitations — undated sources, links that do not open, answers that read as advertising. Never merge two questions into one sample, and never compare samples that differ in question, domain, brand, platform, model, source mode or product mode."
+          "title": "一次只测一个问题",
+          "body": "使用买家会说的语言，先看回答，再逐条打开来源。记录日期、失效链接和回答的局限。"
         },
         {
-          "title": "Crawlable is not indexed, indexed is not mentioned, mentioned is not cited",
-          "body": "A page the crawlers can read may never enter an index; an indexed page may never be quoted. Take a page that answers “how do I choose a standing desk”: it can be crawlable (robots.txt allows the crawler), quoted as a citation in one engine's answer, and merely mentioned by name in another's — each step is its own fact, and the audit measures them separately instead of adding them up. The rule score on this page measures only the page you paste into it: it never tells you whether a page is actually indexed, mentioned by name in an answer, or ranked."
+          "title": "怎样核实是否收录或引用？",
+          "body": "例如一篇升降桌选购指南，爬虫能够访问，只说明网页可以抓取。要核实 Google 收录，请看 Search Console 的网址检查。要确认 AI 引用，请查看回答的来源列表。"
         },
         {
-          "title": "The page-work loop",
-          "body": "Start from the questions buyers actually ask — brand questions and non-brand questions, covering purchase, comparison and risk, written in the target market's language. Fix by evidence priority: the checks with the clearest evidence first, then record the publishing URL and date, and re-test the same question under the same conditions afterwards. Keep sources apart as your own pages, pages that republish you, and independent sources. The audit computes everything from the page you give it; it never invents data, cases or rankings."
+          "title": "如何跟踪优化效果？",
+          "body": "从购买、对比或风险问题中选一个，保存原始回答。修改网页后记录网址和上线时间，在相同条件下复测，并区分官网、转载和独立第三方来源。"
         }
       ]
     },
     {
       "id": "consultation",
-      "title": "Request a GEO consultation",
-      "body": "For owners who want the GEO work done for their site. A consultation runs the fixed question baseline for your brand — purchase, comparison and risk questions, brand and non-brand, in your market's language — delivers a prioritised list of page fixes, shows the citation evidence behind each finding, and re-tests the same questions after the fixes are live.\n\nDelivery is scoped to the market, language and platforms agreed with you in advance. We do not promise rankings, and we do not promise citations: what we commit to is the measurement, the fixes and the evidence.\n\nUse the form below. It reaches the same inbox as the contact page; the fields say exactly what we need to start."
+      "title": "咨询 GEO 优化",
+      "body": "请提供网址、目标市场和希望解决的问题。我们会先确认语言、平台和服务范围，再整理买家问题、页面修改清单和引用证据。页面上线后用相同问题复测。\n\n服务不承诺排名或引用次数。下方表单与联系页使用同一收件渠道。"
     }
   ],
   "faq": [
     {
-      "question": "How is GEO different from SEO?",
-      "answer": "SEO targets the ranked lists of search engines; GEO targets being quoted by AI search and answer engines. Both rest on crawling and structured data, but GEO puts more weight on whether content can be lifted verbatim into an answer."
+      "question": "GEO 和 SEO 有什么区别？",
+      "answer": "SEO 关注网页在搜索结果中的呈现。GEO 还会核对生成式搜索怎样回答问题、提到哪些品牌、列出哪些来源。"
     },
     {
-      "question": "Which engines does the audit cover?",
-      "answer": "The AI search and answer engines that crawl the web. Whether they can read your page depends on crawler access, structured data, heading structure and the shape of your content."
+      "question": "一次检测能看到所有 AI 的回答吗？",
+      "answer": "不能。网页检测只分析当前页面。要核对具体平台，请记录该平台的真实回答和来源。"
     },
     {
-      "question": "Can I trust the score?",
-      "answer": "Every score is computed from objective signals on the page, and every failed check comes with a concrete fix. It measures the foundations of visibility — it does not predict how any engine will quote you. Checks that cannot be measured (for example live files in paste mode) are marked “Not measured” and do not count toward the score; the exact arithmetic is on this page under Method."
+      "question": "页面得分提高就会被引用吗？",
+      "answer": "不一定。分数反映已测项目的结果。是否被引用，要回到同一问题的回答里核对来源链接。"
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebApplication",
-    "name": "GEO Workbench",
+    "name": "GEO 检测工具",
     "dateModified": "2026-12-12",
     "applicationCategory": "WebApplication",
     "operatingSystem": "Web",

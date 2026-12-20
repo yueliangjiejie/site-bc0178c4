@@ -3,7 +3,7 @@
 import { Fragment } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import type { SiteConfig } from "@/lib/site-config";
+import { languageSwitcherLinks, type SiteConfig } from "@/lib/site-config";
 import { uiStringsFor } from "@/lib/ui-strings";
 import "./site-chrome.css";
 
@@ -35,12 +35,13 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
   const links = config.nav ?? [];
   const groups = config.navGroups ?? [];
   const t = uiStringsFor(config.language);
-  const withContact = [...links, { label: t.navContact, href: "/contact/" }];
-  const cur = (href: string) => (pathname === href || (href !== "/" && pathname.startsWith(href)) ? "page" : undefined);
+  const home = en ? "/" : "/zh/";
+  const withContact = [...links, { label: t.navContact, href: home + "contact/" }];
+  const cur = (href: string) => (pathname === href || (href !== home && pathname.startsWith(href)) ? "page" : undefined);
   return (
     <header className="site-header">
       <div className="container header-row">
-        <Link href="/" className="brand" aria-label={name}>
+        <Link href={home} className="brand" aria-label={name}>
           {config.brandLogo ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={config.brandLogo} alt="" width={26} height={26} />
@@ -68,7 +69,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
             </details>
           ))}
         </nav>
-        <Link href="/#tool" className="btn btn-secondary nav-cta">{t.navBackToTool}</Link>
+        <Link href={home + "#tool"} className="btn btn-secondary nav-cta">{t.navBackToTool}</Link>
         <details className="nav-menu">
           <summary aria-label={t.menuOpenAria}>{t.menuOpen}</summary>
           <div className="menu-panel">
@@ -87,7 +88,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
                 ))}
               </Fragment>
             ))}
-            <Link href="/#tool">{t.navBackToTool}</Link>
+            <Link href={home + "#tool"}>{t.navBackToTool}</Link>
           </div>
         </details>
       </div>
@@ -99,12 +100,16 @@ export function SiteFooter({ config }: { config: SiteConfig }) {
   const en = config.language === "en";
   const name = chromeName(config);
   const groups = config.footerGroups ?? [];
+  const languages = languageSwitcherLinks(usePathname() ?? "/");
   const t = uiStringsFor(config.language);
   return (
     <footer className="site-footer">
       <div className="container footer-grid">
         <div>
           <p className="footer-brand">{name}</p>
+          {languages.filter((l) => !l.current).map((l) => (
+            <Link key={l.code} href={l.href} lang={l.code} hrefLang={l.code}>{l.label}</Link>
+          ))}
           {config.contactEmail ? (
             <p className="footer-contact">
               <a href={`mailto:${config.contactEmail}`}>{config.contactEmail}</a>
@@ -126,7 +131,7 @@ export function SiteFooter({ config }: { config: SiteConfig }) {
         ))}
       </div>
       <div className="container footer-note">
-        <p>{en && config.footerNoteEn ? config.footerNoteEn : config.footerNote}</p>
+        <p>{en ? config.footerNoteEn ?? config.footerNote : "本站独立运营，与 Shopify、Shoplazza、SHOPLINE、WordPress 等建站平台无隶属关系。测算结果仅供参考，正式报价以服务商为准。"}</p>
       </div>
     </footer>
   );

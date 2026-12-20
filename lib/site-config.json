@@ -16,7 +16,7 @@
           "title": "Indie Web Dev",
           "description": "Free calculator: enter your business type, average order value and monthly orders to compare hosted-store vs self-hosted-WordPress first-year and three-year totals, every price with its source URL and retrieval date. No sign-up needed to export.",
           "index": true,
-          "navLabel": "Home",
+          "navLabel": "首页",
           "translates": "/",
           "lastModified": "2026-12-12"
         },
@@ -26,7 +26,7 @@
           "title": "Website Builder: One Sentence to an Editable, Exportable Store — Indie Web Dev",
           "description": "Describe your business in one sentence and get an editable, exportable online store draft. The free plan needs no sign-in: 1 document per day.",
           "index": true,
-          "navLabel": "Website Builder",
+          "navLabel": "建站工作台",
           "translates": "/builder/",
           "lastModified": "2026-12-12"
         },
@@ -36,7 +36,7 @@
           "title": "GEO Workbench: Free AI Search Visibility Audit — Independent Site Web Development",
           "description": "GEO Audit workbench: enter a URL or paste page HTML to check AI search visibility item by item, scored, with a concrete fix for every failed check.",
           "index": true,
-          "navLabel": "GEO Audit",
+          "navLabel": "GEO体检",
           "translates": "/geo-workbench/",
           "lastModified": "2026-12-12"
         },
@@ -46,7 +46,7 @@
           "title": "Pricing: Free & Pro Plans for the Store Cost Calculator — Indie Web Dev",
           "description": "The free plan estimates both hosted-store and self-hosted costs; Pro generates more AI documents every month. US$9 first month for new customers, cancel anytime, secure payment via Stripe.",
           "index": true,
-          "navLabel": "Pricing",
+          "navLabel": "价格",
           "translates": "/pricing/",
           "lastModified": "2026-12-12"
         },
@@ -56,7 +56,7 @@
           "title": "Card Fee Calculator for Online Stores — Indie Web Dev",
           "description": "Estimate card processing fees by order value, target market and monthly orders — per-transaction fee plus monthly and first-year cost, hosted vs self-hosted side by side, every line with its source and retrieval date.",
           "index": true,
-          "navLabel": "Card Fees",
+          "navLabel": "支付费率",
           "translates": "/payment-fees/",
           "lastModified": "2026-12-12"
         },
@@ -66,7 +66,7 @@
           "title": "Contact Us — Indie Web Dev",
           "description": "Wrong numbers, feature ideas or billing questions: leave a message for the site owner through this form. Mention which tool you used, your inputs and the result you expected so we can check faster.",
           "index": true,
-          "navLabel": "Contact",
+          "navLabel": "联系我们",
           "translates": "/contact/",
           "lastModified": "2026-12-12"
         },
@@ -76,7 +76,7 @@
           "title": "Privacy Policy — Indie Web Dev",
           "description": "Calculator inputs are computed in your browser; AI documents such as requirement briefs send inputs to this site's server. Results stay on your device and can be cleared anytime.",
           "index": true,
-          "navLabel": "Privacy",
+          "navLabel": "隐私政策",
           "translates": "/privacy/",
           "lastModified": "2026-12-12"
         },
@@ -86,7 +86,7 @@
           "title": "Terms of Service — Indie Web Dev",
           "description": "Tool output on this site is an estimate, not a formal quote. These terms cover proper use, ownership of generated content, the independent-operation statement and limitation of liability.",
           "index": true,
-          "navLabel": "Terms",
+          "navLabel": "使用条款",
           "translates": "/terms/",
           "lastModified": "2026-12-12"
         },
@@ -96,7 +96,7 @@
           "title": "Refund & Cancellation Policy — Indie Web Dev",
           "description": "Indie Web Dev's refund and cancellation policy: cancel your subscription anytime; refund requests go through the contact form.",
           "index": true,
-          "navLabel": "Refunds",
+          "navLabel": "退款政策",
           "translates": "/refund/",
           "lastModified": "2026-12-12"
         },
@@ -106,7 +106,7 @@
           "title": "Cookie Notice — Indie Web Dev",
           "description": "How this site uses cookies: strictly necessary cookies only, plus the third-party cookies sign-in and payment require, and how to control or delete them.",
           "index": true,
-          "navLabel": "Cookies",
+          "navLabel": "Cookie政策",
           "translates": "/cookies/",
           "lastModified": "2026-12-12"
         },
@@ -116,7 +116,7 @@
           "title": "Methodology & Data Sources — Indie Web Dev",
           "description": "How the calculator gets its numbers: the public source URL and retrieval date behind every price constant, the rules for first-year and three-year totals, and how to re-verify when a vendor changes prices.",
           "index": true,
-          "navLabel": "Methodology",
+          "navLabel": "测算方法",
           "translates": "/methodology/",
           "lastModified": "2026-12-12"
         },
@@ -126,7 +126,7 @@
           "title": "Hosted Store vs Self-Hosted WordPress — Indie Web Dev",
           "description": "WordPress or a hosted SaaS store? A six-dimension cost comparison plus a platform-risk comparison (fee changes, cut-off access, a backend you don't control), with a live calculator that totals both routes from your own order value and monthly orders, exportable.",
           "index": true,
-          "navLabel": "Hosted vs Self-Hosted",
+          "navLabel": "SaaS与自建",
           "translates": "/saas-vs-wordpress/",
           "lastModified": "2026-12-12"
         },
@@ -136,7 +136,7 @@
           "title": "Store Launch Checklist: Preparation, Go-Live and Post-Launch Checks",
           "description": "A complete launch checklist: content and analytics prep, required pages and compliance copy, the right order for DNS and HTTPS certificates with verification steps, post-launch self-tests, and fixes for DNS not taking effect.",
           "index": true,
-          "navLabel": "Launch Checklist",
+          "navLabel": "上线清单",
           "translates": "/launch-checklist/",
           "lastModified": "2026-12-16"
         },
@@ -146,7 +146,7 @@
           "title": "Online Store Cost Guide: Where the Money Goes — Indie Web Dev",
           "description": "What building an online store costs: how platform subscription, domain, hosting, theme, card processing fees and technical maintenance add up; where the hosted-SaaS and self-hosted-WordPress routes spend differently; how to split first-year one-time costs from monthly costs; and common budgeting mistakes. Every amount is computed live by the free homepage calculator from your own numbers.",
           "index": true,
-          "navLabel": "Cost Guide",
+          "navLabel": "建站费用指南",
           "translates": "/cost-guide/",
           "lastModified": "2026-12-16"
         },
@@ -156,7 +156,7 @@
           "title": "Price Change Log: How Every Price Is Verified and Updated — Indie Web Dev",
           "description": "Why every price on this site carries a source URL and retrieval date; how we re-check and correct after a vendor changes prices; how you can verify our numbers on the vendor's own site; and how to report an outdated price through the contact page. No amounts are listed here — use the free homepage calculator to price your own store.",
           "index": true,
-          "navLabel": "Price Log",
+          "navLabel": "价格更新",
           "translates": "/updates/",
           "lastModified": "2026-12-18"
         },
@@ -166,7 +166,7 @@
           "title": "About This Site: How the Calculator Works — Indie Web Dev",
           "description": "Who we are, how the free cost calculator totals the hosted-SaaS and self-hosted routes, why every price carries a source URL and retrieval date, and how your inputs stay in your local browser; with links to the methodology, price log, terms and contact pages.",
           "index": true,
-          "navLabel": "About",
+          "navLabel": "关于本站",
           "translates": "/about/",
           "lastModified": "2026-12-17"
         }

@@ -58,8 +58,8 @@ export default function HomePage({ content, config }: NativeRouteProps) {
             <p className="last-updated">{t.lastUpdated}: <time dateTime={dateModified}>{dateModified}</time></p>
           ) : null}
           <div className="home-cta-row">
-            <a className="btn btn-primary" href="/builder/#tool">{t.homeCtaBuild}</a>
-            <a className="btn btn-secondary" href="/geo-workbench/">{t.homeCtaGeo}</a>
+            <a className="btn btn-primary" href={config.language === "zh" ? "/zh/builder/#tool" : "/builder/#tool"}>{t.homeCtaBuild}</a>
+            <a className="btn btn-secondary" href={config.language === "zh" ? "/zh/geo-workbench/" : "/geo-workbench/"}>{t.homeCtaGeo}</a>
           </div>
           <div className="home-tool" id="tool">
             <BuildCostTool t={t} onResult={handleResult} />

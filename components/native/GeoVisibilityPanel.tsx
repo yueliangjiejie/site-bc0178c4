@@ -156,7 +156,7 @@ function evaluate(s: Sample): { mention: boolean; citation: boolean; citeCount: 
   };
 }
 
-export default function GeoVisibilityPanel() {
+export default function GeoVisibilityPanel({ zh }: { zh: boolean }) {
   const account = useAccount();
   const [pendingRetest, setPendingRetest] = useState<string | null>(null);
   const [brand, setBrand] = useState("");
@@ -561,19 +561,19 @@ export default function GeoVisibilityPanel() {
       <div id="geo-vis-form" className="geo-vis-controls">
         {hasBuilderStash ? (
           <p className="geo-note-small">
-            <a href="/builder/?geoReturn=1#tool">Back to the website builder</a> — your draft is kept in this browser tab.
+            <a href={zh ? "/zh/builder/?geoReturn=1#tool" : "/builder/?geoReturn=1#tool"}>{zh ? "返回建站工作台" : "Back to the website builder"}</a>{zh ? "，草稿保存在当前标签页。" : " — your draft is kept in this browser tab."}
           </p>
         ) : null}
         <div className="geo-vis-grid">
           <div className="geo-field">
-            <label htmlFor="geo-v-brand">Brand name</label>
+            <label htmlFor="geo-v-brand">{zh ? "品牌名" : "Brand name"}</label>
             <input
               id="geo-v-brand"
               value={brand}
               onChange={(e) => setBrand(e.target.value)}
               aria-invalid={errors.brand ? true : undefined}
               aria-describedby={errors.brand ? "geo-v-brand-err" : undefined}
-              placeholder="Your brand, as engines would write it"
+              placeholder={zh ? "填写回答中可能出现的品牌名" : "Your brand, as engines would write it"}
             />
             {errors.brand && (
               <p className="geo-err" id="geo-v-brand-err">
@@ -582,7 +582,7 @@ export default function GeoVisibilityPanel() {
             )}
           </div>
           <div className="geo-field">
-            <label htmlFor="geo-v-domain">Target domain</label>
+            <label htmlFor="geo-v-domain">{zh ? "目标域名" : "Target domain"}</label>
             <input
               id="geo-v-domain"
               value={domain}
@@ -598,14 +598,14 @@ export default function GeoVisibilityPanel() {
             )}
           </div>
           <div className="geo-field geo-span2">
-            <label htmlFor="geo-v-question">Fixed question</label>
+            <label htmlFor="geo-v-question">{zh ? "固定问题" : "Fixed question"}</label>
             <input
               id="geo-v-question"
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               aria-invalid={errors.question ? true : undefined}
               aria-describedby={errors.question ? "geo-v-question-err" : undefined}
-              placeholder="The exact question asked, e.g. which website builder is cheapest for a small catalogue"
+              placeholder={zh ? "粘贴实际提问，例如，商品少的店铺用哪个建站平台更省钱？" : "The exact question asked, e.g. which website builder is cheapest for a small catalogue"}
             />
             {errors.question && (
               <p className="geo-err" id="geo-v-question-err">
@@ -614,16 +614,16 @@ export default function GeoVisibilityPanel() {
             )}
           </div>
           <div className="geo-field">
-            <label htmlFor="geo-v-market">Market and language</label>
+            <label htmlFor="geo-v-market">{zh ? "市场和语言" : "Market and language"}</label>
             <input
               id="geo-v-market"
               value={market}
               onChange={(e) => setMarket(e.target.value)}
-              placeholder="e.g. United States — English"
+              placeholder={zh ? "例如，美国英语市场" : "e.g. United States — English"}
             />
           </div>
           <div className="geo-field">
-            <label htmlFor="geo-v-platform">Platform / engine</label>
+            <label htmlFor="geo-v-platform">{zh ? "平台" : "Platform / engine"}</label>
             <select id="geo-v-platform" value={platform} onChange={(e) => setPlatform(e.target.value)}>
               {PLATFORMS.map((p) => (
                 <option key={p} value={p}>
@@ -633,15 +633,15 @@ export default function GeoVisibilityPanel() {
             </select>
           </div>
           <div className="geo-field">
-            <label htmlFor="geo-v-model">Model (optional)</label>
+            <label htmlFor="geo-v-model">{zh ? "模型（选填）" : "Model (optional)"}</label>
             <input id="geo-v-model" value={model} onChange={(e) => setModel(e.target.value)} placeholder="e.g. GPT-4o" />
           </div>
           <div className="geo-field">
-            <label htmlFor="geo-v-mode">Product mode</label>
+            <label htmlFor="geo-v-mode">{zh ? "联网模式" : "Product mode"}</label>
             <select id="geo-v-mode" value={mode} onChange={(e) => setMode(e.target.value)}>
               {MODE_OPTIONS.map((m) => (
                 <option key={m.value} value={m.value}>
-                  {m.label}
+                  {zh ? (m.value === "web" ? "联网搜索" : "不联网") : m.label}
                 </option>
               ))}
             </select>
@@ -649,7 +649,7 @@ export default function GeoVisibilityPanel() {
         </div>
 
         <div className="geo-field">
-          <label htmlFor="geo-v-answer">Answer text (paste the real answer verbatim)</label>
+          <label htmlFor="geo-v-answer">{zh ? "回答原文" : "Answer text (paste the real answer verbatim)"}</label>
           <textarea
             id="geo-v-answer"
             className="geo-answer"
@@ -657,7 +657,7 @@ export default function GeoVisibilityPanel() {
             onChange={(e) => setAnswer(e.target.value)}
             aria-invalid={errors.answer ? true : undefined}
             aria-describedby={errors.answer ? "geo-v-answer-err" : undefined}
-            placeholder="Paste the full answer exactly as the engine gave it — do not edit or summarise it."
+            placeholder={zh ? "请粘贴完整原文，保留所有来源。" : "Paste the full answer exactly as the engine gave it — do not edit or summarise it."}
           />
           {errors.answer && (
             <p className="geo-err" id="geo-v-answer-err">
@@ -667,7 +667,7 @@ export default function GeoVisibilityPanel() {
         </div>
 
         <div className="geo-field">
-          <label htmlFor="geo-v-sources">Source URLs (one per line, as the engine showed them)</label>
+          <label htmlFor="geo-v-sources">{zh ? "来源网址（按原顺序，每行一条）" : "Source URLs (one per line, as the engine showed them)"}</label>
           <textarea
             id="geo-v-sources"
             value={sourcesRaw}
@@ -675,8 +675,7 @@ export default function GeoVisibilityPanel() {
             placeholder={"https://example.com/guide\nhttps://independent-source.com/review — Review title"}
           />
           <p className="geo-note-small">
-            A citation counts only when a source URL&apos;s domain is your target domain or a subdomain of it. A URL written inside
-            the answer text is not a citation. No sources means the sample records zero citations.
+            {zh ? "只统计来源列表中属于目标域名或其子域名的链接。回答文字中的网址不算引用。" : "A citation counts only when a source URL's domain is your target domain or a subdomain of it. A URL written inside the answer text is not a citation. No sources means the sample records zero citations."}
           </p>
         </div>
 
@@ -689,7 +688,7 @@ export default function GeoVisibilityPanel() {
             aria-invalid={errors.confirm ? true : undefined}
             aria-describedby={errors.confirm ? "geo-v-confirm-web-err" : undefined}
           />
-          <span>This run really used web search, and I checked the source links it showed (zero sources is allowed)</span>
+          <span>{zh ? "我已确认这次回答使用了联网搜索，并核对了来源链接（可以没有来源）" : "This run really used web search, and I checked the source links it showed (zero sources is allowed)"}</span>
         </label>
         {errors.confirm && (
           <p className="geo-err" id="geo-v-confirm-web-err">
@@ -699,21 +698,21 @@ export default function GeoVisibilityPanel() {
 
         <label className="geo-check">
           <input type="checkbox" checked={excludedManual} onChange={(e) => setExcludedManual(e.target.checked)} />
-          <span>Mark this sample as excluded (no web access, failed or incomplete run — it will not count in the denominator)</span>
+          <span>{zh ? "排除此样本（未联网、失败或不完整，不计入有效样本）" : "Mark this sample as excluded (no web access, failed or incomplete run \u2014 it will not count in the denominator)"}</span>
         </label>
 
         <div className="geo-btn-row">
           <button type="button" className="btn btn-primary" onClick={recordManual} disabled={liveBusy}>
-            Record sample (Manually recorded)
+            {zh ? "手动记录样本" : "Record sample (Manually recorded)"}
           </button>
           <button type="button" className="btn btn-secondary" onClick={() => void recordLive()} disabled={liveBusy || account.status !== "signed-in" || channelReady !== true}>
-            {liveBusy ? "Sampling…" : "Run a live sample"}
+            {liveBusy ? (zh ? "采样中…" : "Sampling…") : (zh ? "联网采样" : "Run a live sample")}
           </button>
         </div>
         {channelReady === false && (
           <p className="geo-note-small" data-shipsite-sampling="unavailable">
-            Live sampling unavailable: the site&apos;s sampling channel is not connected right now, so live samples stay
-            &quot;Not measured&quot; — manual recording above is the way to record real measurements.
+            {zh ? "当前未连接联网采样服务。可手动记录真实回答，未获取的结果不会计分。" : <>Live sampling unavailable: the site&apos;s sampling channel is not connected right now, so live samples stay
+            &quot;Not measured&quot; — manual recording above is the way to record real measurements.</>}
           </p>
         )}
         {account.status === "signed-in" ? (
@@ -726,12 +725,12 @@ export default function GeoVisibilityPanel() {
         ) : (
           <p className="geo-note-small" data-shipsite-account="signed-out">
             {account.status === "loading" ? (
-              "Checking sign-in…"
+              zh ? "正在检查登录状态…" : "Checking sign-in…"
             ) : (
               <>
-                Live samples need a signed-in account, and sign-in is not connected on this site yet — manual
+                {zh ? "联网采样需要登录。你也可以先手动记录，当前测试条件会保留在此标签页。" : <>Live samples need a signed-in account, and sign-in is not connected on this site yet — manual
                 recording above is the way to record real measurements meanwhile. Your test conditions are kept in this
-                tab.
+                tab.</>}
               </>
             )}
           </p>
@@ -753,38 +752,36 @@ export default function GeoVisibilityPanel() {
           </p>
         )}
         <p className="geo-note-small">
-          Samples that differ in question, domain, brand, platform, model, source mode (manual or live), product mode (with
-          or without web search) or market and language are not comparable — compare only re-tests under the same conditions.
-          Excluded samples are never compared.
+          {zh ? "仅比较相同问题、域名、品牌、平台、模型、采样方式、联网模式、市场和语言的有效样本。" : "Samples that differ in question, domain, brand, platform, model, source mode (manual or live), product mode (with or without web search) or market and language are not comparable \u2014 compare only re-tests under the same conditions. Excluded samples are never compared."}
         </p>
       </div>
 
       <div className="geo-agg" role="status">
         <span>
-          <strong>Valid samples:</strong> {valid.length}
+          <strong>{zh ? "有效样本" : "Valid samples:"}</strong> {valid.length}
         </span>
         <span>
-          <strong>Brand mentions:</strong> {mentionHits} of {valid.length}
+          <strong>{zh ? "品牌提及" : "Brand mentions:"}</strong> {mentionHits}{zh ? " / " : " of "}{valid.length}
         </span>
         <span>
-          <strong>Real citations:</strong> {citationHits} of {valid.length}
+          <strong>{zh ? "来源引用" : "Real citations:"}</strong> {citationHits}{zh ? " / " : " of "}{valid.length}
         </span>
       </div>
 
       <div className="geo-vis-history">
         <div className="geo-btn-row">
-          <h3>Samples ({samples.length})</h3>
+          <h3>{zh ? "样本" : "Samples"} ({samples.length})</h3>
           <span className="geo-btn-row">
             <button type="button" className="quiet" onClick={exportJson} disabled={samples.length === 0}>
-              Export JSON
+              {zh ? "导出 JSON" : "Export JSON"}
             </button>
             <button type="button" className="quiet" onClick={exportMarkdown} disabled={samples.length === 0}>
-              Export Markdown
+              {zh ? "导出 Markdown" : "Export Markdown"}
             </button>
           </span>
         </div>
         {samples.length === 0 ? (
-          <p className="geo-note">No samples yet. Record a real answer above — nothing is pre-filled.</p>
+          <p className="geo-note">{zh ? "还没有样本。请在上方记录一次真实回答。" : "No samples yet. Record a real answer above \u2014 nothing is pre-filled."}</p>
         ) : (
           samples.map((s) => {
             const ev = evaluate(s);

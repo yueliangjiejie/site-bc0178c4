@@ -23,7 +23,7 @@ function validWebsite(raw: string): boolean {
   }
 }
 
-export default function GeoConsultForm() {
+export default function GeoConsultForm({ zh }: { zh: boolean }) {
   const [email, setEmail] = useState("");
   const [website, setWebsite] = useState("");
   const [market, setMarket] = useState("");
@@ -99,9 +99,9 @@ export default function GeoConsultForm() {
   }
 
   return (
-    <form className="geo-form" onSubmit={onSubmit} noValidate data-state={status} aria-label="GEO consultation request">
+    <form className="geo-form" onSubmit={onSubmit} noValidate data-state={status} aria-label={zh ? "GEO 咨询" : "GEO consultation request"}>
       <div className="geo-field">
-        <label htmlFor="geo-c-email">Work email</label>
+        <label htmlFor="geo-c-email">{zh ? "工作邮箱" : "Work email"}</label>
         <input
           id="geo-c-email"
           name="email"
@@ -121,7 +121,7 @@ export default function GeoConsultForm() {
       </div>
 
       <div className="geo-field">
-        <label htmlFor="geo-c-website">Website URL</label>
+        <label htmlFor="geo-c-website">{zh ? "网站地址" : "Website URL"}</label>
         <input
           id="geo-c-website"
           name="website"
@@ -141,7 +141,7 @@ export default function GeoConsultForm() {
       </div>
 
       <div className="geo-field">
-        <label htmlFor="geo-c-market">Target market</label>
+        <label htmlFor="geo-c-market">{zh ? "目标市场" : "Target market"}</label>
         <input
           id="geo-c-market"
           name="market"
@@ -150,7 +150,7 @@ export default function GeoConsultForm() {
           onChange={(e) => setMarket(e.target.value)}
           aria-invalid={errors.market ? true : undefined}
           aria-describedby={errors.market ? "geo-c-market-err" : undefined}
-          placeholder="e.g. United States — English"
+          placeholder={zh ? "例如，美国英语市场" : "e.g. United States — English"}
         />
         {errors.market && (
           <p className="geo-err" id="geo-c-market-err">
@@ -160,7 +160,7 @@ export default function GeoConsultForm() {
       </div>
 
       <div className="geo-field">
-        <label htmlFor="geo-c-improve">What do you want to improve?</label>
+        <label htmlFor="geo-c-improve">{zh ? "想改善哪些问题？" : "What do you want to improve?"}</label>
         <textarea
           id="geo-c-improve"
           name="improve"
@@ -168,7 +168,7 @@ export default function GeoConsultForm() {
           onChange={(e) => setImprove(e.target.value)}
           aria-invalid={errors.improve ? true : undefined}
           aria-describedby={errors.improve ? "geo-c-improve-err" : undefined}
-          placeholder="Which pages or answers matter most to you — e.g. being quoted for comparison questions about your product category."
+          placeholder={zh ? "例如，买家对比同类产品时，我希望了解哪些页面被引用。" : "Which pages or answers matter most to you \u2014 e.g. being quoted for comparison questions about your product category."}
         />
         {errors.improve && (
           <p className="geo-err" id="geo-c-improve-err">
@@ -191,9 +191,9 @@ export default function GeoConsultForm() {
           )}
           <div className="geo-btn-row">
             <button className="btn btn-primary" type="submit" disabled={status === "sending"}>
-              {status === "sending" ? "Sending…" : "Send the request"}
+              {status === "sending" ? (zh ? "发送中…" : "Sending…") : (zh ? "发送咨询" : "Send the request")}
             </button>
-            <span className="geo-note-small">We store your message and answer by email. No newsletter, no ranking promises.</span>
+            <span className="geo-note-small">{zh ? "我们会保存留言并通过邮件回复。不会发送订阅邮件，也不承诺排名。" : "We store your message and answer by email. No newsletter, no ranking promises."}</span>
           </div>
         </>
       )}

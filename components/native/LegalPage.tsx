@@ -40,7 +40,7 @@ export default function LegalPage({ content, config }: NativeRouteProps) {
             </section>
           ) : null}
           <section className="page-section back-to-tool">
-            <p><a className="btn btn-primary" href="/">{t.backToCalc}</a></p>
+            <p><a className="btn btn-primary" href={config.language === "zh" ? "/zh/" : "/"}>{t.backToCalc}</a></p>
           </section>
         </div>
       </main>

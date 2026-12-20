@@ -30,6 +30,7 @@ function Body({ text }: { text: string }) {
 
 export default function GeoWorkbenchPage({ content, config }: NativeRouteProps) {
   const t = uiStringsFor(config.language);
+  const zh = config.language === "zh";
   const sections = (content.sections ?? []) as unknown as SectionShape[];
   const whatIt = sections.find((s) => s.id === "what-it-checks");
   const howTo = sections.find((s) => s.id === "how-to-use");
@@ -47,15 +48,15 @@ export default function GeoWorkbenchPage({ content, config }: NativeRouteProps) 
           <h1 className="geo-title">{content.h1}</h1>
           {content.dateModified ? (
             <p className="last-updated">
-              Last updated: <time dateTime={String(content.dateModified)}>{String(content.dateModified)}</time>
+              {zh ? "更新日期 " : "Last updated: "}<time dateTime={String(content.dateModified)}>{String(content.dateModified)}</time>
             </p>
           ) : null}
-          <nav className="geo-nav" aria-label="Workbench sections">
-            <a href="#tool">Audit</a>
-            <a href="#after-audit">Improve</a>
-            <a href="#visibility">Track visibility</a>
-            <a href="#geo-method">Method</a>
-            <a href="#consultation">Consultation</a>
+          <nav className="geo-nav" aria-label={zh ? "工作台目录" : "Workbench sections"}>
+            <a href="#tool">{zh ? "检测" : "Audit"}</a>
+            <a href="#after-audit">{zh ? "优化" : "Improve"}</a>
+            <a href="#visibility">{zh ? "跟踪引用" : "Track visibility"}</a>
+            <a href="#geo-method">{zh ? "评分方法" : "Method"}</a>
+            <a href="#consultation">{zh ? "咨询" : "Consultation"}</a>
           </nav>
           <div className="geo-workbench" id="tool">
             <GeoAuditTool t={t} />
@@ -128,7 +129,7 @@ export default function GeoWorkbenchPage({ content, config }: NativeRouteProps) 
             <section id={visibility.id} className="page-section">
               <h2>{visibility.title}</h2>
               <Blocks section={visibility} />
-              <GeoVisibilityPanel />
+              <GeoVisibilityPanel zh={zh} />
             </section>
           )}
 
@@ -149,7 +150,7 @@ export default function GeoWorkbenchPage({ content, config }: NativeRouteProps) 
                 ))}
               </ul>
               <p className="geo-back">
-                <a href="#tool">← Back to the workbench</a>
+                <a href="#tool">{zh ? "← 回到检测工具" : "← Back to the workbench"}</a>
               </p>
             </section>
           )}
@@ -158,7 +159,7 @@ export default function GeoWorkbenchPage({ content, config }: NativeRouteProps) 
             <section id={consultation.id} className="page-section">
               <h2>{consultation.title}</h2>
               <Body text={String(consultation.body ?? "")} />
-              <GeoConsultForm />
+              <GeoConsultForm zh={zh} />
             </section>
           )}
 

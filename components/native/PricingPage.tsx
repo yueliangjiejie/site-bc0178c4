@@ -118,7 +118,7 @@ export default function PricingPage({ content, config }: NativeRouteProps) {
                           )
                         ) : null
                       ) : (
-                        <a className="btn btn-secondary plan-cta" href="/">{t.pricingFreeCta}</a>
+                        <a className="btn btn-secondary plan-cta" href={config.language === "zh" ? "/zh/" : "/"}>{t.pricingFreeCta}</a>
                       )}
                     </li>
                   );
@@ -128,7 +128,7 @@ export default function PricingPage({ content, config }: NativeRouteProps) {
               {/* 报价旁的退款与取消说明（转化检查第 6 步「信任」）：措辞与
                   /refund/ 政策一致，完整条款链到政策页。 */}
               <p className="plan-trust">
-                {t.pricingRefundLead} <a href="/refund/">{t.refundPolicyLink}</a>.
+                {t.pricingRefundLead} <a href={config.language === "zh" ? "/zh/refund/" : "/refund/"}>{t.refundPolicyLink}</a>.
               </p>
               <ResultsProof />
             </section>
