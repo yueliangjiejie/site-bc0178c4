@@ -6,7 +6,7 @@ import { uiStringsFor } from "@/lib/ui-strings";
 import { computeCost, usd, OBSERVED_AT } from "@/lib/cost-model";
 import BuildCostTool from "./BuildCostTool";
 import CloudProposal, { type CloudCalc } from "./CloudProposal";
-import { Blocks, Faq, type SectionShape } from "@/components/site/prose";
+import { Blocks, Faq, Mdx, type SectionShape } from "@/components/site/prose";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import {
   HOME_BUILDER_HANDOFF_KEY,
@@ -52,6 +52,7 @@ type HomeExtras = {
   workspaces?: { builder: WorkspaceShape; geo: WorkspaceShape };
   howItWorks?: HowShape;
   calcHeading?: string;
+  directAnswer?: { title: string; body: string };
   closingText?: string;
   closingCta?: string;
   closingAlt?: string;
@@ -328,6 +329,12 @@ export default function HomePage({ content, config }: NativeRouteProps) {
               <CloudProposal strings={t} calc={calc} calcReady={calc !== null} />
             </div>
           </section>
+          {c.directAnswer ? (
+            <section id="cost-answer" className="page-section">
+              <h2>{c.directAnswer.title}</h2>
+              <p className="section-body"><Mdx text={c.directAnswer.body} /></p>
+            </section>
+          ) : null}
           {sections.map((s) => (
             <section key={s.id} id={s.id} className="page-section">
               <h2>{s.title}</h2>
