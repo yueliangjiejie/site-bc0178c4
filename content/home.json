@@ -36,7 +36,7 @@
     "geoIntro": "GEO — Generative Engine Optimization — is the work of making your own pages easy for AI search engines to read and quote: a clear answer to each common customer question, plain headings, and facts a visitor can check. It changes what is on your page; it does not promise rankings or traffic.",
     "steps": [
       {
-        "body": "Describe your business in one sentence, review the draft, add a booking link, then export the HTML and publish it on any host.",
+        "body": "Type one sentence about your business and the builder drafts an editable page — brand, structure and copy included — that you can refine and publish anywhere.",
         "href": "/builder/#tool",
         "label": "Open the website builder"
       },

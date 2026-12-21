@@ -571,7 +571,8 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
             </div>
           </div>
 
-          <div className="bld-group bld-revise">
+          <details className="bld-group bld-revise">
+            <summary className="bld-group-title">{t.bldMoreOptions}</summary>
             <div className="bld-revise-head">
               <h2 className="bld-group-title">{t.bldReviseTitle}</h2>
               {cloudEnabled && cloudOptIn ? <span className="bld-revise-badge">{t.bldCloudOnBadge}</span> : null}
@@ -662,7 +663,7 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
                 </button>
               </div>
             ) : null}
-          </div>
+          </details>
 
           <div className="bld-pane-tabs" role="group" aria-label={t.bldPaneAria}>
             <button type="button" className={pane === "edit" ? "bld-tab bld-tab-on" : "bld-tab"} onClick={() => setPane("edit")}>

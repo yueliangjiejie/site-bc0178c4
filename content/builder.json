@@ -3,7 +3,7 @@
   "description": "Describe your business in one sentence and get an editable, exportable site. The free tier needs no sign-in; 1 cloud document per day.",
   "dateModified": "2026-12-12",
   "h1": "Indie Builder: start your site with one sentence",
-  "heroText": "Describe your business in one sentence and Indie Builder turns it into an editable, exportable site draft. Page structure, service cards and the inquiry form are set up first; you edit the words and swap the images on the finished draft. The free tier needs no sign-in.",
+  "heroText": "Describe your business in one sentence and Indie Builder drafts an editable, exportable site; you edit the words on the finished draft. The free tier needs no sign-in.",
   "ctas": [
     {
       "label": "Start building",
@@ -24,19 +24,19 @@
       "steps": [
         {
           "title": "Describe your business in one sentence",
-          "body": "Say what you sell and who you sell to, for example \"a handmade candle brand for families in the US and Europe\"; or pick one of the four industry examples (yard services, export inquiries, design studios, software products) and start from it."
+          "body": "Say what you sell and who you sell to — or start from one of the four industry examples (yard services, export inquiries, design studios, software products)."
         },
         {
           "title": "Generate the site draft",
-          "body": "Click \"Generate draft\" and the workbench infers the industry, hero-image style and brand name from that sentence, then drafts the page structure, theme colors and copy: a hero headline with a self-drawn hero image, a Services card grid and a contact section, all in one pass. Generation runs on your machine with no network requests."
+          "body": "Click \"Generate draft\": the workbench infers the industry, hero-image style and brand name from the sentence, then drafts the page structure, theme colors and copy in one pass — all on your machine, with no network requests."
         },
         {
           "title": "Edit content on the Edit tab",
-          "body": "Switch to the Edit tab and change the brand name, tagline, business description, each service card and the contact details directly, and switch the hero-image style and color scheme; every text item is editable without touching code. Made a mistake? Click Undo to step back."
+          "body": "Change the brand name, tagline, business description, service cards and contact details directly on the Edit tab — every text item is editable without touching code; Undo steps back through your edits."
         },
         {
           "title": "Export index.html",
-          "body": "Check the preview tab at desktop or phone width, then click \"Download index.html\" for a single standalone HTML file you can hand to any host to go live. Drafts can be named and saved in this browser (up to 20), so you can come back and keep editing anytime."
+          "body": "Check the preview at desktop or phone width, then download one standalone index.html for any host; up to 20 named drafts save in this browser so you can return and keep editing."
         }
       ]
     },
