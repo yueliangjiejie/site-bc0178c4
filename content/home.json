@@ -54,6 +54,10 @@
     "costLink": { "label": "Estimate website costs", "href": "#tool" }
   },
   "calcHeading": "Cost calculator",
+  "directAnswer": {
+    "title": "What does it cost to build an independent online store?",
+    "body": "An independent online store's first-year cost is made up of six parts: a platform subscription, a domain, hosting, a theme, card processing on every sale, and ongoing maintenance. Exactly how large each part runs depends on your average order value and monthly order volume — [card processing rates](/payment-fees/) alone move the total with every order you take. For example, a US B2C store selling at a $45 average order value and 300 orders a month can see its first-year totals differ by thousands of dollars between a hosted SaaS route and self-hosted WordPress; enter those two numbers in the calculator above to see the gap computed for your own store, and read the [site cost guide](/cost-guide/) for the full breakdown."
+  },
   "closingText": "Start with the workbench that fits where you are: describe your business to draft a site, or audit a page you already have.",
   "closingCta": "Open the website builder",
   "closingAlt": "Run a GEO audit",
