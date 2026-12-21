@@ -14,6 +14,7 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 - 2026-12-12 · 所有工作只落在同一个项目、同一份源码、同一个验收入口（本站的预览与线上）；不产出第二个产品；与外部工具（如 Codex）协作时，通过同一个 GitHub 仓库共享同一份源码，验收只看本站入口。 — owner's words: "你们两边不能各做各的，应该是你和 codex 做同一个项目，得到最终结，而不是两个产品。这次目标定为同一个项目、同一份源码、同一个验收入口。" — why: 业主明确要求我与 Codex 收敛为一个项目、一份源码、一个验收入口，不能两边各做各的产出两个产品。 (from dijiang:turn_470d2f7424cf456896d6)
 
 ## Never do
+- 2026-12-21 · /cost-guide/ 已于 2026-12-17 上线并多次复核闭环（正式站 200、互链齐全、无价格内容），队列项已不存在；后续不再重复创建该页的跟进任务或复核唤醒。 — why: 连续多轮重复核验同一已闭环页面，浪费轮次且日志重复。 (from dijiang:turn_bd5e8e03f0a746e4afc8)
 - 2026-12-02 · 需求书示例的署名必须同时写明许可（CC0 / CC BY / 公有领域之一，不得 NC/ND）、作者与来源页链接；配图同样要作者与来源页，来源不明的图换成本站自制图并署名「本站自制，CC0 1.0」。署名只有参数与取数日期不算数。 — why: 2026-12-02 平台真实使用检查连续挡住 D16：示例署名读作「示例用本站参数表里的同一组真实参数…取数日期 2026-11-30」不含任何许可词，/images/example-two-ways.jpg 也没有作者与来源；站内 verify-live 只要求「10 个字符且有任意 URL」才让它一路绿着。 (from run_8a287103-231)
 - 2026-12-02 · 模型密钥未接通时，需求书入口只能显示「暂未接通」并给出重试/先导出测算两条路，绝不输出分节模板假文档（prd.md 176、tool-specs.json cloud-proposal「不输出模板假文档」）。 — why: 2026-12-02 实测：没有文本模型密钥时首页仍生成「站点范围/功能清单/技术要求/上线步骤」的模板文档，访客会把它当成能发给服务商的需求书。 (from run_f7a2290d-f42)
 - 2026-12-02 · 站点自检 checks/verify-live.mjs 必须真的按下「生成需求书」并读导出文件与清单 checkbox；它写着「every page, every control」却不碰这两条路径时，真实失败会被绿灯放过，不许再退回只跑测算数字的版本。 — why: 2026-12-02 的质检证明正是这两个缺失让首页两个致命缺陷在一整轮构建里保持绿色，上线前只能靠 QA 手工抓到。 (from run_63b4ae50-579)
@@ -46,6 +47,7 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 _(none yet)_
 
 ## Lessons
+- 2026-12-21 · 2026-12-21 增长日志：/cost-guide/ 定时复核再次通过（该页长期闭环，队列项不存在）：正式站 HTTP 200、标题 Site cost guide、robots index,follow、canonical 正确；导航 Guides 组含 Cost guide 入口；正文与首页 /、/methodology/、/saas-vs-wordpress/、/launch-checklist/、/payment-fees/ — why: 每日增长自动跟进的当日核验记录，确认页面持续正常，无需重试或改码。 (from dijiang:turn_4fdeff3cf5414e8cb657)
 - 2026-12-21 · 当日增长候选「使用条款」「关于本站」均为已上线页面（/terms/、/about/ 英文版实测 HTTP 200、内容完整），ladder 的 new_page 判定过时，应记为已有页承接，不得重复建页。 — why: 避免每日增长对已存在页面重复触发 add_page 被判重。 (from dijiang:turn_21c231e1e59f4da5bf4c)
 - 2026-12-21 · /cost-guide/ 2026-12-21 复核仍通过：正式站 HTTP 200、标题 Site cost guide、robots index,follow、导航 Guides 组含 Cost guide 入口；与首页 /、/methodology/、/saas-vs-wordpress/、/launch-checklist/、/payment-fees/ 互链齐全（content/cost-guide.json 实证）；全文仅费 — why: 该页交付早已闭环，避免每日增长重复复核或重复建页浪费。 (from dijiang:turn_21c231e1e59f4da5bf4c)
 - 2026-12-21 · 2026-12-21 增长日志：/cost-guide/ 复核通过并保持闭环（队列项已不存在，无需重试）——正式站 HTTP 200、标题 Site cost guide、robots index,follow、canonical 正确；导航 Guides 组含 Cost guide 入口；正文含首页免费测算器 /、/methodology/、/saas-vs-wordpress/、/payment-fees/、/launch-chec — why: 避免每日自动跟进重复核对同一页，留证据记录。 (from dijiang:turn_558ac66a70a6410e8497)
@@ -61,4 +63,3 @@ _(none yet)_
 - 2026-12-19 · 2026-12-19 自动跟进复核：队列 pmq_bca03081 已不存在（run_not_found），但 /cost-guide/ 已于 12-17 上线，今日正式站复核仍通过——HTTP 200、robots index,follow、canonical 正确、导航「指南」组含「建站费用指南」入口，与 /、/methodology/、/saas-vs-wordpress/、/launch-checklist/、/payment- — why: 避免未来对该已交付页面误判未完成而重做 (from dijiang:turn_d3fe9c6e99ee473ea39e)
 - 2026-12-18 · 2026-12-18 增长日志：/cost-guide/（建站费用指南）复核完成——正式站 HTTP 200、标题摘要完整、robots index,follow、canonical 正确，导航「指南」组含「建站费用指南」入口，正文与首页免费测算器、/methodology/、/saas-vs-wordpress/、/payment-fees/、/launch-checklist/ 互链齐全，全文仅费用构成说明、无任何价格或收费方式；队 — why: 确认费用指南页自动跟进复核闭环，避免重复重做 (from dijiang:turn_bf946c9429604057917a)
 - 2026-12-18 · 2026-12-18 复核：/cost-guide/ 正式站 HTTP 200（标题 Site cost guide）、robots index,follow、canonical 正确，导航「指南」组含入口，与首页 /、/methodology/、/saas-vs-wordpress/、/launch-checklist/、/payment-fees/ 互链齐全，全文无具体价格或收费方式。该页工作闭环，后续自动跟进无需重试。 — why: 确认费用指南页补丁队列已闭环，避免未来重复建页 (from dijiang:turn_107a146ebf1045948815)
-- 2026-12-18 · 2026-12-18 复核：/cost-guide/ 正式站 HTTP 200，导航「指南」组含「建站费用指南」入口，与首页 /、/methodology/、/saas-vs-wordpress/、/payment-fees/、/launch-checklist/ 互链齐全（反向链接在 home/launch-checklist/methodology/payment-fees/saas-vs-wordpress/updates 六个内 — why: 费用指南页源码补丁的完成核验记录 (from dijiang:turn_e2bfb82fae1d4061ba60)
