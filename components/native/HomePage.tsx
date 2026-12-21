@@ -300,6 +300,16 @@ export default function HomePage({ content, config }: NativeRouteProps) {
           </div>
         </div>
         <div className="container sections">
+          <section id="tool" className="page-section home-calc">
+            <h2>{c.calcHeading ?? "Cost calculator"}</h2>
+            {dateModified ? (
+              <p className="last-updated">{t.lastUpdated}: <time dateTime={dateModified}>{dateModified}</time></p>
+            ) : null}
+            <div className="home-tool">
+              <BuildCostTool t={t} onResult={handleResult} />
+              <CloudProposal strings={t} calc={calc} calcReady={calc !== null} />
+            </div>
+          </section>
           {c.howItWorks ? (
             <section className="page-section home-how">
               <h2>{c.howItWorks.title}</h2>
@@ -319,16 +329,6 @@ export default function HomePage({ content, config }: NativeRouteProps) {
               </p>
             </section>
           ) : null}
-          <section id="tool" className="page-section home-calc">
-            <h2>{c.calcHeading ?? "Cost calculator"}</h2>
-            {dateModified ? (
-              <p className="last-updated">{t.lastUpdated}: <time dateTime={dateModified}>{dateModified}</time></p>
-            ) : null}
-            <div className="home-tool">
-              <BuildCostTool t={t} onResult={handleResult} />
-              <CloudProposal strings={t} calc={calc} calcReady={calc !== null} />
-            </div>
-          </section>
           {c.directAnswer ? (
             <section id="cost-answer" className="page-section">
               <h2>{c.directAnswer.title}</h2>

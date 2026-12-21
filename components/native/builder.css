@@ -622,6 +622,10 @@
 }
 
 /* —— Revise this draft（本机改稿 · Cloud AI off）—— */
+.bld-revise > summary { list-style: none; cursor: pointer; }
+.bld-revise > summary::-webkit-details-marker { display: none; }
+.bld-revise > summary::after { content: " ▾"; color: var(--muted2); font-size: 0.85em; }
+.bld-revise[open] > summary::after { content: " ▴"; }
 .bld-revise-head {
   display: flex;
   flex-wrap: wrap;
