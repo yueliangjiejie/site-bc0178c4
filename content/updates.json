@@ -11,7 +11,7 @@
     {
       "id": "why-source",
       "title": "Why every price carries a source URL and a checked date",
-      "body": "Build prices are other people's quotes; this site does not set them: the platform subscription is priced by the builder provider, domain renewals by the registrar, hosting by the host, card rates by the payment processor. These prices move with promotions, plan changes and the market, and any amount \"hard-coded into a page\" may already be stale on the day you read it. Tagging every number with a source URL and a checked date lets one price always answer two questions: where did this number come from at the time, and when did it hold? Without those two facts, any amount is just an unverifiable sentence.",
+      "body": "Build prices are other people's quotes; this site does not set them: the platform subscription is priced by the builder provider, domain renewals by the registrar, hosting by the host, card rates by the payment processor. These prices move with promotions, plan changes and the market, and any amount \"hard-coded into a page\" may already be stale on the day you read it. Tagging every number with a source URL and a checked date lets one price always answer two questions: where did this number come from at the time, and when did it hold? Without those two facts, any amount is just an unverifiable sentence. The full [cost calculator sources and method](/methodology/) explain how the two facts are taken and checked.",
       "table": {
         "caption": "The two facts attached to every price and what they are for",
         "columns": ["Attached fact", "What it answers", "How to use it when stale"],
