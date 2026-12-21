@@ -559,6 +559,10 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
                 {t.bldGenerate}
               </button>
             </div>
+          </div>
+
+          <details className="bld-group bld-revise">
+            <summary className="bld-group-title">{t.bldMoreOptions}</summary>
             <div className="bld-presets">
               <span className="bld-presets-label">{t.bldOrPreset}</span>
               <div className="bld-preset-btns" role="group" aria-label={t.bldPresetAria}>
@@ -569,10 +573,6 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
                 ))}
               </div>
             </div>
-          </div>
-
-          <details className="bld-group bld-revise">
-            <summary className="bld-group-title">{t.bldMoreOptions}</summary>
             <div className="bld-revise-head">
               <h2 className="bld-group-title">{t.bldReviseTitle}</h2>
               {cloudEnabled && cloudOptIn ? <span className="bld-revise-badge">{t.bldCloudOnBadge}</span> : null}
