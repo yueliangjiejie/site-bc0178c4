@@ -5,6 +5,15 @@
 // 不写 cookie / sessionStorage / localStorage，不生成 sid（aggregate 模式）。
 // 末尾逐字复制平台要求的 selling-funnel 代理 installShipsiteFunnel。
 
+// probe 判定复用平台测量套件（lib/shipsite-events.ts）的两个导出：
+// - automated()：读浏览器真实 navigator.webdriver，任何自动化浏览器（本站 QA、
+//   outcome/验收检查、代理浏览器）自然点击 UI 产生的事件自动带上 probe 标记，
+//   测试不需要也不能手动传 probe 参数；
+// - mayReport()：该页面既有隐私设置（measurement 模式 + DNT/GPC），正常访客
+//   的第三方转发仍按它执行。
+// 显式 opts.probe = true 仍保留，供手动隔离验收探针使用。
+import { automated, mayReport } from "./shipsite-events";
+
 type EventProps = Record<string, string | number | boolean>;
 
 type ShipsiteWindow = Window &
@@ -43,13 +52,14 @@ function isProduction(): boolean {
 // shipsite_events.props 存档，漏斗看板按它过滤。
 const EVENT_ENVIRONMENT = "production";
 
-// opts.probe=true 标记隔离验收探针：仅写进浏览器数组项与 /api/_site/events 的
-// body（后端原样落进 shipsite_events.props，报表按 props.probe 过滤排除），
-// 仍不写 cookie / sessionStorage / localStorage，aggregate 匿名计数设置不变。
+// opts 标记隔离验收探针：probe = 显式 opts.probe=true 或浏览器 automated()。
+// probe 事件只走第一方：序列化时以 props.probe=1 落进 /api/_site/events 的
+// props（Worker 原样存 shipsite_events.props，报表侧按它排除），也只写进浏览器
+// 数组项；绝不发给任何第三方。正常访客（非 probe）保持原有属性与隐私设置不变。
 export type TrackOptions = { probe?: boolean };
 
 export function track(name: string, props: EventProps = {}, opts?: TrackOptions): void {
-  const probe = opts?.probe === true;
+  const probe = opts?.probe === true || automated();
   const w = win();
   if (!w) return;
   try {
@@ -59,12 +69,12 @@ export function track(name: string, props: EventProps = {}, opts?: TrackOptions)
       path: pagePath(),
       at: new Date().toISOString(),
       environment: EVENT_ENVIRONMENT,
-      ...(probe ? { probe: true } : {}),
+      ...(probe ? { probe: 1 } : {}),
     });
   } catch {
     /* 计数永不打断页面 */
   }
-  if (isProduction() && typeof w.gtag === "function") {
+  if (isProduction() && !probe && mayReport() && typeof w.gtag === "function") {
     try {
       w.gtag("event", name, props);
     } catch {
@@ -72,19 +82,43 @@ export function track(name: string, props: EventProps = {}, opts?: TrackOptions)
     }
   }
   try {
-    // probe 随 props 原样落进 shipsite_events.props（后端不改），顶层字段
-    // 仅供回执核对；报表按 props.probe 过滤排除隔离探针。
+    // probe 随 props（props.probe=1）原样落进 shipsite_events.props（后端不改），
+    // 报表按 props.probe 过滤排除隔离探针。
     const body = JSON.stringify({
       name,
       path: pagePath(),
-      props: probe ? { ...props, probe: true } : props,
+      props: probe ? { ...props, probe: 1 } : props,
       sid: "",
       environment: EVENT_ENVIRONMENT,
-      ...(probe ? { probe: true } : {}),
     });
+    const route = "/api/_site/events";
     if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
-      navigator.sendBeacon("/api/_site/events", new Blob([body], { type: "application/json" }));
+      let queued = false;
+      try {
+        queued = navigator.sendBeacon(route, new Blob([body], { type: "application/json" }));
+      } catch {
+        queued = false;
+      }
+      // sendBeacon 返回 false（被浏览器拒收）才回退 fetch；成功则绝不重发。
+      if (!queued) sendFallback(body);
+    } else {
+      sendFallback(body);
     }
+  } catch {
+    /* 忽略 */
+  }
+}
+
+// sendBeacon 不可用或返回 false 时的唯一回退：keepalive fetch，同一路由同一负载。
+function sendFallback(body: string): void {
+  if (typeof fetch !== "function") return;
+  try {
+    void fetch("/api/_site/events", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+      keepalive: true,
+    }).catch(() => undefined);
   } catch {
     /* 忽略 */
   }
