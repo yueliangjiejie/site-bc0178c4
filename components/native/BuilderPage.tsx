@@ -256,7 +256,10 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
     setAiStatus(null);
     const merged = r.ok ? applyPatchToSpec(safe, r.patch) : null;
     openReview(merged ?? safe);
-    if (!r.ok) setAiStatus(t.bldCloudCreateFail);
+    if (!r.ok) {
+      setAiStatus(t.bldCloudCreateFail);
+      track("builder_generate_failed", { probe: false });
+    }
   };
 
   const generate = () => {

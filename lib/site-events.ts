@@ -43,12 +43,24 @@ function isProduction(): boolean {
 // shipsite_events.props 存档，漏斗看板按它过滤。
 const EVENT_ENVIRONMENT = "production";
 
-export function track(name: string, props: EventProps = {}): void {
+// opts.probe=true 标记隔离验收探针：仅写进浏览器数组项与 /api/_site/events 的
+// body（后端原样落进 shipsite_events.props，报表按 props.probe 过滤排除），
+// 仍不写 cookie / sessionStorage / localStorage，aggregate 匿名计数设置不变。
+export type TrackOptions = { probe?: boolean };
+
+export function track(name: string, props: EventProps = {}, opts?: TrackOptions): void {
+  const probe = opts?.probe === true;
   const w = win();
   if (!w) return;
   try {
     w.__shipsiteEvents = w.__shipsiteEvents ?? [];
-    w.__shipsiteEvents.push({ name, path: pagePath(), at: new Date().toISOString(), environment: EVENT_ENVIRONMENT });
+    w.__shipsiteEvents.push({
+      name,
+      path: pagePath(),
+      at: new Date().toISOString(),
+      environment: EVENT_ENVIRONMENT,
+      ...(probe ? { probe: true } : {}),
+    });
   } catch {
     /* 计数永不打断页面 */
   }
@@ -60,7 +72,16 @@ export function track(name: string, props: EventProps = {}): void {
     }
   }
   try {
-    const body = JSON.stringify({ name, path: pagePath(), props, sid: "", environment: EVENT_ENVIRONMENT });
+    // probe 随 props 原样落进 shipsite_events.props（后端不改），顶层字段
+    // 仅供回执核对；报表按 props.probe 过滤排除隔离探针。
+    const body = JSON.stringify({
+      name,
+      path: pagePath(),
+      props: probe ? { ...props, probe: true } : props,
+      sid: "",
+      environment: EVENT_ENVIRONMENT,
+      ...(probe ? { probe: true } : {}),
+    });
     if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
       navigator.sendBeacon("/api/_site/events", new Blob([body], { type: "application/json" }));
     }

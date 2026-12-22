@@ -24,7 +24,7 @@ function json(body, status = 200, extra = {}) {
 // The OAuth handshake cookies: the random anti-forgery state and the validated
 // return path. Both live minutes only and are cleared on every callback
 // outcome, success or failure.
-const OAUTH_COOKIES = ["shipsite_oauth_state", "shipsite_oauth_next"];
+const OAUTH_COOKIES = ["shipsite_oauth_state", "shipsite_oauth_next", "shipsite_oauth_browser"];
 
 function clearCookie(name) {
   return `${name}=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0`;
@@ -459,7 +459,7 @@ function originOf(request) {
 }
 
 
-function authStart(request, env) {
+async function authStart(request, env) {
   if (request.method !== "GET") return json({ ok: false, error: "method_not_allowed" }, 405);
   const url = new URL(request.url);
   // The page may pass the target as returnTo (workbench) or next (older
@@ -467,7 +467,10 @@ function authStart(request, env) {
   // hash rides along percent-encoded, so the visitor returns to the exact tab.
   const requested = url.searchParams.get("returnTo") ?? url.searchParams.get("next") ?? "/";
   const next = sanitizeNext(requested);
-  if (!googleConfigured(env)) {
+  // Signing in needs both the provider's credentials and the database that
+  // holds the per-attempt state rows: without either, fail closed here rather
+  // than handing out a handshake that cannot be verified later.
+  if (!googleConfigured(env) || !hasDb(env)) {
     return html(
       {
         title: "Sign-in is not connected yet",
@@ -477,10 +480,42 @@ function authStart(request, env) {
       503,
     );
   }
+  const cookies = parseCookies(request);
+  // Each attempt's browser proof: a random token this browser already holds
+  // in a cookie, or a fresh one issued now. The cookie is only set when
+  // issued, so a second sign-in start never rewrites an earlier attempt's
+  // proof — both attempts stay verifiable side by side. The proof travels
+  // with the attempt's state row, and the callback requires both before it
+  // signs anyone in.
+  const heldProof = typeof cookies.shipsite_oauth_browser === "string" ? cookies.shipsite_oauth_browser : "";
+  const browserProof = /^[0-9a-f]{32}$/.test(heldProof) ? heldProof : randomToken(16);
+  const issueProof = browserProof !== heldProof;
   // The state parameter carries a random one-time value, never the return
-  // path: the path travels in its own short-lived HttpOnly cookie and is
-  // checked against the state on the way back (authCallback).
+  // path: each attempt's state is stored as its own row (state -> next +
+  // browser proof, 600s expiry) so a second sign-in start never overwrites
+  // the first one's proof. A failed write fails the start: no row, no proof,
+  // no handshake.
   const state = randomToken(16);
+  try {
+    const now = new Date();
+    await env.DB.prepare("DELETE FROM oauth_states WHERE expires_at <= ?")
+      .bind(now.toISOString())
+      .run();
+    await env.DB.prepare(
+      "INSERT INTO oauth_states (state, next, browser, created_at, expires_at) VALUES (?, ?, ?, ?, ?)",
+    )
+      .bind(state, next, browserProof, now.toISOString(), new Date(now.getTime() + 600000).toISOString())
+      .run();
+  } catch {
+    return html(
+      {
+        title: "Sign-in is temporarily unavailable",
+        body: "The sign-in handshake could not be recorded just now, so nothing was started. Please try again in a moment; the free tools keep working meanwhile.",
+        back: next,
+      },
+      503,
+    );
+  }
   const authUrl = new URL("https://accounts.google.com/o/oauth2/v2/auth");
   authUrl.searchParams.set("client_id", env.GOOGLE_CLIENT_ID);
   authUrl.searchParams.set("redirect_uri", `${originOf(request)}/api/auth/google/callback`);
@@ -491,6 +526,11 @@ function authStart(request, env) {
   const headers = new Headers({ Location: authUrl.toString(), "Cache-Control": "no-store" });
   headers.append("Set-Cookie", `shipsite_oauth_state=${state}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`);
   headers.append("Set-Cookie", `shipsite_oauth_next=${encodeURIComponent(next)}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=600`);
+  // The browser proof is only set when freshly issued, so a second sign-in
+  // start never rewrites an earlier attempt's proof.
+  if (issueProof) {
+    headers.append("Set-Cookie", `shipsite_oauth_browser=${browserProof}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=1800`);
+  }
   return new Response(null, { status: 302, headers });
 }
 
@@ -501,8 +541,10 @@ async function authCallback(request, env) {
   const url = new URL(request.url);
   const cookies = parseCookies(request);
   // The return path travels in its own short-lived cookie, never through
-  // Google, and is validated again here.
-  const next = sanitizeNext(cookies.shipsite_oauth_next);
+  // Google, and is validated again here. When this attempt's state row is
+  // consumed below, the row's recorded path (validated the same way) takes
+  // precedence over the cookie, which a browser may have dropped.
+  let next = sanitizeNext(cookies.shipsite_oauth_next);
   // The visitor cancelled or Google refused the request: say so plainly,
   // clear the handshake cookies, never surface the provider's raw message.
   if (url.searchParams.get("error")) {
@@ -518,11 +560,43 @@ async function authCallback(request, env) {
   }
   const code = url.searchParams.get("code");
   const state = url.searchParams.get("state");
-  const expectedState = cookies.shipsite_oauth_state ?? "";
-  // The state must be the random value this site handed out minutes ago: a
-  // mismatch means the link was forged, replayed or stale, and no session is
-  // ever created from one.
-  if (!code || !state || !expectedState || state !== expectedState) {
+  // Consume the attempt's own state row atomically before anything else:
+  // one DELETE ... RETURNING proves the state was issued by this site,
+  // unexpired and never used before, and removes it, so a replayed callback
+  // link cannot sign anyone in. The row also carries the attempt's own
+  // browser proof: the callback must hold the same proof cookie, so a second
+  // sign-in start in another tab (or a link copied to another browser) can
+  // never complete a different attempt's handshake.
+  let stateNext = null;
+  let stateOk = false;
+  if (hasDb(env) && state) {
+    try {
+      const row = await env.DB.prepare(
+        "DELETE FROM oauth_states WHERE state = ? AND expires_at > ? RETURNING next, browser",
+      )
+        .bind(state, new Date().toISOString())
+        .first();
+      if (
+        row &&
+        typeof row.next === "string" &&
+        typeof row.browser === "string" &&
+        row.browser &&
+        cookies.shipsite_oauth_browser === row.browser
+      ) {
+        stateOk = true;
+        stateNext = row.next;
+      }
+    } catch {
+      stateOk = false;
+    }
+  }
+  // This attempt's consumed row carries its own return path: prefer it.
+  if (stateNext) next = sanitizeNext(stateNext);
+  // The state must be one this site handed out minutes ago to this very
+  // browser, proved by the matching browser-proof cookie: a mismatch means
+  // the link was forged, replayed, stale or belongs to another attempt's
+  // handshake, and no session is ever created from one.
+  if (!code || !state || !stateOk) {
     return html(
       {
         title: "This sign-in link has expired",
