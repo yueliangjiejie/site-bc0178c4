@@ -5,6 +5,7 @@
 // (site default); Chinese sentences are still inferred with the Chinese hints.
 
 export type SiteSpec = {
+  action?: string;
   /** Industry id: drives the sample services and hero art */
   industry: IndustryId;
   brand: string;

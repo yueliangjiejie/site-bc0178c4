@@ -15,10 +15,10 @@ import {
   type PageUrlProblem,
 } from "@/lib/home-handoff";
 import "./site-extra.css";
+import Journey from "./Journey";
+import { initialPlan, type Plan } from "@/lib/builder/journey";
 
-// 首页。英文首页已改版为「许愿式建站 + GEO 获客」首屏：content.home.workspaces
-// 存在时渲染双工作区表单，输入经独立的一次性 sessionStorage 键（lib/home-handoff）
-// 交给原工作台；测算器整体后移为辅助段，保留 id="tool"（旧 /#tool 直达）。
+// 英文首页沿用 #tool 直达测算，详细电商费用表和需求书保留在 #full-cost。
 // 中文首页（zh-home.json）没有新字段，走原版式，不受影响。
 
 const BUILDER_PATH = "/builder/#tool";
@@ -201,6 +201,8 @@ export default function HomePage({ content, config }: NativeRouteProps) {
   const dateModified = (content as { dateModified?: string }).dateModified;
   const [calc, setCalc] = useState<CloudCalc | null>(null);
 
+  const [storePlan, setStorePlan] = useState<Plan>();
+  const [transfer, setTransfer] = useState<Plan>();
   type ResultInput = { bizType: string; market: string; aov: string; sku: string; orders: string };
   function handleResult(input: ResultInput) {
     const aov = Number(input.aov) || 0;
@@ -212,6 +214,7 @@ export default function HomePage({ content, config }: NativeRouteProps) {
     const market = (["us-ca", "eu", "sea"] as const).includes(input.market as "us-ca")
       ? (input.market as "us-ca" | "eu" | "sea")
       : "us-ca";
+    if (c.workspaces) setStorePlan({ ...initialPlan, biz: bizType, market, aov, sku, orders });
     const r = computeCost({ bizType, market, aov, sku, orders });
     const biz: Record<string, string> = { b2c: t.optB2c, b2b: t.optB2b, subscription: t.optSubscription };
     const mkt: Record<string, string> = { "us-ca": t.optUsCa, eu: t.optEu, sea: t.optSea };
@@ -282,34 +285,29 @@ export default function HomePage({ content, config }: NativeRouteProps) {
     );
   }
 
-  // 英文首页改版：双工作区首屏 + 获客说明段 + 辅助测算器段（id="tool"）。
   return (
     <>
       <a className="skip-link" href="#main">{t.skipLink}</a>
-      <SiteHeader config={config} />
       <main id="main">
-        <div className="container home-top">
-          <h1 className="home-title home-hero-title">
-            <span className="home-h1-line">{c.h1Line1 ?? content.h1}</span>{" "}
-            {c.h1Line2 ? <span className="home-h1-line home-h1-line2">{c.h1Line2}</span> : null}
-          </h1>
-          <p className="home-sub">{renderCopy(content.heroText)}</p>
-          <div className="home-workspaces">
-            <BuilderWorkspace ws={workspaces.builder} />
-            <GeoWorkspace ws={workspaces.geo} />
-          </div>
-        </div>
+        <Journey embedded transfer={transfer} />
         <div className="container sections">
-          <section id="tool" className="page-section home-calc">
+          <section id="full-cost" className="page-section home-calc">
             <h2>{c.calcHeading ?? "Cost calculator"}</h2>
             {dateModified ? (
               <p className="last-updated">{t.lastUpdated}: <time dateTime={dateModified}>{dateModified}</time></p>
             ) : null}
             <div className="home-tool">
               <BuildCostTool t={t} onResult={handleResult} />
+              {storePlan && <button className="btn btn-primary" onClick={() => setTransfer({...storePlan})}>Use these numbers in my site plan ↑</button>}
               <CloudProposal strings={t} calc={calc} calcReady={calc !== null} />
             </div>
           </section>
+          <details className="iwDetails">
+            <summary>More tools, cost guides & frequently asked questions</summary>
+            <div className="home-workspaces">
+              <BuilderWorkspace ws={workspaces.builder} />
+              <GeoWorkspace ws={workspaces.geo} />
+            </div>
           {c.howItWorks ? (
             <section className="page-section home-how">
               <h2>{c.howItWorks.title}</h2>
@@ -345,11 +343,12 @@ export default function HomePage({ content, config }: NativeRouteProps) {
             <h2>{t.faqHeading}</h2>
             <Faq items={content.faq ?? []} />
           </section>
+          </details>
           <section id="closing" className="page-section closing-cta">
             {c.closingText ? <p>{c.closingText}</p> : <p>{t.homeClosing}</p>}
             <div className="home-cta-row">
-              <a className="btn btn-primary" href={BUILDER_PATH}>{c.closingCta ?? t.homeClosingCta}</a>
-              <a className="btn btn-secondary" href={GEO_PATH}>{c.closingAlt ?? t.homeCtaGeo}</a>
+              <a className="btn btn-primary" href="#build">{c.closingCta ?? t.homeClosingCta}</a>
+              <a className="btn btn-secondary" href="#geo">{c.closingAlt ?? t.homeCtaGeo}</a>
             </div>
           </section>
         </div>
