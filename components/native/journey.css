@@ -48,7 +48,7 @@
 .iw .folio{display:grid;grid-template-columns:46% 60%;align-items:center;margin:7% 0 -3%}
 .iw .folio>span:first-child{font:400 clamp(19px,2.1vw,32px)/1.06 Georgia,serif;letter-spacing:-.05em}
 .iw .starter:last-child .folio>span:first-child{font-family:Arial,sans-serif;font-weight:700}
-.iw .folio svg{width:100%;height:auto}
+.iw .folio :is(svg,img){width:100%;height:auto;display:block}
 .iw .info{margin-top:12px;font-size:16px}
 .iw .cols{display:flex;gap:10px;margin:0 0 14px}
 .iw .cols>*{flex:1}
@@ -72,6 +72,7 @@
 .iw .preview .line{background:white;padding:12px 16px}
 .iw .preview button{padding:8px 10px}
 .iw .preview button[aria-pressed=true]{background:#e7f1e8}
+.iw .previewFrame{line-height:0}
 .iw iframe{display:block;width:100%;height:clamp(410px,calc(100vh - 194px),850px);margin:auto;background:white}
 .iw iframe.phone{max-width:375px}
 .iw .scores{display:flex;align-items:center;padding:15px;border-radius:12px;text-align:center}

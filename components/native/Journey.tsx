@@ -1,7 +1,8 @@
 "use client";
-import {useEffect,useMemo,useState} from 'react'
+import {useEffect,useMemo,useRef,useState} from 'react'
 import {landscape} from '@/lib/builder/landscape'
 import {poster} from '@/lib/builder/poster'
+import {previewDoc} from './preview-doc'
 import {estimate,examples,initialPlan,markets,types,channel,draftFrom,improve,type Plan} from '@/lib/builder/journey'
 import {renderSite} from '@/lib/builder/render'
 import type {SiteSpec} from '@/lib/builder/spec'
@@ -99,6 +100,18 @@ export default function Journey({embedded=false,transfer}:{embedded?:boolean;tra
   },[transfer])
   const cost=estimate(inputs)
   const html=useMemo(()=>draft?renderSite(draft,'en'):'',[draft])
+  const previewRef=useRef<HTMLDivElement>(null)
+  useEffect(()=>{
+    const host=previewRef.current
+    if(!host||!html)return
+    const frame=document.createElement('iframe')
+    frame.title='Site preview'
+    frame.className=phone?'phone':''
+    frame.setAttribute('sandbox','allow-scripts')
+    frame.setAttribute('srcdoc',previewDoc(html))
+    host.replaceChildren(frame)
+    return ()=>{host.replaceChildren()}
+  },[html,phone])
   const report=useMemo(()=>html?auditPage({html},labels):null,[html])
   const linked=!!draft?.booking
   function show(next:Stage,place?:Tab){
@@ -163,7 +176,7 @@ export default function Journey({embedded=false,transfer}:{embedded?:boolean;tra
   const gallery=<section className="gallery" id="examples"><div className="line"><h2>Explore starter sites</h2><span>Choose a site to customize <span aria-hidden>↘</span></span></div>
     <div className="starterGrid">{examples.map((ex,i)=><button key={ex.name} className="starter" onClick={()=>{setTab('build');if(draft){setPending(ex.brief);document.getElementById('tool')?.scrollIntoView({block:'center'})}else create(ex.brief)}}>
       <span className="cover" style={{background:ex.bg,color:ex.color}}><span className="mast"><strong>{['✳','✿','◈'][i]} {ex.name}</strong><span>About　 Contact ↗</span></span>
-      <span className="folio"><span>{ex.line}</span><span dangerouslySetInnerHTML={{__html:poster(ex.offer)}}/></span></span>
+      <span className="folio"><span>{ex.line}</span>{(()=>{const art=poster(ex.offer);return art?<img src={'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(art)} alt=""/>:null})()}</span></span>
       <span className="info">{ex.kind}<span>↗</span></span></button>)}</div></section>
   return <div className="iw">
     <header className="iwHead"><div>
@@ -249,7 +262,7 @@ export default function Journey({embedded=false,transfer}:{embedded?:boolean;tra
         </>}
         </div></div>
         <div className="preview"><div className="line"><b>Site preview</b><div><button aria-pressed={!phone} onClick={()=>setPhone(false)}>Desktop</button><button aria-pressed={phone} onClick={()=>setPhone(true)}>Mobile</button></div></div>
-          <iframe title="Site preview" sandbox="allow-scripts" className={phone?'phone':''} srcDoc={html.replace('<head>',`<head><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">`).replace('</body>',`<script>document.addEventListener("click",function(e){if(e.target.closest('a[href^="https:"],a[href^="mailto:"]'))e.preventDefault()})</script></body>`)}/>
+          <div ref={previewRef} className="previewFrame"/>
           <div className="line"><small>External actions are restricted in preview.</small><button onClick={()=>download('index.html',html)}>Download HTML ↓</button></div>
         </div>
       </div>
