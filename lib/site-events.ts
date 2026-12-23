@@ -38,35 +38,50 @@ function isProduction(): boolean {
   return process.env.NEXT_PUBLIC_BUILD_ENV === "production";
 }
 
-// 漏斗事件的环境标记（strategist 记录 strat-2026-12-11-d8301923）：
-// 每条事件都必须带 environment="production"，Worker 会把它并进
-// shipsite_events.props 存档，漏斗看板按它过滤。
-const EVENT_ENVIRONMENT = "production";
+// Explicit QA and automated visits must not be reported to external analytics.
+// Only remember an explicit QA flag in the current test tab; ordinary visitors
+// still have no tracking identifier or browser storage written by this helper.
+function measurementPrivacy(w: ShipsiteWindow): boolean {
+  const nav = w.navigator as Navigator & { globalPrivacyControl?: boolean; msDoNotTrack?: string };
+  return nav.doNotTrack === "1" || nav.doNotTrack === "yes" || nav.msDoNotTrack === "1" || nav.globalPrivacyControl === true || (w as Window & {doNotTrack?: string}).doNotTrack === "1";
+}
+
+function measurementTest(w: ShipsiteWindow, props: EventProps): boolean {
+  const marked = (x: unknown) => x === 1 || x === true || (typeof x === "string" && /^(1|true)$/i.test(x.trim()));
+  const tagged = new URLSearchParams(w.location.search).get("shipsite_test") === "1";
+  let remembered = false;
+  try {
+    if (tagged) w.sessionStorage.setItem("shipsite-test-session", "1");
+    remembered = w.sessionStorage.getItem("shipsite-test-session") === "1";
+  } catch { /* storage unavailable; explicit marker still works */ }
+  return !isProduction() || tagged || remembered || w.navigator.webdriver === true ||
+    [props.probe, props.test_mode, props.self_test, props.own_or_test, props.ownOrTest, props.is_test, props.qa_probe, props.synthetic, props.test].some(marked) ||
+    props.livemode === false || props.livemode === 0 || /^(false|0)$/i.test(String(props.livemode ?? "")) ||
+    [props.test_run_id, props.testRunId].some(x => typeof x === "string" && x.trim().length > 0) ||
+    /^(test|sandbox|preview)$/i.test(String(props.environment ?? props.mode ?? ""));
+}
 
 export function track(name: string, props: EventProps = {}): void {
   const w = win();
-  if (!w) return;
+  if (!w || measurementPrivacy(w)) return;
+  const test = measurementTest(w, props);
+  const environment = test ? "test" : "production";
+  // Never transmit QA run identifiers. This is anonymous event data only.
+  const clean = Object.fromEntries(Object.entries(props).filter(([k]) => !["test_run_id", "testRunId"].includes(k)));
+  const eventProps: EventProps = { ...clean, ...(test ? { probe: 1, test_mode: true } : {}) };
   try {
     w.__shipsiteEvents = w.__shipsiteEvents ?? [];
-    w.__shipsiteEvents.push({ name, path: pagePath(), at: new Date().toISOString(), environment: EVENT_ENVIRONMENT });
-  } catch {
-    /* 计数永不打断页面 */
-  }
-  if (isProduction() && typeof w.gtag === "function") {
-    try {
-      w.gtag("event", name, props);
-    } catch {
-      /* 忽略 */
-    }
+    w.__shipsiteEvents.push({ name, path: pagePath(), at: new Date().toISOString(), environment });
+  } catch { /* measurement never disrupts the page */ }
+  if (isProduction() && !test && typeof w.gtag === "function") {
+    try { w.gtag("event", name, eventProps); } catch { /* ignore vendor failure */ }
   }
   try {
-    const body = JSON.stringify({ name, path: pagePath(), props, sid: "", environment: EVENT_ENVIRONMENT });
+    const body = JSON.stringify({ name, path: pagePath(), props: eventProps, sid: "", environment });
     if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
       navigator.sendBeacon("/api/_site/events", new Blob([body], { type: "application/json" }));
     }
-  } catch {
-    /* 忽略 */
-  }
+  } catch { /* measurement never disrupts the page */ }
 }
 
 // —— 任务事件（每次页面加载一个 attempt；仪表盘按 attempt 归组）——
