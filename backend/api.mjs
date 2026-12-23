@@ -439,7 +439,12 @@ async function handleResultsWeek(request, env) {
   const since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
   try {
     const row = await env.DB.prepare(
-      "SELECT COUNT(*) AS n FROM shipsite_events WHERE name = 'task_complete' AND occurred_at >= ?",
+      `SELECT COUNT(*) AS n FROM shipsite_events WHERE name = 'task_complete' AND occurred_at >= ?
+      AND CASE WHEN json_valid(props) THEN
+        lower(COALESCE(CAST(json_extract(props, '$.probe') AS TEXT), '0')) NOT IN ('1','true')
+        AND lower(COALESCE(CAST(json_extract(props, '$.test_mode') AS TEXT), '0')) NOT IN ('1','true')
+        AND lower(COALESCE(CAST(json_extract(props, '$.environment') AS TEXT), 'production')) NOT IN ('test','sandbox','preview')
+      ELSE 0 END`,
     )
       .bind(since)
       .first();
