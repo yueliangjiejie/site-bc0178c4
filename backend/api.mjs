@@ -12,6 +12,7 @@
 // production route below passes none, so GET always answers {enabled:false}
 // and POST always answers 503 ai_disabled — nothing in a request (header,
 // path, query or body) can turn it on.
+import { payStatus, firstPurchase, refreshPayment, startCheckout, portal, webhook } from "./waffo.mjs";
 import { handleBuilderAI } from "./builder-ai.mjs";
 
 const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
@@ -121,8 +122,6 @@ const PLANS = {
     id: "pro-annual",
     name: "专业版（年付）",
     price_usd: 190,
-    intro_price_usd: 9,
-    intro_periods: 1,
     billing_period: "year",
     annual_of: "pro",
     limits: { cloud_proposals_per_month: 60, saved_plans: 100, card_fee_presets: null },
@@ -166,7 +165,7 @@ const PLAN_ALIASES = {
 
 const OFFERS = {
   intro_first_period: {
-    tier_ids: ["pro", "pro-annual"],
+    tier_ids: ["pro"],
     price_usd: 9,
     regular_price_usd: 19,
     periods: 1,
@@ -224,33 +223,23 @@ async function entitlementFor(env, session) {
   if (!session || !hasDb(env)) return null;
   try {
     const row = await env.DB.prepare(
-      "SELECT plan, status, current_period_end FROM shipsite_entitlements WHERE user_sub = ? ORDER BY updated_at DESC LIMIT 1",
+      "SELECT plan, status, current_period_end FROM shipsite_entitlements WHERE user_sub = ? AND status='active' AND current_period_end > ? ORDER BY current_period_end DESC LIMIT 1",
     )
-      .bind(session.sub)
+      .bind(session.sub, new Date().toISOString())
       .first();
     if (!row) return null;
     if (String(row.status ?? "") !== "active") return null;
     const end = String(row.current_period_end ?? "");
-    if (end && Date.parse(end) <= Date.now()) return null;
+    if (!tierFor(row.plan) || !(Date.parse(end) > Date.now())) return null;
     return row;
   } catch {
     return null;
   }
 }
 
-async function usedThisMonth(env, session) {
-  if (!session || !hasDb(env)) return { cloud_proposals_per_month: 0 };
-  try {
-    const since = new Date(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), 1)).toISOString();
-    const row = await env.DB.prepare(
-      "SELECT COUNT(*) AS n FROM cloud_proposals WHERE user_sub = ? AND created_at >= ?",
-    )
-      .bind(session.sub, since)
-      .first();
-    return { cloud_proposals_per_month: Number(row?.n ?? 0) };
-  } catch {
-    return { cloud_proposals_per_month: 0 };
-  }
+function availablePlans(env) {
+  const { enabled } = payStatus(env);
+  return Object.fromEntries(Object.values(PLANS).map(p => [p.id, enabled ? p : { ...p, checkout: "disabled" }]));
 }
 
 async function planPayload(request, env) {
@@ -264,8 +253,10 @@ async function planPayload(request, env) {
     signedIn: Boolean(session),
     user: session ? { sub: session.sub, email: session.email } : null,
     limits: tier.limits,
-    used: await usedThisMonth(env, session),
-    plans: PLANS,
+    used: { cloud_proposals_per_month: session ? await usageCount(env, session.sub, "", monthPeriod()) : 0 },
+    plans: availablePlans(env),
+    mode: payStatus(env).mode,
+    introEligible: !session || await firstPurchase(env.DB, session.sub),
     offers: OFFERS,
   };
 }
@@ -670,22 +661,6 @@ async function authLogout(request, env) {
   });
 }
 
-// Keys follow the environment the Worker runs in (wrangler.toml), never which
-// key happens to be present: the preview Worker charges with the PAYMENT_TEST_*
-// pair, the production Worker with the live PAYMENT_* pair.
-function isTestEnvironment(env) {
-  return String(env.SHIPSITE_ENVIRONMENT ?? "").toLowerCase() === "preview";
-}
-function paymentMerchant(env) {
-  return isTestEnvironment(env) ? env.PAYMENT_TEST_MERCHANT_ID : env.PAYMENT_MERCHANT_ID;
-}
-function paymentKey(env) {
-  return isTestEnvironment(env) ? env.PAYMENT_TEST_PRIVATE_KEY : env.PAYMENT_PRIVATE_KEY;
-}
-function paymentsConfigured(env) {
-  return Boolean(paymentMerchant(env) && paymentKey(env));
-}
-
 // The visitor's own extra requirements ride along with the summary. The model
 // may treat them as requirements but must not invent prices or sources around
 // them (PROPOSAL_SYSTEM already forbids that).
@@ -693,79 +668,6 @@ function withNotes(summary, body) {
   const notes = String(body?.notes ?? "").trim().slice(0, 600);
   if (!notes) return summary;
   return `${summary}\n\n补充要求（只作为要求，不改变摘要里的数字）：${notes}`;
-}
-
-// GET /api/pay/status — what checkout would charge with right now, read from
-// the environment, plus the project id Shipsite counts revenue by.
-function payStatus(env) {
-  return {
-    keysBound: paymentsConfigured(env),
-    mode: isTestEnvironment(env) ? "test" : "live",
-    provider: env.PAYMENT_PROVIDER ?? null,
-    project: env.SHIPSITE_PROJECT_ID ?? null,
-    products: [],
-  };
-}
-
-async function checkout(request, env) {
-  const url = new URL(request.url);
-  const plan = tierFor(url.searchParams.get("plan"));
-  if (!plan) return html({ title: "没有这个套餐", body: "这个链接指向的套餐不存在，请回到价格页重新选择。" }, 404);
-  const session = await readSession(request, env);
-  if (!session) {
-    const next = `/pricing/?plan=${encodeURIComponent(plan.id)}`;
-    return new Response(null, { status: 302, headers: { Location: `/api/auth/google/start?next=${encodeURIComponent(next)}`, "Cache-Control": "no-store" } });
-  }
-  if (!paymentsConfigured(env)) {
-    return html(
-      {
-        title: "结账还没有接通",
-        body: "你的账号已经登录，但站点的收款还没有接通，所以现在不能完成购买。这一段时间里，专业版的云端需求书先不扣你的钱；接通后我们会在这里直接进入结算页。",
-      },
-      503,
-    );
-  }
-  // Reaching the provider's hosted checkout needs the provider's signed
-  // request; the site's Worker holds the key for it. Until that call is in
-  // place the address says so in words rather than showing a raw error.
-  return html(
-    {
-      title: "结账暂时不可用",
-      body: "收款已经配置，但这次的结账请求没有完成。请稍后重试，或从联系页告诉我们，我们会手动为你开通。",
-    },
-    503,
-  );
-}
-
-async function portal(request, env) {
-  const session = await readSession(request, env);
-  if (!session) {
-    return new Response(null, { status: 302, headers: { Location: "/api/auth/google/start?next=%2Fpricing%2F", "Cache-Control": "no-store" } });
-  }
-  if (!paymentsConfigured(env)) {
-    return html(
-      {
-        title: "订阅管理还没有接通",
-        body: "站点的收款还没有接通，所以这里暂时不能自助取消订阅。需要取消或退款，请从联系页写信给我们，我们会按退款说明处理。",
-      },
-      503,
-    );
-  }
-  return html(
-    {
-      title: "订阅管理暂时不可用",
-      body: "这次的订阅管理请求没有完成。需要取消订阅或退款，请从联系页写信给我们，我们会按退款说明处理。",
-    },
-    503,
-  );
-}
-
-async function webhook(request, env) {
-  if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
-  if (!paymentsConfigured(env)) return json({ ok: false, error: "payment_not_configured" }, 503);
-  // A signed webhook is the only way a plan is granted; an unsigned body is
-  // never trusted.
-  return json({ ok: false, error: "signature_unverified" }, 400);
 }
 
 // The brief is written by the site's own text model. Without a key there is no
@@ -841,16 +743,6 @@ async function usageCount(env, accountId, visitorId, period) {
   } catch {
     return 0;
   }
-}
-
-async function usageBump(env, accountId, visitorId, period) {
-  if (!hasDb(env)) return;
-  await env.DB.prepare(
-    "INSERT INTO usage_counters (visitor_id, account_id, period, used, updated_at) VALUES (?, ?, ?, 1, ?) " +
-      "ON CONFLICT (visitor_id, account_id, period) DO UPDATE SET used = usage_counters.used + 1, updated_at = excluded.updated_at",
-  )
-    .bind(visitorId ?? "", accountId ?? "", period, new Date().toISOString())
-    .run();
 }
 
 function planForEntitlement(env, entitlement) {
@@ -937,7 +829,7 @@ async function expand(request, env) {
     periodKind = "daily_anonymous";
     offer = "pro";
   }
-  if (used >= limit) {
+  function exhausted() {
     return json(
       {
         ok: false,
@@ -951,6 +843,7 @@ async function expand(request, env) {
       headers,
     );
   }
+  if (used >= limit) return exhausted();
   // Document generation runs only on the dedicated LLM_API_KEY. It must never
   // fall back to the sampling key, so an anonymous proposal can never spend
   // the live-sampling budget.
@@ -989,10 +882,20 @@ async function expand(request, env) {
   const documentId = `doc_${crypto.randomUUID().replace(/-/g, "").slice(0, 20)}`;
   const at = new Date().toISOString();
   try {
-    await env.DB.prepare("INSERT INTO documents (id, account_id, visitor_id, text, created_at) VALUES (?, ?, ?, ?, ?)")
-      .bind(documentId, session ? session.sub : null, visitorId, text, at)
-      .run();
-    await usageBump(env, session ? session.sub : "", visitorId ?? "", period);
+    // Both statements run in one D1 transaction. Concurrent successes cannot
+    // save an extra document or charge for a document that failed to save.
+    const sub = session?.sub ?? "";
+    const visitor = visitorId ?? "";
+    const [saved] = await env.DB.batch([
+      env.DB.prepare("INSERT INTO documents (id, account_id, visitor_id, text, created_at) " +
+        "SELECT ?,?,?,?,? WHERE COALESCE((SELECT used FROM usage_counters WHERE account_id=? AND visitor_id=? AND period=?),0) < ?")
+        .bind(documentId, session?.sub ?? null, visitorId, text, at, sub, visitor, period, limit),
+      env.DB.prepare("INSERT INTO usage_counters (visitor_id,account_id,period,used,updated_at) " +
+        "SELECT ?,?,?,1,? WHERE EXISTS (SELECT 1 FROM documents WHERE id=?) " +
+        "ON CONFLICT (visitor_id,account_id,period) DO UPDATE SET used=used+1, updated_at=excluded.updated_at")
+        .bind(visitor,sub,period,at,documentId),
+    ]);
+    if (!saved.meta.changes) return exhausted();
   } catch {
     return json({ ok: false, error: "storage_unavailable" }, 503, headers);
   }
@@ -1039,6 +942,27 @@ async function expandUsage(request, env) {
     period: "daily_anonymous",
     anonymous_daily: PLANS.free.limits.anonymous_daily,
   });
+}
+
+async function documentHistory(request, env) {
+  const session = await readSession(request, env);
+  if (!session) return json({ error: "sign_in_required" }, 401);
+  const tier = planForEntitlement(env, await entitlementFor(env, session));
+  const studio = tier.id === "studio" || tier.id === "studio-annual";
+  if (request.method === "POST") {
+    if (!studio || request.headers.get("Origin") !== new URL(request.url).origin) return json({error:"forbidden"},403);
+    const body = await request.json().catch(() => null);
+    if (typeof body?.id !== "string" || typeof body.client !== "string" || body.client.length > 80)
+      return json({error:"invalid_label"},400);
+    const saved = await env.DB.prepare("INSERT OR REPLACE INTO document_clients (document_id,client) " +
+      "SELECT id, ? FROM documents WHERE account_id=? AND id=?").bind(body.client.trim(),session.sub,body.id).run();
+    return saved.meta.changes ? json({ok:true}) : json({error:"not_found"},404);
+  }
+  if (request.method !== "GET") return json({error:"method_not_allowed"},405);
+  const rows = await env.DB.prepare("SELECT d.id,d.created_at,c.client FROM documents d " +
+    "LEFT JOIN document_clients c ON c.document_id=d.id WHERE d.account_id=? ORDER BY c.client,d.created_at DESC")
+    .bind(session.sub).all();
+  return json({studio, documents:rows.results});
 }
 
 // GET /api/expand/:id：登录后属主取回自己的文档（合同 auth_required, owner-only）。
@@ -1094,9 +1018,11 @@ async function savedPlansRoute(request, env, rest) {
       return json({ ok: false, error: "invalid_json" }, 400);
     }
     const id = crypto.randomUUID();
-    await env.DB.prepare("INSERT INTO saved_plans (id, user_sub, name, payload, created_at) VALUES (?, ?, ?, ?, ?)")
-      .bind(id, session.sub, String(body?.name ?? "").slice(0, 120), JSON.stringify(body?.payload ?? {}).slice(0, 20000), new Date().toISOString())
+    const limit = planForEntitlement(env, await entitlementFor(env, session)).limits.saved_plans;
+    const saved = await env.DB.prepare("INSERT INTO saved_plans (id, user_sub, name, payload, created_at) SELECT ?, ?, ?, ?, ? WHERE ? IS NULL OR (SELECT COUNT(*) FROM saved_plans WHERE user_sub=?) < ?")
+      .bind(id, session.sub, String(body?.name ?? "").slice(0, 120), JSON.stringify(body?.payload ?? {}).slice(0, 20000), new Date().toISOString(), limit, session.sub, limit)
       .run();
+    if (!saved.meta.changes) return json({ ok: false, error: "plan_limit" }, 403);
     return json({ ok: true, id });
   }
   if (request.method === "DELETE" && rest) {
@@ -1601,8 +1527,9 @@ export async function handleApi(request, env) {
   if (path === "/api/pay/plan") return json(await planPayload(request, env));
   if (path === "/api/pay/status") return json(payStatus(env));
   if (path === "/api/plans") return json(await planPayload(request, env));
-  if (path === "/api/pay/checkout") return checkout(request, env);
-  if (path === "/api/pay/portal") return portal(request, env);
+  if (path === "/api/pay/checkout") return startCheckout(request, env, await readSession(request, env), tierFor(url.searchParams.get("plan")), html);
+  if (path === "/api/pay/refresh") return refreshPayment(request,env,await readSession(request,env));
+  if (path === "/api/pay/portal") return portal(env, await readSession(request, env), html);
   if (path === "/api/pay/webhook") return webhook(request, env);
   if (path === "/api/auth/config") {
     // Booleans only: a page asks whether sign-in and live sampling are wired
@@ -1621,7 +1548,10 @@ export async function handleApi(request, env) {
   if (path === "/api/auth/google/start") return authStart(request, env);
   if (path === "/api/auth/google/callback") return authCallback(request, env);
   if (path === "/api/auth/logout") return authLogout(request, env);
-  if (path === "/api/proposal") return proposal(request, env);
+  if (path === "/api/expand" || path === "/api/proposal") return expand(request, env);
+  if (path === "/api/expand/usage") return expandUsage(request, env);
+  if (path === "/api/expand/history") return documentHistory(request, env);
+  if (path.startsWith("/api/expand/")) return expandDocument(request, env, path.slice("/api/expand/".length));
   if (path === "/api/proposal/limits") {
     const payload = await planPayload(request, env);
     return json({ ok: true, limits: payload.limits, used: payload.used, paid: payload.paid, plan: payload.plan });
@@ -1632,7 +1562,7 @@ export async function handleApi(request, env) {
     const id = path.slice("/api/plans/".length);
     const plan = tierFor(id);
     if (!plan) return json({ ok: false, error: "not_found" }, 404);
-    return json({ ok: true, plan });
+    return json({ ok: true, plan: availablePlans(env)[plan.id] });
   }
   return json({ ok: false, error: "not_found" }, 404);
 }

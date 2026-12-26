@@ -3,15 +3,9 @@ import { Blocks, Faq, Mdx, type SectionShape } from "@/components/site/prose";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
 import { OBSERVED_AT } from "@/lib/cost-model";
 import { formatMessage, uiStringsFor } from "@/lib/ui-strings";
+import { BillingStatus, PlanCheckout } from "./PlanCheckout";
 import ResultsProof from "./ResultsProof";
 import "./site-extra.css";
-
-// 价格页：三张档卡并排（Free / Pro 月付 / Pro 年付），大字价格就是
-// 今天实付的价：月付卡大字「首月 US$9」、划线 US$19/月 写「之后」；年付卡
-// 大字折合月价 US$15.83，按年 US$190 与省 17% 并列。价格句原样排版，只调
-// 字号与划线，不改字。上线初期未接支付（free_first_entry_points）：付费档
-// 只作预告，页面上不放任何结账控件；接入支付后再在这里恢复直达结账的按钮。
-// 所有可见文案经 uiStringsFor(config.language)：英文路径出英文，/zh/ 出中文。
 
 type PlanItem = { title: string; body: string; checkout?: string };
 
@@ -79,29 +73,15 @@ export default function PricingPage({ content, config }: NativeRouteProps) {
             <section id={plansSection.id} className="page-section plans-section">
               {plansSection.title ? <h2>{plansSection.title}</h2> : null}
               {plansSection.body ? <p className="section-body"><Mdx text={plansSection.body} /></p> : null}
+              <BillingStatus zh={config.language === "zh"}>
               <ul className="plan-list">
                 {(plansSection.items ?? []).map((it) => {
-                  // 英文标题 Free / Pro / Pro, billed yearly / Studio /
-                  // Studio, billed yearly，中文标题 免费版 / 专业版 / 工作室版：
-                  // 免费卡按标题判别，其余都是付费档（Studio 如实显示「支付
-                  // 即将开放」，不误挂免费 CTA）。
-                  const paid = !/^(Free|免费版)/.test(it.title);
-                  // 每句提示整页只出现一次：月付/年付提示只挂在两张 Pro 卡上，
-                  // Studio 卡不重复渲染同一段文字。
-                  const isPro = /^Pro/.test(it.title) || it.title.includes("专业版");
-                  // 两张 Pro 卡同名（月付/年付），英文年付标题带
-                  // 「billed yearly」；中文同名卡没有「年付」二字，年付卡的
-                  // 正文以「按年一次支付」开头，按正文判别，避免两张卡各自
-                  // 渲染同一条「支付即将开放」提示（页面上同一事实只说一次）。
-                  const annual =
-                    it.title.includes("年付") ||
-                    it.title.includes("billed yearly") ||
-                    it.body.includes("按年一次支付") ||
-                    it.body.includes("paid once a year");
+                  const id = (it as PlanItem).checkout;
+                  const annual = id?.endsWith("-annual");
                   const { lead, sentence } = splitPriceSentence(it.body);
                   const [name, tag] = it.title.split(" · ");
                   return (
-                    <li key={it.title} className={`plan-card${annual ? " plan-recommended" : ""}`}>
+                    <li id={id} key={id ?? it.title} className={`plan-card${annual ? " plan-recommended" : ""}`}>
                       <h3 className="plan-name">{name}</h3>
                       {sentence ? (
                         <PriceLine sentence={sentence} intro={sentence.includes("首月") || sentence.includes("first month")} />
@@ -109,14 +89,8 @@ export default function PricingPage({ content, config }: NativeRouteProps) {
                         <p className="plan-price-line"><span className="price-big">{(tag ?? "").trim()}</span></p>
                       )}
                       {lead ? <p className="plan-body"><Mdx text={lead} /></p> : null}
-                      {paid ? (
-                        isPro ? (
-                          annual ? (
-                            <p className="plan-note">{t.planNoteSwitch}</p>
-                          ) : (
-                            <p className="plan-note">{t.planNoteComing}</p>
-                          )
-                        ) : null
+                      {id ? (
+                        <PlanCheckout id={id} zh={config.language === "zh"} closed={id === "pro" ? t.planNoteComing : ""} />
                       ) : (
                         <a className="btn btn-secondary plan-cta" href={config.language === "zh" ? "/zh/" : "/"}>{t.pricingFreeCta}</a>
                       )}
@@ -124,6 +98,7 @@ export default function PricingPage({ content, config }: NativeRouteProps) {
                   );
                 })}
               </ul>
+              </BillingStatus>
               <p className="plan-note">{formatMessage(t.pricingLastChecked, { date: OBSERVED_AT })}</p>
               {/* 报价旁的退款与取消说明（转化检查第 6 步「信任」）：措辞与
                   /refund/ 政策一致，完整条款链到政策页。 */}

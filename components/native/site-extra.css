@@ -135,7 +135,7 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 .plan-price-line { margin: 0; font-size: 15px; line-height: 1.5; color: var(--ink2); font-variant-numeric: tabular-nums; }
 .plan-price-line .price-big { font-size: 30px; font-weight: 700; line-height: 1.1; display: inline-block; margin-right: 2px; }
 .plan-price-line .price-mid { font-size: 17px; font-weight: 600; }
-.plan-price-line .price-after { color: var(--muted2); text-decoration: line-through; }
+.plan-price-line .price-after { color: var(--ink2); font-weight: 600; }
 .plan-body { margin: 0; font-size: 15px; line-height: 1.65; color: var(--ink2); }
 .plan-note { margin: 0; font-size: 13px; color: var(--muted2); }
 .plan-trust { margin: 14px 0 0; max-width: 780px; font-size: 13px; line-height: 1.7; color: var(--muted2); }

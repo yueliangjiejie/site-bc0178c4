@@ -11,7 +11,7 @@
     },
     {
       "label": "Upgrade to Pro",
-      "href": "/pricing/",
+      "href": "#plans",
       "primary": true
     }
   ],
@@ -27,18 +27,22 @@
         },
         {
           "title": "Pro",
-          "body": "US$9 for the first month, then US$19/month (regular price US$19/month). Recommended for sellers mid-decision who need batch estimates and want to verify every cost line's source."
+          "checkout": "pro",
+          "body": "New customers pay US$9 for the first month, then US$19/month. Recommended for sellers mid-decision who need batch estimates and want to verify every cost line's source."
         },
         {
           "title": "Pro, billed yearly",
+          "checkout": "pro-annual",
           "body": "Works out to US$15.83 a month, US$190 paid once a year, 17% less than monthly. Same features as monthly, for people committed long term."
         },
         {
           "title": "Studio",
+          "checkout": "studio",
           "body": "US$49/month. For build teams managing several sites at once and issuing requirements documents per client."
         },
         {
           "title": "Studio, billed yearly",
+          "checkout": "studio-annual",
           "body": "Works out to US$40.83 a month, US$490 paid once a year. Same features as monthly."
         }
       ]
@@ -108,7 +112,7 @@
   "faq": [
     {
       "question": "What counts as one document?",
-      "answer": "A cost-estimation result, an AI search audit report and a generated requirements document each count as 1. Each tier's monthly quota is governed by the comparison table above; when it runs out, sign in or upgrade to continue."
+      "answer": "Only successfully generated cloud requirements documents count. Cost estimates, GEO audits and failed requests do not use this quota. Each tier's monthly quota is governed by the comparison table above; when it runs out, sign in or upgrade to continue."
     },
     {
       "question": "How does the first-month offer work?",
