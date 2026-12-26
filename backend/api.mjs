@@ -12,7 +12,7 @@
 // production route below passes none, so GET always answers {enabled:false}
 // and POST always answers 503 ai_disabled — nothing in a request (header,
 // path, query or body) can turn it on.
-import { payStatus, firstPurchase, refreshPayment, startCheckout, portal, webhook } from "./waffo.mjs";
+import { payStatus, firstPurchase, needsPortal, refreshPayment, startCheckout, portal, webhook } from "./waffo.mjs";
 import { handleBuilderAI } from "./builder-ai.mjs";
 
 const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
@@ -250,6 +250,7 @@ async function planPayload(request, env) {
   return {
     paid: Boolean(entitlement),
     plan: entitlement ? tier.id : null,
+    subscription: !!entitlement || !!session && await needsPortal(env.DB, session.sub),
     signedIn: Boolean(session),
     user: session ? { sub: session.sub, email: session.email } : null,
     limits: tier.limits,
@@ -1543,7 +1544,7 @@ export async function handleApi(request, env) {
   if (path === "/api/auth/me") {
     const session = await readSession(request, env);
     const payload = await planPayload(request, env);
-    return json({ ok: true, signedIn: Boolean(session), user: payload.user, plan: payload.plan, paid: payload.paid, limits: payload.limits, used: payload.used });
+    return json({ ok: true, signedIn: Boolean(session), user: payload.user, plan: payload.plan, paid: payload.paid, subscription: payload.subscription, limits: payload.limits, used: payload.used });
   }
   if (path === "/api/auth/google/start") return authStart(request, env);
   if (path === "/api/auth/google/callback") return authCallback(request, env);

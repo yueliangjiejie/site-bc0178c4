@@ -135,9 +135,13 @@ for(const [index,tier] of ["pro","pro-annual","studio","studio-annual"].entries(
     mock.sub.status="canceling";
     assert.equal((await mock.notify("subscription.canceling",3)).status,200);
     assert.equal((await plan()).paid,true);
+    mock.sub.status="active";
     mock.sub.payments[1].isFullyRefunded=true;
     assert.equal((await mock.notify("refund.succeeded",4)).status,200);
     assert.equal((await plan()).paid,false);
+    assert.equal((await plan()).subscription,true);
+    assert.equal((await checkout()).status,409);
+    assert.equal((await api("pay/portal",env,account)).status,303);
     mock.sub.status="canceled";
     assert.equal((await mock.notify("subscription.canceled",5)).status,200);
     assert.equal((await plan()).paid,false);

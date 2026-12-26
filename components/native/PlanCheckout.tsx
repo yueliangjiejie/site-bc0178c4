@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 type Account = {
-  signedIn: boolean; paid: boolean; plan: string | null; mode: "test" | "live"; introEligible: boolean;
+  signedIn: boolean; subscription: boolean; paid: boolean; plan: string | null; mode: "test" | "live"; introEligible: boolean;
   limits: { cloud_proposals_per_month: number }; used: { cloud_proposals_per_month: number };
   plans: Record<string, { name: string; checkout: string; price_usd: number; intro_price_usd?: number }>;
 };
@@ -37,10 +37,13 @@ export function BillingStatus({ zh, children }: { zh: boolean; children: ReactNo
     <div aria-live="polite">
       {account?.mode === "test" && <p className="plan-note">{zh ? "Waffo 测试环境，仅用于模拟支付。" : "Waffo test mode. Simulated payments only."}</p>}
       {account?.signedIn && <History zh={zh} />}
-      {account?.signedIn && account.plans.pro.checkout === "enabled" && !account.paid && !pending && <a href="?payment=return">
+      {account?.signedIn && account.plans.pro.checkout === "enabled" && !account.subscription && !pending && <a href="?payment=return">
         {zh ? "已支付？核对订单" : "Already paid? Check order"}
       </a>}
       {pending && <p>{zh ? "正在核实付款。请勿重复支付，稍后刷新查看权益。" : "Checking payment. Please refresh later instead of paying again."}</p>}
+      {account?.subscription && !account.paid && <p>
+        {zh ? "当前无付费权益，请检查已有订阅的续费状态。" : "Paid access is inactive. Check your existing subscription before renewing."} <a href="/api/pay/portal">{zh ? "管理订阅" : "Manage subscription"}</a>
+      </p>}
       {account?.paid && <p>{zh ? "已开通" : "Active plan"} {label} · {zh ? "本月已用" : "Documents used this month"} {account.used.cloud_proposals_per_month}/{account.limits.cloud_proposals_per_month} · <a href="/api/pay/portal">{zh ? "管理订阅" : "Manage subscription"}</a></p>}
     </div>
     {children}
@@ -50,7 +53,7 @@ export function BillingStatus({ zh, children }: { zh: boolean; children: ReactNo
 export function PlanCheckout({ id, zh, closed }: { id: string; zh: boolean; closed: string }) {
   const account = useContext(Billing);
   const plan = account?.plans?.[id];
-  if (!account || account.paid) return null;
+  if (!account || account.subscription) return null;
   if (plan?.checkout !== "enabled") return closed ? <p className="plan-note">{closed}</p> : null;
   if (!account.signedIn) {
     const next = (zh ? "/zh/pricing/" : "/pricing/") + "#" + id;

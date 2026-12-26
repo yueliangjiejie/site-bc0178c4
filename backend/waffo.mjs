@@ -28,6 +28,12 @@ export function payStatus(env) {
   };
 }
 
+// Waffo can refund the latest payment without stopping the next renewal.
+export async function needsPortal(db, sub) {
+  return !!(await db.prepare("SELECT 1 FROM shipsite_orders WHERE user_sub=? AND status IN ('refunded','past_due') LIMIT 1")
+    .bind(sub).first());
+}
+
 export async function firstPurchase(db, sub) {
   return !(await db.prepare("SELECT 1 FROM shipsite_orders WHERE user_sub=? AND order_id IS NOT NULL LIMIT 1").bind(sub).first());
 }
@@ -53,6 +59,8 @@ export async function startCheckout(request, env, session, plan, html) {
   const id = crypto.randomUUID();
   const productId = products[plan.id];
   const db = env.DB;
+  if (await needsPortal(db,session.sub))
+    return html({title:"Manage your subscription",body:"Check the existing renewal before starting another subscription.",back:"/api/pay/portal"},409);
   const intro = plan.id === "pro" && await firstPurchase(db, session.sub);
   const amount = intro ? plan.intro_price_usd : plan.price_usd;
   const now = new Date().toISOString();
@@ -208,5 +216,5 @@ export function subscriptionState(order, sub, orderId) {
   // Waffo reports the pre-discount subtotal (19) and the payable total (9).
   if (amount?.currency !== "USD" || Number(amount.total) !== expected) return null;
   const refunded = last.isFullyRefunded;
-  return {status:refunded ? "refunded" : sub.status,access:!refunded && Date.parse(end)>Date.now(),end};
+  return {status:refunded && sub.status === "active" ? "refunded" : sub.status,access:!refunded && Date.parse(end)>Date.now(),end};
 }
