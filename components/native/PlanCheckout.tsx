@@ -36,6 +36,7 @@ export function BillingStatus({ zh, children }: { zh: boolean; children: ReactNo
   return <Billing.Provider value={pending ? null : account}>
     <div aria-live="polite">
       {account?.mode === "test" && <p className="plan-note">{zh ? "Waffo 测试环境，仅用于模拟支付。" : "Waffo test mode. Simulated payments only."}</p>}
+      {account?.signedIn && !account.paid && <p>{zh ? "免费版 · 本月已用" : "Free · Documents used this month"} {account.used.cloud_proposals_per_month}/{account.limits.cloud_proposals_per_month}</p>}
       {account?.signedIn && <History zh={zh} />}
       {account?.signedIn && account.plans.pro.checkout === "enabled" && !account.subscription && !pending && <a href="?payment=return">
         {zh ? "已支付？核对订单" : "Already paid? Check order"}
@@ -45,6 +46,7 @@ export function BillingStatus({ zh, children }: { zh: boolean; children: ReactNo
         {zh ? "当前无付费权益，请检查已有订阅的续费状态。" : "Paid access is inactive. Check your existing subscription before renewing."} <a href="/api/pay/portal">{zh ? "管理订阅" : "Manage subscription"}</a>
       </p>}
       {account?.paid && <p>{zh ? "已开通" : "Active plan"} {label} · {zh ? "本月已用" : "Documents used this month"} {account.used.cloud_proposals_per_month}/{account.limits.cloud_proposals_per_month} · <a href="/api/pay/portal">{zh ? "管理订阅" : "Manage subscription"}</a></p>}
+      {account?.paid && <a className="btn btn-primary" href={zh ? "/zh/#tool" : "/#full-cost"}>{zh ? "测算并生成需求书" : "Calculate and generate a document"}</a>}
     </div>
     {children}
   </Billing.Provider>;

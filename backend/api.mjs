@@ -611,7 +611,10 @@ async function authCallback(request, env) {
         { clearOAuth: true },
       );
     }
-    const session = await createSession(env, { sub, email });
+    // Keep Google account identifiers and real email addresses out of sandbox orders.
+    const alias = env.SHIPSITE_ENVIRONMENT === "preview" && env.DOCUMENT_AI
+      ? "qa-" + (await sha256Hex("indiewebdev-preview:" + sub)).slice(0, 32) : null;
+    const session = await createSession(env, alias ? { sub: alias, email: alias + "@example.com" } : { sub, email });
     const headers = new Headers({ Location: next, "Cache-Control": "no-store" });
     headers.append("Set-Cookie", `shipsite_session=${session.token}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=2592000`);
     // Readable hint: "this browser may hold a session", so pages only ask
@@ -845,36 +848,65 @@ async function expand(request, env) {
     );
   }
   if (used >= limit) return exhausted();
-  // Document generation runs only on the dedicated LLM_API_KEY. It must never
-  // fall back to the sampling key, so an anonymous proposal can never spend
-  // the live-sampling budget.
+  // Isolate preview inference from both production and the GEO sampling budget.
+  const previewAI = env.SHIPSITE_ENVIRONMENT === "preview" && env.DOCUMENT_AI;
   const key = String(env.LLM_API_KEY || "").trim();
-  if (!key) return json({ ok: false, error: "openrouter_not_connected" }, 503, headers);
+  if (!previewAI && !key) return json({ ok: false, error: "openrouter_not_connected" }, 503, headers);
   const base = String(env.LLM_BASE_URL || "https://openrouter.ai/api/v1").replace(/\/+$/, "");
-  const model = String(env.LLM_MODEL || "google/gemini-2.0-flash-001");
+  const model = previewAI ? "@cf/meta/llama-3.3-70b-instruct-fp8-fast" : String(env.LLM_MODEL || "google/gemini-2.0-flash-001");
   let text = "";
   try {
-    const upstream = await fetch(base + "/chat/completions", {
-      method: "POST",
-      headers: { "content-type": "application/json", authorization: "Bearer " + key },
-      body: JSON.stringify({
-        model,
-        temperature: 0.4,
-        max_tokens: 4000,
+    if (previewAI) {
+      if (new TextEncoder().encode(brief).length > 10000) return json({ok:false,error:"brief_too_long"},413,headers);
+      // Cap attempts across all preview users, including failures. This is separate from document usage.
+      const attempt = await env.DB.prepare(
+        "INSERT INTO usage_counters (visitor_id,account_id,period,used,updated_at) VALUES ('','',?,1,?) " +
+        "ON CONFLICT(visitor_id,account_id,period) DO UPDATE SET used=used+1,updated_at=excluded.updated_at WHERE used<6"
+      ).bind("preview-ai:" + dayPeriod(),new Date().toISOString()).run();
+      if (!attempt.meta.changes) return json({ok:false,error:"preview_ai_limit"},503,headers);
+      const rows = Array.isArray(payload.calc?.lines) ? payload.calc.lines.slice(0,80).map(String) : [];
+      const result = await previewAI.run(model, {
         messages: [
-          { role: "system", content: EXPAND_SYSTEM },
-          { role: "user", content: brief },
+          {role:"system",content:EXPAND_SYSTEM + "请用简体中文，控制在700字以内。小节标题不要编号。各项要求要能验收，明确补充要求。" +
+            (rows.length ? "预算区间与来源小节仅写【测算明细】，由系统插入原始数据。" : "")},
+          {role:"user",content:brief},
         ],
-      }),
-    });
-    if (!upstream.ok) return json({ ok: false, error: "model_failed", status: upstream.status }, 502, headers);
-    const data = await upstream.json().catch(() => null);
-    // An answer the model hit its token cap on is incomplete: refuse it instead
-    // of storing a half document, so the attempt never counts as a success.
-    if (String(data?.choices?.[0]?.finish_reason ?? "") === "length") {
-      return json({ ok: false, error: "answer_truncated" }, 502, headers);
+        temperature:0.2, max_tokens:2000,
+      });
+      text = String(result?.response ?? "").trim();
+      const headings = [...text.matchAll(/^ *[#*一二三四五1-5.、（）() ]*(站点范围|功能清单|技术要求|预算区间与来源|上线步骤)[*：: ]*$/gm)];
+      if (headings.map(h=>h[1]).join() !== "站点范围,功能清单,技术要求,预算区间与来源,上线步骤" ||
+          !/[。！？.!]$/.test(text) || result?.usage?.completion_tokens >= 2000) {
+        return json({ok:false,error:"incomplete_document"},502,headers);
+      }
+      const sections = headings.map((h,i) => text.slice(h.index+h[0].length,headings[i+1]?.index).trim());
+      if (sections.some(part=>!part) || sections.join("").length<200)
+        return json({ok:false,error:"incomplete_document"},502,headers);
+      if (rows.length) sections[3] = rows.join("\n");
+      text = headings.map((h,i) => h[1] + "\n" + sections[i]).join("\n\n");
+    } else {
+      const upstream = await fetch(base + "/chat/completions", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: "Bearer " + key },
+        body: JSON.stringify({
+          model,
+          temperature: 0.4,
+          max_tokens: 4000,
+          messages: [
+            { role: "system", content: EXPAND_SYSTEM },
+            { role: "user", content: brief },
+          ],
+        }),
+      });
+      if (!upstream.ok) return json({ ok: false, error: "model_failed", status: upstream.status }, 502, headers);
+      const data = await upstream.json().catch(() => null);
+      // An answer the model hit its token cap on is incomplete: refuse it instead
+      // of storing a half document, so the attempt never counts as a success.
+      if (String(data?.choices?.[0]?.finish_reason ?? "") === "length") {
+        return json({ ok: false, error: "answer_truncated" }, 502, headers);
+      }
+      text = String(data?.choices?.[0]?.message?.content ?? "").trim();
     }
-    text = String(data?.choices?.[0]?.message?.content ?? "").trim();
   } catch {
     return json({ ok: false, error: "model_unreachable" }, 502, headers);
   }
@@ -905,7 +937,7 @@ async function expand(request, env) {
       ok: true,
       document_id: documentId,
       text,
-      engine: "openrouter",
+      engine: previewAI ? "workers-ai" : "openrouter",
       model,
       at,
       used: used + 1,

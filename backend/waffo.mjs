@@ -23,7 +23,7 @@ export function payStatus(env) {
   const { test, products, configured, enabled } = settings(env);
   return {
     keysBound: configured, mode: test ? "test" : "live", provider: env.PAYMENT_PROVIDER ?? null,
-    project: env.SHIPSITE_PROJECT_ID ?? null, enabled, documentsReady: !!env.LLM_API_KEY?.trim(),
+    project: env.SHIPSITE_PROJECT_ID ?? null, enabled, documentsReady: !!(test && env.DOCUMENT_AI || env.LLM_API_KEY?.trim()),
     products: enabled ? plans.map(plan => ({ plan, productId: products[plan] })) : [],
   };
 }

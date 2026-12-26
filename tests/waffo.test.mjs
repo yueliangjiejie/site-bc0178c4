@@ -243,3 +243,63 @@ test("Free, Pro and Studio enforce their saved plan caps",async()=>{
   env.db.exec("UPDATE shipsite_entitlements SET current_period_end='2020-01-01'");
   assert.equal((await save()).status,403);
 });
+
+test("preview uses the document binding, preserves budget rows and meters only delivered documents",async()=>{
+  const line="Domain US$12, source: https://example.com/domain, retrieved 2026-12-01";
+  const body=JSON.stringify({calc:{biz:"小型工作室",lines:[line]}});
+  let calls=0;
+  const env={...fixture(),...sandbox,DOCUMENT_AI:{async run(model,input){
+    calls++;
+    assert.match(model,/^@cf\//);
+    assert.ok(input.max_tokens<=2000);
+    if(calls===1) return {response:"缺少小节".repeat(80)};
+    return {response:"站点范围\n"+"独立站".repeat(70)+"\n功能清单\n展示产品\n技术要求\n支持移动设备\n预算区间与来源\n错误报价\n上线步骤\n核实价格后发布。"};
+  }}};
+  const expand=()=>api("expand",env,{...account,method:"POST",body});
+  assert.equal((await (await api("pay/status",env)).json()).documentsReady,true);
+  assert.equal((await expand()).status,502);
+  assert.equal((await (await api("expand/usage",env,account)).json()).used,0);
+  const result=await (await expand()).json();
+  assert.equal(result.engine,"workers-ai");
+  assert.equal(result.used,1);
+  assert.ok(result.text.includes(line) && !result.text.includes("错误报价"));
+  assert.equal((await (await api("expand/"+result.document_id,env,account)).json()).text,result.text);
+  for(let i=0;i<4;i++) assert.equal((await expand()).status,200);
+  assert.equal((await expand()).status,503);
+  assert.equal(calls,6);
+  env.SHIPSITE_ENVIRONMENT="production";
+  assert.equal((await (await api("pay/status",env)).json()).documentsReady,false);
+  assert.equal((await expand()).status,503);
+  assert.equal(calls,6);
+});
+
+test("Google callback requires matching state and a verified account, then restores checkout",async t=>{
+  const env={...fixture(),...sandbox,DOCUMENT_AI:{},GOOGLE_CLIENT_ID:"test-id",GOOGLE_CLIENT_SECRET:"test-only"};
+  const next="/zh/pricing/#pro";
+  const start=await api("auth/google/start?next="+encodeURIComponent(next),env);
+  const location=new URL(start.headers.get("location"));
+  assert.equal(location.host,"accounts.google.com");
+  assert.equal(location.searchParams.get("redirect_uri"),origin+"/api/auth/google/callback");
+  const cookie=start.headers.getSetCookie().map(c=>c.split(";")[0]).join("; ");
+  const callback=state=>api("auth/google/callback?code=sample&state="+state,env,{headers:{cookie}});
+  assert.equal((await callback("expired")).status,400);
+  let verified=false;
+  t.mock.method(globalThis,"fetch",async (url,opts)=>{
+    if(url==="https://oauth2.googleapis.com/token"){
+      assert.equal(opts.body.get("redirect_uri"),location.searchParams.get("redirect_uri"));
+      return Response.json({access_token:"fixture"});
+    }
+    assert.equal(url,"https://openidconnect.googleapis.com/v1/userinfo");
+    return Response.json({sub:"sample-google-user",email:"buyer@example.com",email_verified:verified});
+  });
+  assert.equal((await callback(location.searchParams.get("state"))).status,403);
+  verified=true;
+  const success=await callback(location.searchParams.get("state"));
+  assert.equal(success.headers.get("location"),next);
+  const session=success.headers.getSetCookie().find(c=>c.startsWith("shipsite_session="));
+  assert.match(session,/HttpOnly; Secure; SameSite=Lax/);
+  const plan=await (await api("pay/plan",env,{headers:{cookie:session.split(";")[0]}})).json();
+  assert.ok(plan.signedIn && !plan.paid);
+  assert.match(plan.user.email,/^qa-[a-f0-9]{32}@example.com$/);
+  assert.equal(plan.limits.cloud_proposals_per_month,30);
+});

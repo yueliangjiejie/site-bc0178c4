@@ -42,6 +42,7 @@ export default function CloudProposal({
   const [notes, setNotes] = useState("");
   const [quota, setQuota] = useState<QuotaState | null>(null);
   const [hint, setHint] = useState("");
+  const [usage, setUsage] = useState("");
   const [copied, setCopied] = useState(false);
   const startRef = useRef<HTMLButtonElement | null>(null);
 
@@ -63,6 +64,7 @@ export default function CloudProposal({
       const data = (await res.json().catch(() => ({}))) as Record<string, unknown>;
       if (res.ok && data?.ok) {
         setText(String(data.text ?? ""));
+        setUsage(data.period === "monthly" ? String(data.used) + "/" + String(data.limit).split("/")[0] : "");
         setPhase("done");
         return;
       }
@@ -77,6 +79,11 @@ export default function CloudProposal({
       }
       if (res.status === 503 && (data?.error === "openrouter_not_connected" || data?.error === "api_key_missing")) {
         setPhase("not-connected");
+        return;
+      }
+      if (data?.error === "preview_ai_limit") {
+        setHint(t.proposalPreviewLimit);
+        setPhase("empty");
         return;
       }
       if (res.status === 400) {
@@ -231,7 +238,7 @@ export default function CloudProposal({
       {phase === "done" ? (
         <div className="proposal-doc-wrap">
           <p className="proposal-done" role="status">
-            {t.proposalDone}
+            {t.proposalDone}{usage && " · " + t.proposalUsed + " " + usage}
           </p>
           <div className="proposal-doc">{text}</div>
           <div className="proposal-doc-actions">
