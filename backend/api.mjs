@@ -864,26 +864,33 @@ async function expand(request, env) {
         "ON CONFLICT(visitor_id,account_id,period) DO UPDATE SET used=used+1,updated_at=excluded.updated_at WHERE used<6"
       ).bind("preview-ai:" + dayPeriod(),new Date().toISOString()).run();
       if (!attempt.meta.changes) return json({ok:false,error:"preview_ai_limit"},503,headers);
-      const rows = Array.isArray(payload.calc?.lines) ? payload.calc.lines.slice(0,80).map(String) : [];
+      const rows = Array.isArray(payload.calc?.lines) ? payload.calc.lines.map(v=>String(v).trim()).filter(Boolean).slice(0,80) : [];
+      // Use structured fields, never infer section boundaries from model punctuation.
+      const sections = {scope:"站点范围",features:"功能清单",technical:"技术要求",budget:"预算区间与来源",launch:"上线步骤"};
+      const keys = Object.keys(sections).filter(k=>k!=="budget" || !rows.length);
       const result = await previewAI.run(model, {
         messages: [
-          {role:"system",content:EXPAND_SYSTEM + "请用简体中文，控制在700字以内。小节标题不要编号。各项要求要能验收，明确补充要求。" +
-            (rows.length ? "预算区间与来源小节仅写【测算明细】，由系统插入原始数据。" : "")},
+          {role:"system",content:"你是跨境电商独立站的需求分析师。输出简体中文建站需求书，用 JSON 字符串字段返回各节正文，合计约600字。" +
+            "scope 写站点范围、目标市场和订单规模，features 逐条写功能和可操作的验收标准，technical 写移动端、库存和支付的技术要求，launch 写上线步骤。" +
+            "逐条覆盖用户补充要求，不要编造业务、价格或来源。各节内用换行分条，不要重复标题。" +
+            (rows.length ? "测算明细将由系统原样附上，不必重写预算。" : "budget 仅使用原文预算和来源，缺失时标明待确认。")},
           {role:"user",content:brief},
         ],
+        response_format:{type:"json_schema",json_schema:{type:"object",required:keys,
+          properties:Object.fromEntries(keys.map(k=>[k,{type:"string",description:sections[k]}]))}},
         temperature:0.2, max_tokens:2000,
       });
-      text = String(result?.response ?? "").trim();
-      const headings = [...text.matchAll(/^ *[#*一二三四五1-5.、（）() ]*(站点范围|功能清单|技术要求|预算区间与来源|上线步骤)[*：: ]*$/gm)];
-      if (headings.map(h=>h[1]).join() !== "站点范围,功能清单,技术要求,预算区间与来源,上线步骤" ||
-          !/[。！？.!]$/.test(text) || result?.usage?.completion_tokens >= 2000) {
-        return json({ok:false,error:"incomplete_document"},502,headers);
+      const parts = typeof result.response === "string" ? JSON.parse(result.response) : result.response;
+      for (const key of keys) {
+        if (typeof parts?.[key] === "string") parts[key] = parts[key].trim().replace(/^[:：]\s*/, "");
       }
-      const sections = headings.map((h,i) => text.slice(h.index+h[0].length,headings[i+1]?.index).trim());
-      if (sections.some(part=>!part) || sections.join("").length<200)
+      if (keys.some(k=>typeof parts?.[k]!=="string" || !parts[k]) ||
+          keys.map(k=>parts[k].trim()).join("").length<200 || result.usage?.completion_tokens>=2000)
         return json({ok:false,error:"incomplete_document"},502,headers);
-      if (rows.length) sections[3] = rows.join("\n");
-      text = headings.map((h,i) => h[1] + "\n" + sections[i]).join("\n\n");
+      const requested = String(payload.extra ?? "").trim();
+      if (requested && !parts.scope.includes(requested)) parts.scope += "\n补充要求　" + requested;
+      text = Object.entries(sections).map(([key,title]) =>
+        title + "\n" + (key==="budget" && rows.length ? rows.join("\n") : parts[key].trim())).join("\n\n");
     } else {
       const upstream = await fetch(base + "/chat/completions", {
         method: "POST",

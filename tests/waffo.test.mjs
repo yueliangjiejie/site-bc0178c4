@@ -246,14 +246,15 @@ test("Free, Pro and Studio enforce their saved plan caps",async()=>{
 
 test("preview uses the document binding, preserves budget rows and meters only delivered documents",async()=>{
   const line="Domain US$12, source: https://example.com/domain, retrieved 2026-12-01";
-  const body=JSON.stringify({calc:{biz:"小型工作室",lines:[line]}});
+  const body=JSON.stringify({calc:{biz:"小型工作室",lines:[line]},extra:"销售阳台园艺套装"});
   let calls=0;
   const env={...fixture(),...sandbox,DOCUMENT_AI:{async run(model,input){
     calls++;
     assert.match(model,/^@cf\//);
     assert.ok(input.max_tokens<=2000);
-    if(calls===1) return {response:"缺少小节".repeat(80)};
-    return {response:"站点范围\n"+"独立站".repeat(70)+"\n功能清单\n展示产品\n技术要求\n支持移动设备\n预算区间与来源\n错误报价\n上线步骤\n核实价格后发布。"};
+    assert.equal(input.response_format.type,"json_schema");
+    if(calls===1) return {response:{scope:"缺少小节".repeat(80)}};
+    return {response:{scope:": 独立站".repeat(70),features:"：\n展示产品",technical:"支持移动设备",budget:"错误报价",launch:"核实价格后发布。"}};
   }}};
   const expand=()=>api("expand",env,{...account,method:"POST",body});
   assert.equal((await (await api("pay/status",env)).json()).documentsReady,true);
@@ -262,6 +263,8 @@ test("preview uses the document binding, preserves budget rows and meters only d
   const result=await (await expand()).json();
   assert.equal(result.engine,"workers-ai");
   assert.equal(result.used,1);
+  assert.ok(result.text.includes("销售阳台园艺套装"));
+  assert.ok(result.text.includes("功能清单\n展示产品"));
   assert.ok(result.text.includes(line) && !result.text.includes("错误报价"));
   assert.equal((await (await api("expand/"+result.document_id,env,account)).json()).text,result.text);
   for(let i=0;i<4;i++) assert.equal((await expand()).status,200);
