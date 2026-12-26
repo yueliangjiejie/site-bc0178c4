@@ -673,7 +673,7 @@ const primary = {
   bldModContact: "Contact details",
   bldModInquiry: "Inquiry form",
   bldModulesHint: "Page data stays on this device only. The export is a static HTML file you host yourself, and the inquiry form ships with its button disabled — connect your own form backend before it can receive inquiries. The hero always stays.",
-  footerInlineNote: "Cost calculator and requirements-document tool — every calculation runs in your browser.",
+  footerInlineNote: "Estimate costs, build a draft and improve your website for AI search.",
   menuClose: "Close menu",
 
   // cost-roadmap (SaaS vs self-hosted cost calculator)

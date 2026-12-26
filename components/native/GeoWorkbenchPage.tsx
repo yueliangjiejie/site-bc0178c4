@@ -59,7 +59,7 @@ export default function GeoWorkbenchPage({ content, config }: NativeRouteProps) 
             <a href="#consultation">{zh ? "咨询" : "Consultation"}</a>
           </nav>
           <div className="geo-workbench" id="tool">
-            <GeoAuditTool t={t} />
+            <GeoAuditTool t={t} zh={zh} />
           </div>
           <p className="lede geo-shortanswer">
             <Mdx text={String(content.heroText ?? "")} />

@@ -76,7 +76,7 @@ export default function BuildCostTool({ t, onResult }: { t: UiStrings; onResult?
       if (el) el.focus();
       return;
     }
-    trackTaskStart(false);
+    trackTaskStart(false, {source: "full_cost"});
     setPhase("working");
     if (timer.current) window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => {
@@ -91,7 +91,7 @@ export default function BuildCostTool({ t, onResult }: { t: UiStrings; onResult?
       setUsedInput(input);
       setAdvice(parsed.bizType);
       setPhase("done");
-      trackTaskComplete();
+      trackTaskComplete({source: "full_cost"});
       onResult?.(input);
       try {
         const saved = window.localStorage.getItem(CHECKLIST_STORAGE_KEY);

@@ -68,7 +68,11 @@ export function track(name: string, props: EventProps = {}): void {
   const environment = test ? "test" : "production";
   // Never transmit QA run identifiers. This is anonymous event data only.
   const clean = Object.fromEntries(Object.entries(props).filter(([k]) => !["test_run_id", "testRunId"].includes(k)));
-  const eventProps: EventProps = { ...clean, ...(test ? { probe: 1, test_mode: true } : {}) };
+  const version = process.env.NEXT_PUBLIC_SHIPSITE_VERSION_ID;
+  const versionTag: EventProps = {};
+  if (version && /^git-[a-f0-9]{7,40}$/.test(version)) versionTag.release = version;
+  if (version && /^ver_[a-zA-Z0-9_.-]{1,124}$/.test(version)) versionTag.site_version_id = version;
+  const eventProps: EventProps = { ...clean, ...versionTag, ...(test ? { probe: 1, test_mode: true } : {}) };
   try {
     w.__shipsiteEvents = w.__shipsiteEvents ?? [];
     w.__shipsiteEvents.push({ name, path: pagePath(), at: new Date().toISOString(), environment });
@@ -79,8 +83,9 @@ export function track(name: string, props: EventProps = {}): void {
   try {
     const body = JSON.stringify({ name, path: pagePath(), props: eventProps, sid: "", environment });
     if (typeof navigator !== "undefined" && typeof navigator.sendBeacon === "function") {
-      navigator.sendBeacon("/api/_site/events", new Blob([body], { type: "application/json" }));
+      if (navigator.sendBeacon("/api/_site/events", new Blob([body], { type: "application/json" }))) return;
     }
+    void w.fetch("/api/_site/events", { method: "POST", keepalive: true, headers: { "Content-Type": "application/json" }, body }).catch(() => {});
   } catch { /* measurement never disrupts the page */ }
 }
 

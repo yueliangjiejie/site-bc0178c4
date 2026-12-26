@@ -279,11 +279,27 @@ async function handleContact(request, env) {
   } catch {
     return json({ ok: false, error: "invalid_json" }, 400);
   }
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) return json({ ok: false, error: "invalid_request" }, 400);
   const email = String(payload.email ?? "").trim();
   const message = String(payload.message ?? "").trim();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, error: "invalid_email" }, 400);
   if (message.length < 4) return json({ ok: false, error: "missing_message" }, 400);
   if (message.length > 8000) return json({ ok: false, error: "message_too_long" }, 400);
+  const consult = payload.service === "launch" || payload.service === "geo";
+  if (consult) {
+    const site = String(payload.website ?? "").trim();
+    const market = String(payload.market ?? "").trim();
+    if (!market || market.length > 200 || email.length > 200 ||
+        !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(payload.submissionId)) {
+      return json({ ok: false, error: "invalid_request" }, 400);
+    }
+    if (site || payload.service === "geo") {
+      const u = URL.canParse(site) ? new URL(site) : null;
+      if (!u || site.length > 300 || !/^https?:$/.test(u.protocol) || !u.hostname.includes(".") || u.username || u.password) {
+        return json({ ok: false, error: "invalid_website" }, 400);
+      }
+    }
+  }
   // The message is kept durably: D1 when the site has it bound, else the
   // site's own R2 bucket (this account is at its D1 database limit, so the
   // bucket is the store the site runs on -- see wrangler.toml). Either way
@@ -296,7 +312,7 @@ async function handleContact(request, env) {
       detail[key] = String(value).slice(0, 400);
     }
     const stored = JSON.stringify({ ...detail, email, message });
-    const id = `msg_${crypto.randomUUID().replace(/-/g, "").slice(0, 16)}`;
+    const id = consult ? "help_" + payload.submissionId : "msg_" + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
     const at = new Date().toISOString();
     if (hasDb(env)) {
       // D1 writes occasionally fail transiently (queue/lease hand-off), and a
@@ -307,7 +323,8 @@ async function handleContact(request, env) {
       for (let attempt = 1; attempt <= 2; attempt++) {
         try {
           await env.DB.prepare(
-            "INSERT INTO shipsite_contact_messages (id, path, payload, created_at) VALUES (?, ?, ?, ?)",
+            "INSERT INTO shipsite_contact_messages (id, path, payload, created_at) VALUES (?, ?, ?, ?)" +
+            (consult ? " ON CONFLICT(id) DO NOTHING" : ""),
           )
             .bind(id, String(payload.page ?? "").slice(0, 300), stored, at)
             .run();

@@ -253,6 +253,7 @@ export function track(name: string, props: Readonly<Record<string, unknown>> = {
   // Put attribution and exclusion fields ahead of optional tool details, only
   // after stripping disallowed identifiers and caller-provided versions.
   const tagged: Props = {};
+  if (typeof version === "string" && /^git-[a-f0-9]{7,40}$/.test(version)) tagged.release = version;
   if (typeof version === "string" && /^ver_[a-zA-Z0-9_.-]{1,124}$/.test(version)) tagged.site_version_id = version;
   for (const field of ["probe", "entrance", "attempt_id", "ref", "retry", "sample", "demo", "source", "offer_id", "variant", "moment", "plan_id"]) {
     const value = firstParty[field];

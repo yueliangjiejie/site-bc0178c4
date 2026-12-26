@@ -529,3 +529,34 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
   .home-ws-desc { display: none; }
   .home-ws textarea.home-ws-field { height: 4.2em; min-height: 0; }
 }
+
+/* Help requests are separate from the contact link in an exported draft. */
+.helpLink,.iw .helpLink,.services a,.serviceIntro a { cursor:pointer; font:600 15px/1.5 system-ui,sans-serif; color:#12614c; background:none; padding:0; border:0; text-decoration:underline; text-underline-offset:4px; }
+.helpLink:hover,.iw .helpLink:hover,.serviceIntro a:hover { color:#084635; text-decoration-thickness:2px; }
+.helpDialog { width:min(540px,94vw); max-height:90dvh; margin:auto; padding:clamp(18px,4vw,32px); color:#153f33; border:0; border-radius:22px; box-shadow:0 18px 100px #09271f40; overscroll-behavior:contain; }
+.helpDialog::backdrop { background:#0c302875; backdrop-filter:blur(4px); }
+.helpHead { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+.helpHead h2 { font:normal 30px/1.15 Georgia,serif; margin:0; }
+.helpHead button { cursor:pointer; font-size:24px; color:#123d33; border:none; background:#eff4ed; width:38px; height:38px; border-radius:50%; }
+.helpFields { margin:0; padding:0; border:0; min-width:0; display:grid; gap:12px; }
+.helpFields p,.helpDialog .geo-note-small,.reviewNote { font:14px/1.5 system-ui,sans-serif; margin:0; color:#405d52; }
+.helpFields .geo-err { color:#7e2626; }
+.helpFields :is(select,input,textarea) { max-width:100%; width:100%; box-sizing:border-box; font-size:16px; }
+.helpFields textarea { min-height:88px; }
+.helpModes { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; background:#eef3eb; border-radius:12px; }
+.helpModes button { font:600 14px/1.3 system-ui,sans-serif; cursor:pointer; color:#305448; background:transparent; border:0; border-radius:9px; padding:11px 4px; }
+.helpModes button[aria-pressed=true] { background:#15644e; color:white; }
+.reviewNote { background:#fff5d6; padding:9px 12px; border-radius:10px; }
+.serviceIntro { text-align:center; background:linear-gradient(165deg,#fbf8ea,#e6f0e6); color:#123d33; padding:clamp(32px,5vw,74px) 0 36px; }
+.serviceIntro .container { max-width:1140px; }
+.serviceIntro h1 { font:normal clamp(38px,5vw,68px)/1.06 Georgia,serif; letter-spacing:-.045em; max-width:15em; margin:10px auto 16px; text-wrap:balance; }
+.serviceIntro p { margin:0 auto; line-height:1.55; color:#426057; text-wrap:pretty; }
+.serviceIntro .serviceKicker,.services small { font:650 12px/1.5 system-ui,sans-serif; letter-spacing:.12em; }
+.services { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; text-align:left; margin:36px 0 20px; }
+.services article { display:flex; flex-direction:column; align-items:flex-start; border:1px solid #cedbcf; padding:clamp(20px,2.4vw,34px); border-radius:20px; background:#fffef9; }
+.services h2 { font:normal 28px/1.11 Georgia,serif; letter-spacing:-.025em; margin:22px 0 12px; }
+.services p { font-size:16px; padding-bottom:26px; margin:0 0 auto; }
+.services article:first-child { background:#124e40; color:white; }
+.services article:first-child :is(a,p,h2) { color:#fffef5; }
+.serviceIntro .serviceTerms { font-size:14px; margin:16px auto; }
+@media(max-width:780px){.services { grid-template-columns:1fr; margin-top:24px; }.services h2 { margin:12px 0 8px; }.services p { padding-bottom:16px; }}

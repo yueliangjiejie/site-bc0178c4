@@ -5,6 +5,7 @@ import { OBSERVED_AT } from "@/lib/cost-model";
 import { formatMessage, uiStringsFor } from "@/lib/ui-strings";
 import ResultsProof from "./ResultsProof";
 import "./site-extra.css";
+import HelpButton from "./HelpButton";
 
 // 价格页：三张档卡并排（Free / Pro 月付 / Pro 年付），大字价格就是
 // 今天实付的价：月付卡大字「首月 US$9」、划线 US$19/月 写「之后」；年付卡
@@ -63,7 +64,37 @@ export default function PricingPage({ content, config }: NativeRouteProps) {
       <a className="skip-link" href="#main">{t.skipLink}</a>
       <SiteHeader config={config} />
       <main id="main">
-        <div className="container doc-top">
+        {config.language === "en" ? (
+          <div className="serviceIntro">
+            <div className="container">
+              <p className="serviceKicker">PRICING &amp; SERVICES</p>
+              <h1>{content.h1}</h1>
+              <p>{content.heroText}</p>
+              <div className="services">
+                <article>
+                  <small>SELF-SERVE · FREE</small>
+                  <h2>Build it yourself</h2>
+                  <p>Estimate costs, create an editable draft and download the HTML. No sign-up needed.</p>
+                  <a href="/#build">Build my site →</a>
+                </article>
+                <article>
+                  <small>LAUNCH SUPPORT</small>
+                  <h2>Get your site live</h2>
+                  <p>Discuss hosting, domain setup and testing your contact button. A draft is enough to start.</p>
+                  <HelpButton source="pricing_launch" label="Ask about launching" launch />
+                </article>
+                <article>
+                  <small>GEO REVIEW</small>
+                  <h2>Improve an existing site</h2>
+                  <p>Choose one page. Get a prioritized plan for AI search, page edits and a follow-up check.</p>
+                  <HelpButton source="pricing_geo" label="Request a site review" />
+                </article>
+              </div>
+              <p className="serviceTerms">Expert help is scoped separately. Requesting a review doesn’t start a subscription or a charge.</p>
+              <a href="#plans">Compare tool plans ↓</a>
+            </div>
+          </div>
+        ) : <div className="container doc-top">
           <h1>{content.h1}</h1>
           <p className="lede"><Mdx text={content.heroText} /></p>
           {content.ctas?.length ? (
@@ -73,7 +104,7 @@ export default function PricingPage({ content, config }: NativeRouteProps) {
               ))}
             </div>
           ) : null}
-        </div>
+        </div>}
         <div className="container sections">
           {plansSection ? (
             <section id={plansSection.id} className="page-section plans-section">

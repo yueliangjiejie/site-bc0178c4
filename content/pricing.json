@@ -1,24 +1,16 @@
 {
-  "title": "Indie Web Dev Pricing: Free and Pro Tiers for the Store Cost Estimator",
-  "description": "The free tier estimates build costs for both the hosted-store and self-hosted routes; Pro generates more AI documents each month. First month US$9 for new customers, cancel anytime, secure payment by Waffo.",
-  "h1": "Indie Web Dev pricing: free and Pro tiers for the store cost estimator",
-  "heroText": "Our tools are for store owners and build teams comparing hosted stores against self-hosted WordPress. The free tier has no gate — start there; upgrade only when you need a higher quota.",
+  "title": "Website Builder Pricing, Launch Help & GEO Reviews | Indie Web Dev",
+  "description": "Build and export a draft for free. Compare tool plans, ask for launch help or request a review of your existing website for AI search.",
+  "h1": "Start free. Get help where you need it.",
+  "heroText": "Build at your own pace or talk to a specialist about your next step.",
   "ctas": [
-    {
-      "label": "Start estimating free",
-      "href": "/",
-      "primary": false
-    },
-    {
-      "label": "Upgrade to Pro",
-      "href": "/pricing/",
-      "primary": true
-    }
+    { "label": "Build my site", "href": "/#build", "primary": true },
+    { "label": "Compare tool plans", "href": "#plans", "primary": false }
   ],
   "sections": [
     {
       "id": "plans",
-      "title": "Plans",
+      "title": "Tool plans",
       "body": "All three tiers include cost estimation, the AI search audit and requirements-document generation; they differ only in monthly quota and billing. Work out the build costs of both the hosted and self-hosted routes first, then decide whether to pay.",
       "items": [
         {
