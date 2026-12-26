@@ -48,7 +48,7 @@
 .iw .folio{display:grid;grid-template-columns:46% 60%;align-items:center;margin:7% 0 -3%}
 .iw .folio>span:first-child{font:400 clamp(19px,2.1vw,32px)/1.06 Georgia,serif;letter-spacing:-.05em}
 .iw .starter:last-child .folio>span:first-child{font-family:Arial,sans-serif;font-weight:700}
-.iw .folio svg{width:100%;height:auto}
+.iw .folio img{display:block;width:100%;height:auto}
 .iw .info{margin-top:12px;font-size:16px}
 .iw .cols{display:flex;gap:10px;margin:0 0 14px}
 .iw .cols>*{flex:1}
