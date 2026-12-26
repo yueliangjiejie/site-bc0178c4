@@ -1,3 +1,4 @@
+import { poster } from "./poster";
 // 筑页 —— 站点渲染器（纯函数，预览与导出共用）。
 // renderSite(spec) 产出一个完整的、可脱离平台运行的 index.html：
 // 内联 CSS（响应式）、内联 JS（手机菜单）、内联 SVG（自绘插图），
@@ -302,7 +303,7 @@ export function renderSite(spec: SiteSpec, lang: RenderLang = "en"): string {
     ...(m.inquiry ? [{ href: "#inquiry", label: c.navInquiry }] : []),
     ...(faqs.length ? [{ href: "#faq", label: c.navFaq }] : []),
     ...(m.contact ? [{ href: "#contact", label: c.navContact }] : []),
-    { href: "#consult", label: c.navConsult },
+    ...(spec.action && !consultHref ? [] : [{ href: "#consult", label: spec.action || c.navConsult }]),
   ];
   const cta = m.contact ? "#contact" : m.inquiry ? "#inquiry" : null;
   const contactRows = ([
@@ -318,7 +319,18 @@ export function renderSite(spec: SiteSpec, lang: RenderLang = "en"): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(spec.seoTitle?.trim() || (spec.tagline ? `${spec.brand} — ${spec.tagline}` : spec.brand))}</title>
 <meta name="description" content="${esc(spec.seoDescription?.trim() || spec.description)}">
-<style>${PAGE_CSS(spec.colors)}</style>
+<style>${PAGE_CSS(spec.colors)}${spec.action ? `
+body{overflow-wrap:anywhere}
+.hero h1{font:500 clamp(2.2rem,5.6vw,4.2rem)/1.04 Georgia,serif;letter-spacing:-.045em;text-wrap:balance}
+.hero .tagline{display:none}
+.hero .art{box-shadow:none}
+.hero .meta-lines{margin-top:12px}
+.hero .meta-lines b{margin-right:6px}
+.cards:has(.card:only-child){grid-template-columns:1fr}
+.card:only-child{background:#ffffff8c;box-shadow:none}
+section.block{padding-top:22px}
+.top nav{flex-wrap:wrap}
+` : ""}</style>
 ${ld}
 </head>
 <body>
@@ -336,9 +348,9 @@ ${ld}
       spec.serviceArea?.trim() ? `<b>${esc(c.serviceAreaLabel)}</b>${esc(spec.serviceArea)}` : "",
       spec.audience?.trim() ? `<b>${esc(c.audienceLabel)}</b>${esc(spec.audience)}` : "",
     ].filter(Boolean).join("<br>")}</p>` : ""}
-    ${cta ? `<a class="btn" href="${cta}">${esc(c.heroCta)}</a>` : ""}
+    ${spec.action && consultHref ? `<a class="btn" href="${esc(consultHref)}">${esc(spec.action)}</a>` : cta ? `<a class="btn" href="${cta}">${esc(c.heroCta)}</a>` : ""}
   </div>
-  <div class="art">${heroArtSvg(spec.heroArt, spec.colors.accent, lang)}</div>
+  <div class="art">${(spec.action && poster(spec.services[0]?.name ?? "")) || heroArtSvg(spec.heroArt, spec.colors.accent, lang)}</div>
 </section>
 ${m.services ? `<section class="block" id="services">
   <h2>${esc(c.servicesHeading)}</h2>
@@ -368,11 +380,11 @@ ${faqs.length ? `<section class="block faq" id="faq">
   <h2>${esc(c.faqHeading)}</h2>
   ${faqs.map((f) => `<div class="qa"><h3>${esc(f.q)}</h3><p>${esc(f.a)}</p></div>`).join("\n  ")}
 </section>` : ""}
-<section class="block consult" id="consult">
+${spec.action && !consultHref ? "" : `<section class="block consult" id="consult">
   <h2>${esc(c.consultHeading)}</h2>
-  ${consultHref ? `<a class="btn" href="${esc(consultHref)}"${bookingUrl ? ' target="_blank" rel="noopener noreferrer"' : ""}>${esc(c.consultButton)}</a>` : ""}
-  <p class="note">${esc(consultNote)}</p>
-</section>
+  ${consultHref ? `<a class="btn" href="${esc(consultHref)}"${bookingUrl ? ' target="_blank" rel="noopener noreferrer"' : ""}>${esc(spec.action || c.consultButton)}</a>` : ""}
+  ${spec.action ? "" : `<p class="note">${esc(consultNote)}</p>`}
+</section>`}
 <footer>© ${new Date().getFullYear()} ${brand}</footer>
 <script>
 (function(){
