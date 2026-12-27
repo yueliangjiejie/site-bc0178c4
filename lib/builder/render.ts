@@ -1,3 +1,4 @@
+import {artFor, studioCss, type StudioSpec} from "./collection";
 import { poster } from "./poster";
 // 筑页 —— 站点渲染器（纯函数，预览与导出共用）。
 // renderSite(spec) 产出一个完整的、可脱离平台运行的 index.html：
@@ -249,9 +250,11 @@ footer{border-top:1px solid rgba(0,0,0,.08);padding:28px 24px;text-align:center;
 `;
 
 /** 生成完整独立站点 HTML —— 预览（iframe srcDoc）与导出（下载）共用。 */
-export function renderSite(spec: SiteSpec, lang: RenderLang = "en"): string {
+export function renderSite(spec: SiteSpec, lang: RenderLang = "en", studio?:{theme:number; id?:string; token?:string; plus?:boolean; shared?:boolean}): string {
   const c = CHROME[lang];
   const m = normalizeModules(spec);
+  const hosted = studio?.id && studio.token;
+  const cssColors = {background:safeColor(spec.colors.background,"#fffdf7"),text:safeColor(spec.colors.text,"#173e32"),accent:safeColor(spec.colors.accent,"#21573b")};
   const brand = esc(spec.brand || c.defaultBrand);
   const faqs = (spec.faqs ?? []).filter((f) => f.q.trim() && f.a.trim());
   const bookingUrl = safeHref(spec.booking?.url);
@@ -319,7 +322,7 @@ export function renderSite(spec: SiteSpec, lang: RenderLang = "en"): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(spec.seoTitle?.trim() || (spec.tagline ? `${spec.brand} — ${spec.tagline}` : spec.brand))}</title>
 <meta name="description" content="${esc(spec.seoDescription?.trim() || spec.description)}">
-<style>${PAGE_CSS(spec.colors)}${spec.action ? `
+<style>${PAGE_CSS(cssColors)}${spec.action ? `
 body{overflow-wrap:anywhere}
 .hero h1{font:500 clamp(2.2rem,5.6vw,4.2rem)/1.04 Georgia,serif;letter-spacing:-.045em;text-wrap:balance}
 .hero .tagline{display:none}
@@ -330,14 +333,14 @@ body{overflow-wrap:anywhere}
 .card:only-child{background:#ffffff8c;box-shadow:none}
 section.block{padding-top:22px}
 .top nav{flex-wrap:wrap}
-` : ""}</style>
+` : ""}${studio?studioCss(studio.theme):""}</style>
 ${ld}
 </head>
 <body>
 <header class="top">
   <a class="brand" href="#">${brand}</a>
   <button class="menu-btn" id="menu-btn" aria-label="${esc(c.menuOpenAria)}" aria-expanded="false">☰</button>
-  <nav id="site-nav" data-open="false">${nav.map((n) => `<a href="${n.href}">${n.label}</a>`).join("")}</nav>
+  <nav id="site-nav" data-open="false">${nav.map((n) => `<a href="${n.href}">${esc(n.label)}</a>`).join("")}</nav>
 </header>
 <section class="hero">
   <div>
@@ -348,9 +351,9 @@ ${ld}
       spec.serviceArea?.trim() ? `<b>${esc(c.serviceAreaLabel)}</b>${esc(spec.serviceArea)}` : "",
       spec.audience?.trim() ? `<b>${esc(c.audienceLabel)}</b>${esc(spec.audience)}` : "",
     ].filter(Boolean).join("<br>")}</p>` : ""}
-    ${spec.action && consultHref ? `<a class="btn" href="${esc(consultHref)}">${esc(spec.action)}</a>` : cta ? `<a class="btn" href="${cta}">${esc(c.heroCta)}</a>` : ""}
+    ${spec.action && consultHref ? `<a class="btn" href="${esc(consultHref)}">${esc(spec.action)}</a>` : cta ? `<a class="btn" href="${cta}">${esc(studio && spec.action || c.heroCta)}</a>` : ""}
   </div>
-  <div class="art">${(spec.action && poster(spec.services[0]?.name ?? "")) || heroArtSvg(spec.heroArt, spec.colors.accent, lang)}</div>
+  <div class="art">${studio ? artFor(studio.theme) : (spec.action && poster(spec.services[0]?.name ?? "")) || heroArtSvg(spec.heroArt, spec.colors.accent, lang)}</div>
 </section>
 ${m.services ? `<section class="block" id="services">
   <h2>${esc(c.servicesHeading)}</h2>
@@ -362,12 +365,13 @@ ${m.services ? `<section class="block" id="services">
 </section>` : ""}
 ${m.inquiry ? `<section class="block inquiry" id="inquiry">
   <h2>${esc(c.inquiryHeading)}</h2>
-  <form onsubmit="return false">
-    <div class="frow"><label for="iq-name">${esc(c.inquiryName)}</label><input id="iq-name" name="name" type="text" autocomplete="name"></div>
-    <div class="frow"><label for="iq-email">${esc(c.inquiryEmail)}</label><input id="iq-email" name="email" type="email" autocomplete="email"></div>
-    <div class="frow"><label for="iq-msg">${esc(c.inquiryMessage)}</label><textarea id="iq-msg" name="message" rows="4"></textarea></div>
-    <button type="submit" disabled aria-disabled="true">${esc(c.inquiryButton)}</button>
-    <p class="form-note">${esc(c.inquiryNote)}</p>
+  <form ${hosted?`method="post" action="/s/${esc(studio!.id!)}"`:'onsubmit="return false"'}>
+    ${hosted?`<input type="hidden" name="submission" value="${esc(hosted)}"><input hidden name="company_url" tabindex="-1" autocomplete="off"><p>Test site · Use fictional details and an example.com email. The site owner can read your test in their demo inbox.</p>`:""}
+    <div class="frow"><label for="iq-name">${esc(c.inquiryName)}</label><input id="iq-name" name="name" ${hosted?'required maxlength="80"':""} type="text" autocomplete="name"></div>
+    <div class="frow"><label for="iq-email">${esc(c.inquiryEmail)}</label><input id="iq-email" name="email" ${hosted?'required maxlength="200" placeholder="name@example.com"':""} type="email" autocomplete="email"></div>
+    <div class="frow"><label for="iq-msg">${esc(c.inquiryMessage)}</label><textarea id="iq-msg" name="message" ${hosted?'required maxlength="1800"':""} rows="4"></textarea></div>
+    <button type="submit" ${hosted?"":'disabled aria-disabled="true"'}>${esc(c.inquiryButton)}</button>
+    <p class="form-note">${hosted?"No email is sent in this preview.":studio?"The hosted form activates when you publish a test site.":esc(c.inquiryNote)}</p>
   </form>
 </section>` : ""}
 ${m.contact ? `<section class="block" id="contact">
@@ -385,8 +389,8 @@ ${spec.action && !consultHref ? "" : `<section class="block consult" id="consult
   ${consultHref ? `<a class="btn" href="${esc(consultHref)}"${bookingUrl ? ' target="_blank" rel="noopener noreferrer"' : ""}>${esc(spec.action || c.consultButton)}</a>` : ""}
   ${spec.action ? "" : `<p class="note">${esc(consultNote)}</p>`}
 </section>`}
-<footer>© ${new Date().getFullYear()} ${brand}</footer>
-<script>
+<footer>© ${new Date().getFullYear()} ${brand}${hosted && !studio?.plus?' · <a href="/studio/">Built with Indie Web Dev</a>':""}${hosted && studio?.shared?` · <a href="/studio/#remix=${esc(studio.id!)}">Use this template</a>`:""}</footer>
+${studio?"":`<script>
 (function(){
   var b=document.getElementById('menu-btn'),n=document.getElementById('site-nav');
   if(!b||!n)return;
@@ -399,7 +403,11 @@ ${spec.action && !consultHref ? "" : `<section class="block consult" id="consult
     if(e.target.tagName==='A'){n.setAttribute('data-open','false');b.setAttribute('aria-expanded','false');}
   });
 })();
-</script>
+</script>`}
 </body>
 </html>`;
+}
+
+export function renderHosted(spec:StudioSpec,id:string,plus:boolean,shared:boolean,token:string){
+  return renderSite(spec,"en",{theme:spec.theme,id,plus,shared,token});
 }

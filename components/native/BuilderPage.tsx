@@ -5,6 +5,7 @@
 // 草稿保存在 localStorage，可下载独立运行的 index.html。
 // 预览（iframe 沙箱）与导出共用 lib/builder/render.ts 的同一个渲染器。
 import { useEffect, useMemo, useRef, useState } from "react";
+import {openStudio} from "@/lib/builder/open-studio";
 import Link from "next/link";
 import { SiteHeader, SiteFooter } from "../site/SiteChrome";
 import { Blocks, Faq, Mdx, type SectionShape } from "../site/prose";
@@ -950,6 +951,7 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
                   </button>
                 </div>
                 {lang === "en" && <HelpButton source="builder_export" label="Help me launch" launch />}
+                {process.env.NEXT_PUBLIC_STUDIO_REVIEW==="1" && <button type="button" className="btn btn-secondary" onClick={()=>openStudio(spec)}>{lang==="zh"?"进入模板与发布预览":"Design & publish a test site ↗"}</button>}
                 <button type="button" className="btn btn-primary" onClick={downloadHtml}>
                   {t.bldDownload}
                 </button>

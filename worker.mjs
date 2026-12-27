@@ -1,3 +1,5 @@
+import { studio } from "./backend/studio.mjs";
+import { renderHosted } from "./lib/builder/render.ts";
 import { handleApi } from "./backend/api.mjs";
 
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
@@ -186,6 +188,16 @@ export default {
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const apiUrl = new URL(request.url);
+    if (env.SHIPSITE_ENVIRONMENT === "preview" && env.STUDIO_REVIEW === "1") {
+      if (apiUrl.pathname === "/api/studio" || apiUrl.pathname.startsWith("/s/")) {
+        return studio(request,env,renderHosted);
+      }
+      // The isolated review version must never start a checkout, send mail or consume model quota.
+      if (apiUrl.pathname === "/api/_site/events") return Response.json({ok:true});
+      if (apiUrl.pathname.startsWith("/api/") && !["/api/builder-ai","/api/geo-fetch"].includes(apiUrl.pathname)) {
+        return Response.json({ok:false,enabled:false,sampling_ready:false,sign_in_ready:false,error:"review_only"},{status:403});
+      }
+    }
     if (apiUrl.pathname === "/api" || apiUrl.pathname.startsWith("/api/")) {
       // An unpromoted production version shares the live DB. Do not expose it via preview URLs.
       if (env.SHIPSITE_ENVIRONMENT === "production" && apiUrl.hostname.endsWith(".workers.dev") &&

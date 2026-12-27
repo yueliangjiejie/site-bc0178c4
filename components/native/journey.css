@@ -150,3 +150,5 @@
   .iw .iwHead .outline{padding:9px}
   .iw .helpStrip{font-size:13px;gap:2px 8px;padding:8px}
 }
+.iw .studioLink{display:inline-flex;margin-top:16px;padding:10px 17px;background:#fffdf3;border:1px solid #44634e66;border-radius:22px;color:#153f33;font-weight:600;text-decoration:none}
+.iw .studioLink:hover{background:#dff2d5}

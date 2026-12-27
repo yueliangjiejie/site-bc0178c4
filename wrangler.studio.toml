@@ -1,0 +1,28 @@
+main = "worker.mjs"
+compatibility_date = "2026-07-01"
+compatibility_flags = ["nodejs_compat"]
+[env.preview]
+name = "shipsite-site-prj-ac77d2f9-172-site-bc0178c4-preview"
+workers_dev = true
+
+[env.preview.assets]
+directory = "dist"
+binding = "ASSETS"
+run_worker_first = true
+not_found_handling = "404-page"
+
+[env.preview.observability]
+enabled = true
+
+[env.preview.version_metadata]
+binding = "CF_VERSION_METADATA"
+
+[env.preview.vars]
+NEXT_PUBLIC_SITE_URL = "https://prj-ac77d2f9-172-site-bc0178c4.shipsite-preview.dev"
+SHIPSITE_ENVIRONMENT = "preview"
+SHIPSITE_PROJECT_ID = "prj_ac77d2f9-172"
+STUDIO_REVIEW = "1"
+
+[[env.preview.r2_buckets]]
+binding = "MESSAGES"
+bucket_name = "site-bc0178c4-preview"
