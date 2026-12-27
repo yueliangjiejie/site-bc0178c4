@@ -249,7 +249,7 @@ const zh = {
   // 专业版入门口径（合同 offer intro_first_period）与限制卡的措辞
   offerButton: "用 AI 写成完整需求书 — 首月 US$9",
   proposalCopied: "已复制",
-  offerTerms: "今天收 US$9，次月起 US$19/月，随时可取消",
+  offerTerms: "新客户首月 US$9，之后按 US$19/月续订，随时可取消",
   unitProposals: "份需求书/月",
   limitFreeLabel: "免费版",
   limitPaidLabel: "专业版（月付）",
@@ -737,7 +737,7 @@ const primary = {
   // Pro entry wording (contract offer intro_first_period) and limits card
   offerButton: "Turn it into a full requirements document with AI — US$9 first month",
   proposalCopied: "Copied",
-  offerTerms: "US$9 today, then US$19/month — cancel anytime",
+  offerTerms: "New customers pay US$9 for the first month, then US$19/month. Cancel anytime.",
   unitProposals: "documents/month",
   limitFreeLabel: "Free",
   limitPaidLabel: "Pro (monthly)",

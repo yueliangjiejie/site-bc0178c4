@@ -86,7 +86,12 @@ binding = "CF_VERSION_METADATA"
 
 [env.production.vars]
 DOCUMENT_MODEL = "glm-4.7-flash"
-WAFFO_LIVE_ENABLED = "false"
+WAFFO_LIVE_ENABLED = "true"
+# WAFFO_LIVE_INTRO_COUPON is bound separately as an encrypted production secret.
+WAFFO_LIVE_PRO = "PROD_2dmWdLhylAR0wkqN7NnWZf"
+WAFFO_LIVE_PRO_ANNUAL = "PROD_0ToTepCM8iFazRQNcOKvF4"
+WAFFO_LIVE_STUDIO = "PROD_4m0AhVCbuU2wIOPO9gbB1Q"
+WAFFO_LIVE_STUDIO_ANNUAL = "PROD_0XNMmphyTi5d9Iw349k872"
 NEXT_PUBLIC_SITE_URL = "https://indiewebdev.com"
 SHIPSITE_ENVIRONMENT = "production"
 SHIPSITE_PROJECT_ID = "prj_ac77d2f9-172"

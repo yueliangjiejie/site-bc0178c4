@@ -44,7 +44,7 @@
           "path": "/pricing/",
           "contentKey": "zh-pricing",
           "title": "Pricing: Free & Pro Plans for the Store Cost Calculator — Indie Web Dev",
-          "description": "The free plan estimates both hosted-store and self-hosted costs; Pro generates more AI documents every month. US$9 first month for new customers, cancel anytime, secure payment via Stripe.",
+          "description": "The free plan estimates both hosted-store and self-hosted costs; Pro generates more AI documents every month. US$9 first month for new customers, cancel anytime, secure payment via Waffo.",
           "index": true,
           "navLabel": "价格",
           "translates": "/pricing/",
@@ -273,7 +273,7 @@
       "path": "/pricing/",
       "contentKey": "pricing",
       "title": "Pricing: Free & Pro Plans for the Store Cost Calculator — Indie Web Dev",
-      "description": "The free plan estimates both hosted-store and self-hosted costs; Pro generates more AI documents every month. US$9 first month for new customers, cancel anytime, secure payment via Stripe.",
+      "description": "The free plan estimates both hosted-store and self-hosted costs; Pro generates more AI documents every month. US$9 first month for new customers, cancel anytime, secure payment via Waffo.",
       "index": true,
       "canonical": "/pricing/",
       "navLabel": "Pricing",
@@ -287,7 +287,7 @@
       "designIrHash": "dbc9efbc99f12def2c41fd4276081a9c683f5e214852bc3de0dd92cf91f363e7",
       "requiredStates": [
         "plans_ready",
-        "checkout_unavailable_or_removed"
+        "checkout_enabled"
       ],
       "requiredActions": [
         "inspect_plan_limits",
@@ -1327,9 +1327,9 @@
       "Expand the current cost estimate into a brief you can send straight to a vendor or developer — site scope, feature list, technical requirements, budget range and launch steps — keeping every price constant's source and retrieval date."
     ],
     "requiresAuth": true,
-    "requiresBilling": false
+    "requiresBilling": true
   },
-  "publicSalesAllowed": false,
+  "publicSalesAllowed": true,
   "runtimePrivacy": {
     "analytics": "aggregate",
     "requiresConsent": false
@@ -1501,12 +1501,6 @@
   "footerNoteEn": "Indie Web Dev is independent. It is not affiliated with or endorsed by Shopify, Shoplazza, SHOPLINE, WordPress or any site-building vendor; results are estimates, not quotes from any vendor.",
   "contactEmail": "hello@indiewebdev.com",
   "attribution": false,
-  "freeFirstLaunch": {
-    "reason": "accounts_missing",
-    "deferred": [
-      "google_sign_in"
-    ]
-  },
   "analyticsTags": {
     "ga4": "G-N1ERGSEKG7",
     "clarity": "zuap8i2rk9",

@@ -29,10 +29,12 @@ type Phase = "empty" | "loading" | "done" | "not-connected" | "quota" | "error";
 // 弹标准 LimitCard（免费档→专业版卡，专业版→工作室卡）。密钥未接通时如实显示
 // 「暂未接通」，给重试与先导出测算两条路，绝不输出模板假文档（memory 2026-12-02）。
 export default function CloudProposal({
+  pricingHref,
   strings: t,
   calc,
   calcReady,
 }: {
+  pricingHref: string;
   strings: UiStrings;
   calc: CloudCalc | null;
   calcReady: boolean;
@@ -120,22 +122,20 @@ export default function CloudProposal({
     URL.revokeObjectURL(url);
   }
 
-  // 免费首launch（site-config freeFirstLaunch，publicSalesAllowed=false）：
-  // 不渲染任何结账控件，额度卡按钮链到价格页；Paywall 对非结账 href 不打
-  // 结账属性标记。支付接通后把 href 换回结账地址即可自动带上。
+  // Subscription checkout requires a signed-in POST from the pricing page.
   const proOffer: PaywallOffer = {
     id: "pro-intro",
     tierId: "pro",
     button: t.offerButton,
     terms: t.offerTerms,
-    href: "/pricing/",
+    href: pricingHref + "#pro",
   };
   const studioOffer: PaywallOffer = {
     id: "studio-monthly",
     tierId: "studio",
     button: t.offerStudioButton,
     terms: t.offerStudioTerms,
-    href: "/pricing/",
+    href: pricingHref + "#studio",
   };
 
   const quotaUnit = quota && quota.period === "daily_anonymous" ? t.unitPerDay : t.unitProposals;

@@ -254,7 +254,7 @@ export default function HomePage({ content, config }: NativeRouteProps) {
             </div>
             <div className="home-tool" id="tool">
               <BuildCostTool t={t} onResult={handleResult} />
-              <CloudProposal strings={t} calc={calc} calcReady={calc !== null} />
+              <CloudProposal pricingHref={config.language === "zh" ? "/zh/pricing/" : "/pricing/"} strings={t} calc={calc} calcReady={calc !== null} />
             </div>
             <p className="hero-intro">{renderCopy(content.heroText)}</p>
             <div className="hero-ctas">
@@ -299,7 +299,7 @@ export default function HomePage({ content, config }: NativeRouteProps) {
             <div className="home-tool">
               <BuildCostTool t={t} onResult={handleResult} />
               {storePlan && <button className="btn btn-primary" onClick={() => setTransfer({...storePlan})}>Use these numbers in my site plan ↑</button>}
-              <CloudProposal strings={t} calc={calc} calcReady={calc !== null} />
+              <CloudProposal pricingHref={config.language === "zh" ? "/zh/pricing/" : "/pricing/"} strings={t} calc={calc} calcReady={calc !== null} />
             </div>
           </section>
           <details className="iwDetails">
