@@ -20,6 +20,7 @@ import {
   type GeoGroup,
   type GeoReport,
 } from "@/lib/geo-audit";
+import HelpButton from "./HelpButton";
 import { trackExport, trackTaskComplete, trackTaskStart } from "@/lib/site-events";
 import { HOME_GEO_HANDOFF_KEY } from "@/lib/home-handoff";
 
@@ -55,7 +56,7 @@ function loadArchive(): ArchiveEntry[] {
 
 const URL_LIKE = /^(https?:\/\/)?[^\s/:]+\.[^\s/:]+(:\d+)?(\/\S*)?$/i;
 
-export default function GeoAuditTool({ t }: { t: UiStrings }) {
+export default function GeoAuditTool({ t, zh }: { t: UiStrings; zh?: boolean }) {
   const [url, setUrl] = useState("");
   const [htmlText, setHtmlText] = useState<string>(SAMPLE_PAGE_HTML);
   const [phase, setPhase] = useState<Phase>("empty");
@@ -99,7 +100,7 @@ export default function GeoAuditTool({ t }: { t: UiStrings }) {
       setCurrent({ report, label });
       setNotice(noticeText);
       setPhase("success");
-      trackTaskComplete();
+      trackTaskComplete({source:"geo_workbench"});
       try {
         const list = loadArchive();
         const entry: ArchiveEntry = {
@@ -137,7 +138,7 @@ export default function GeoAuditTool({ t }: { t: UiStrings }) {
 
     if (rawUrl) {
       if (URL_LIKE.test(rawUrl)) {
-        trackTaskStart(false);
+        trackTaskStart(false, {source:"geo_workbench"});
         setPhase("loading");
         try {
           const res = await fetch(`/api/geo-fetch?url=${encodeURIComponent(rawUrl)}`);
@@ -186,7 +187,7 @@ export default function GeoAuditTool({ t }: { t: UiStrings }) {
       }
       if (rawUrl.length > 200 || rawUrl.includes("\n")) {
         // 网址栏里粘的是整段正文：按文本体检（同一套可引用性检查）
-        trackTaskStart(false);
+        trackTaskStart(false, {source:"geo_workbench"});
         const report = auditPage({ text: rawUrl }, t);
         finish(report, t.geoTextTarget, t.geoTextMode);
         return;
@@ -197,7 +198,7 @@ export default function GeoAuditTool({ t }: { t: UiStrings }) {
     }
 
     if (pasted) {
-      trackTaskStart(false);
+      trackTaskStart(false, {source:"geo_workbench"});
       const report = auditPage({ html: pasted }, t);
       finish(report, report.title || t.geoReportLabel, "");
     }
@@ -385,6 +386,8 @@ export default function GeoAuditTool({ t }: { t: UiStrings }) {
                 </div>
               </div>
 
+              {!zh && <HelpButton source="geo_report" label="Get help fixing this page"
+                website={report.finalUrl} issues={fixItems.map(({ item }) => item.label)} />}
               <div className="geo-firstfixes">
                 <h3>{t.geoFirstFixes}</h3>
                 {fixItems.length === 0 ? (

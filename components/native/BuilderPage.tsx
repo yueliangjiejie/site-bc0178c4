@@ -31,6 +31,7 @@ import { track, trackExport } from "@/lib/site-events";
 import { HOME_BUILDER_HANDOFF_KEY } from "@/lib/home-handoff";
 import { uiStringsFor } from "@/lib/ui-strings";
 import "./builder.css";
+import HelpButton from "./HelpButton";
 import "./site-extra.css";
 
 const DRAFT_KEY = "zhuye.drafts.v1";
@@ -948,6 +949,7 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
                     {t.bldMobile}
                   </button>
                 </div>
+                {lang === "en" && <HelpButton source="builder_export" label="Help me launch" launch />}
                 <button type="button" className="btn btn-primary" onClick={downloadHtml}>
                   {t.bldDownload}
                 </button>

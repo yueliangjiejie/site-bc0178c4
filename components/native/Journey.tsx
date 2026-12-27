@@ -9,6 +9,8 @@ import {reviseDraft} from '@/lib/builder/revise'
 import {auditPage,reportToMarkdown,type GeoReport} from '@/lib/geo-audit'
 import {uiStringsFor} from '@/lib/ui-strings'
 import {HOME_GEO_HANDOFF_KEY,pageUrlProblem} from '@/lib/home-handoff'
+import {track,trackExport,trackTaskStart,trackTaskComplete} from '@/lib/site-events'
+import HelpButton from './HelpButton'
 import './journey.css'
 
 const labels=uiStringsFor('en')
@@ -31,6 +33,7 @@ function download(name:string,text:string){
   a.href=URL.createObjectURL(new Blob([text],{type:name.endsWith('html')?'text/html':'text/plain'}))
   a.download=name
   a.click()
+  trackExport(name.endsWith('html')?'html':'md')
   setTimeout(()=>URL.revokeObjectURL(a.href),1500)
 }
 function Findings({report}:{report:GeoReport}){
@@ -92,6 +95,7 @@ export default function Journey({embedded=false,transfer}:{embedded?:boolean;tra
   },[project,ready])
   useEffect(()=>{
     if(!transfer)return
+    track('estimate_transfer',{source:'full_cost'})
     setInputs(transfer)
     setTab('tool')
     setProject(prev=>({...prev,stage:'home'}))
@@ -116,6 +120,7 @@ export default function Journey({embedded=false,transfer}:{embedded?:boolean;tra
   },[html,phone,stage])
   const report=useMemo(()=>html?auditPage({html},labels):null,[html])
   const linked=!!draft?.booking
+  const edited=useRef(false)
   function show(next:Stage,place?:Tab){
     setNote('');setPending('')
     if(['#build','#tool','#geo'].includes(location.hash))history.replaceState(history.state,'',location.pathname+location.search)
@@ -126,11 +131,17 @@ export default function Journey({embedded=false,transfer}:{embedded?:boolean;tra
   function create(text:string,confirm=false){
     if(text.trim().length<5){setNote('Describe your business and what you offer first.');return}
     if(draft&&!confirm){setPending(text);return}
-    update({draft:draftFrom(text,plan),brief:text,baseline:undefined})
+    trackTaskStart(false,{source:'home_builder'})
+    const created=draftFrom(text,plan)
+    update({draft:created,brief:text,baseline:undefined})
+    edited.current=false
+    trackTaskComplete({source:'home_builder',with_plan:!!plan})
     setContact('');setRev('');show('edit')
   }
   function change(fields:Partial<SiteSpec>){
     if(!draft)return
+    if(!edited.current){track('draft_edited');edited.current=true}
+    if(fields.booking&&!draft.booking)track('contact_link_added')
     const next={...draft,...fields}
     update({draft:improve(next,!!next.structured,!!next.faqs?.length)})
     setNote('')
@@ -144,6 +155,7 @@ export default function Journey({embedded=false,transfer}:{embedded?:boolean;tra
     setArea(draft.serviceArea||'')
     setFaq(draft.faqs?.length?true:baseline==null)
     setMeta(!!draft.structured||baseline==null)
+    if(stage!=='audit')track('geo_audit',{source:'draft',repeat:baseline!=null})
     show('audit')
   }
   function revise(){
@@ -166,9 +178,9 @@ export default function Journey({embedded=false,transfer}:{embedded?:boolean;tra
         setNote('Local preview is offline. Paste the page HTML here to run the audit.');return
       }
       try{sessionStorage.setItem(HOME_GEO_HANDOFF_KEY,source.trim())}catch{}
-      location.assign('/geo-workbench/#tool');return
+      track('geo_handoff');location.assign('/geo-workbench/#tool');return
     }
-    setPasted(auditPage({html:source},labels));setNote('')
+    setPasted(auditPage({html:source},labels));track('geo_audit',{source:'html'});setNote('')
   }
   const summary=plan&&<button className="plan" onClick={()=>show('home','tool')}>{types[plan.biz]} · {markets[plan.market]} · {plan.biz!=='service'&&(plan.self?'Self-hosted · ':'SaaS · ')}{money(estimate(plan).first)} first year · Edit</button>
   const feedback=<>{note&&<p role="status" className="notice">{note}</p>}{!saved&&<small>Storage unavailable. Export before closing this tab.</small>}
@@ -184,16 +196,17 @@ export default function Journey({embedded=false,transfer}:{embedded?:boolean;tra
     <header className="iwHead"><div>
       <button className="wordmark" onClick={()=>show('home')}><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden><circle cx="20" cy="20" r="19" fill="#125643"/><circle cx="25" cy="12" r="4.2" fill="#ffd38b"/><path d="M5 25 15 12l10 13M17 29l9-10 8 9" stroke="#fffbee" strokeWidth="3" fill="none"/></svg>Indie Web Dev</button>
       <nav>{(['tool','build','geo'] as Tab[]).map((t,i)=><button key={t} onClick={()=>show('home',t)}>{['Cost calculator','Website builder','GEO audit'][i]}</button>)}</nav>
+      <a className="priceLink" href="/pricing/">Pricing</a>
       <button className="outline" onClick={()=>draft?show('edit'):document.getElementById('examples')?.scrollIntoView()}>{draft?<><Icon name="folder"/> My draft</>:<>View examples <span>↗</span></>}</button>
     </div></header>
     {home?<><section className="panorama"><img className="scenery" src={panorama} alt=""/>
       <h1>Build a website<br/><em>people can find.</em></h1>
-      <p className="deck">Plan your costs, build from a brief and prepare for AI search.</p>
+      <p className="deck">Estimate your costs, build a free draft and help customers find you in AI search.</p>
       <div className="console" id="tool">
         <div className="tabs">{(Object.keys(tabs) as Tab[]).map(t=><button key={t} aria-pressed={tab===t} onClick={()=>{setTab(t);setNote('');setPending('')
     if(['#build','#tool','#geo'].includes(location.hash))history.replaceState(history.state,'',location.pathname+location.search)}}><Icon name={t}/>{tabs[t]}</button>)}</div>
         <div className="inside">
-        {tab==='tool'?<form onSubmit={e=>{e.preventDefault();update({plan:inputs});show('home','build')}}>
+        {tab==='tool'?<form onSubmit={e=>{e.preventDefault();track('estimate_used',{source:'home'});update({plan:inputs});show('home','build')}}>
           <div className="cols"><label>Business type<select value={inputs.biz} onChange={e=>setInputs({...inputs,biz:e.target.value as Plan['biz']})}>{Object.entries(types).map(([k,v])=><option value={k} key={k}>{v}</option>)}</select></label>
           <label>Target market<select value={inputs.market} onChange={e=>setInputs({...inputs,market:e.target.value as Plan['market']})}>{Object.entries(markets).map(([k,v])=><option value={k} key={k}>{v}</option>)}</select></label></div>
           <div className="cols">{fields.map(([k,name])=><label key={k}>{name}<input required type="number" min={inputs.biz==='service'?0:k==='aov'?.01:1} step={k==='sku'||k==='orders'?1:.01} max="10000000" value={Number.isNaN(inputs[k])?'':inputs[k]} onChange={e=>setInputs({...inputs,[k]:e.target.valueAsNumber})}/></label>)}</div>
@@ -208,11 +221,14 @@ export default function Journey({embedded=false,transfer}:{embedded?:boolean;tra
           <button className="go" onClick={()=>create(brief)}>Build my site <Icon name="arrow"/></button></div>
           {draft&&<button className="plan" onClick={()=>show('edit')}>Continue editing {draft.brand} →</button>}
         </>:<>
-          <textarea placeholder="Paste page HTML to check how easily AI search can understand your site…" aria-label="Page HTML or URL" value={source} onChange={e=>{setSource(e.target.value);setPasted(undefined)}}/>
+          <textarea placeholder="Paste your website URL or page HTML…" aria-label="Page HTML or URL" value={source} onChange={e=>{setSource(e.target.value);setPasted(undefined)}}/>
           <div className="line">{draft?<button onClick={audit}>Audit my draft</button>:<button onClick={()=>setTab('build')}>Create a draft first</button>}<button className="go" onClick={analyze}>Run audit <Icon name="arrow"/></button></div>
-          {pasted&&<><h3>On-page score · {pasted.total??'N/A'} / 100</h3><Findings report={pasted}/></>}
+          {pasted&&<><h3>On-page score · {pasted.total??'N/A'} / 100</h3><HelpButton source="html_report" label="Get help fixing this page" issues={pasted.groups.flatMap(g=>g.items.filter(i=>i.status==='fail'||i.status==='warn').map(i=>i.label))}/><Findings report={pasted}/></>}
         </>}
         {feedback}</div>
+        <div className="helpStrip"><span>{tab==='geo'?'Want a second opinion?':tab==='tool'?'Planning a launch?':'Prefer a hand with your site?'}</span>
+          <HelpButton source={tab==='geo'?'home_geo':tab==='tool'?'home_cost':'home_builder'} launch={tab!=='geo'} label={tab==='geo'?'Request a site review':'Get expert help'} />
+        </div>
       </div>
       <span className="local"><Icon name="lock"/> Local tools · No sign-up or AI credits needed</span>
     </section>{gallery}</>:null}
@@ -240,7 +256,7 @@ export default function Journey({embedded=false,transfer}:{embedded?:boolean;tra
           <label>Confirm service area<input value={area} onChange={e=>setArea(e.target.value)} placeholder="City, region or country"/></label>
           <label className="check"><input type="checkbox" checked={meta} onChange={e=>setMeta(e.target.checked)}/>Confirm business details and add search metadata and organization schema</label>
           <label className="check"><input type="checkbox" checked={faq} onChange={e=>setFaq(e.target.checked)}/>Include an FAQ based on my offer and area</label>
-          <button className="outline" onClick={()=>{update({draft:improve({...draft,serviceArea:area.trim()},meta,faq)});setNote('Rechecked the updated HTML. See the current score and findings.')}}>Apply & recheck</button>
+          <button className="outline" onClick={()=>{const improved=improve({...draft,serviceArea:area.trim()},meta,faq);if(JSON.stringify(improved)!==JSON.stringify(draft))track('geo_fix_applied');update({draft:improved});track('geo_recheck',{source:'draft'});setNote('Rechecked the updated HTML. See the current score and findings.')}}>Apply & recheck</button>
           {feedback}
           <button className="go" onClick={()=>{
             if(area.trim()!==(draft.serviceArea||'')||meta!==!!draft.structured||faq!==!!draft.faqs?.length){
@@ -248,9 +264,10 @@ export default function Journey({embedded=false,transfer}:{embedded?:boolean;tra
             }
             show('leads')
           }}>Set up inquiries <Icon name="arrow"/></button>
+          <HelpButton source="draft_audit" label="Get help fixing my draft" launch />
           <Findings report={report}/>
         </>:<>
-          <h2>Get inquiries</h2>
+          <h2>Add your contact button</h2>
           <p>Give visitors a way to contact you. Choose an email address or a booking page you control.</p>
           <label>Button text<input value={draft.action} onChange={e=>change({action:e.target.value})} onBlur={()=>{if(!draft.action?.trim())change({action:'Get in touch'})}}/></label>
           <label>Business email or HTTPS link<input placeholder="Your email or booking link" value={contact} onChange={e=>{setContact(e.target.value);change({booking:channel(e.target.value)})}}/></label>
@@ -259,6 +276,7 @@ export default function Journey({embedded=false,transfer}:{embedded?:boolean;tra
           <h3>Before you launch</h3>
           <p>{draft.structured?'✓ Business schema included':'○ Review your business details in GEO'}<br/>{draft.faqs?.length?'✓ FAQ included':'○ FAQ not included'}<br/>{linked?'✓ Contact button included':'○ Contact button missing'}<br/>○ Publish on your own host and test the link</p>
           <button className="go" onClick={()=>{download('index.html',html);setNote('HTML prepared. Check your browser downloads for index.html.')}}>Export website ↓</button>
+          <HelpButton source="draft_export" launch label="Help me launch this draft" />
           <button className="quietBtn" onClick={audit}>← Recheck GEO</button>
           {feedback}
         </>}
