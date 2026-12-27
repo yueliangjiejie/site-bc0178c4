@@ -124,3 +124,10 @@ test('notify once on successful bucket fallback, skip duplicate conditional writ
   await Promise.all(pending);
   assert.equal(sent.length,1);
 });
+
+test('only production binds the inquiry sender and the destination stays out of source',()=>{
+  const config=readFileSync(new URL('../wrangler.toml',import.meta.url),'utf8');
+  assert.deepEqual(config.match(/^\[\[.*send_email\]\]$/gm),['[[env.production.send_email]]']);
+  assert.match(config,/\[\[env\.production\.send_email\]\]\s+name = "INQUIRY_MAIL"\s+allowed_sender_addresses = \["hello@indiewebdev\.com"\]/);
+  assert.doesNotMatch(config,/^INQUIRY_OWNER\s*=/m);
+});
