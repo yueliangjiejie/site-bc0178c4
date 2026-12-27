@@ -1,7 +1,7 @@
 import { zhipuReady } from "./zhipu.mjs";
 import { WaffoPancake, verifyWebhook } from "@waffo/pancake-ts";
 
-const plans = ["pro", "pro-annual", "studio", "studio-annual"];
+const plans = ["project", "pro", "pro-annual", "studio", "studio-annual"];
 const storeId = "STO_0RzdNjcaLIJqoy9u2gAQAV";
 
 function settings(env) {
@@ -20,6 +20,20 @@ function settings(env) {
   return { test, products, coupon, enabled, configured, credentials: { merchantId, privateKey, environment } };
 }
 
+export async function checkDocumentText(env, prompt) {
+  const { credentials, configured } = settings(env);
+  if (!configured || prompt.length > 10000) return { action: "review" };
+  try {
+    const client = new WaffoPancake({ ...credentials, fetch: (url, init) =>
+      fetch(url, { ...init, redirect: "manual", signal: AbortSignal.timeout(25000) }) });
+    const result = await client.contentSafety.scanPrompt({ prompt, locale: "zh" });
+    if (result.action === "block") return { action: "block" };
+    if (result.action === "allow" && typeof result.requestId === "string" && result.requestId.trim())
+      return { action: "allow", id: result.requestId };
+  } catch { /* Fail closed when the moderation service is unavailable. */ }
+  return { action: "review" };
+}
+
 export function payStatus(env) {
   const { test, products, configured, enabled } = settings(env);
   return {
@@ -31,12 +45,12 @@ export function payStatus(env) {
 
 // Waffo can refund the latest payment without stopping the next renewal.
 export async function needsPortal(db, sub) {
-  return !!(await db.prepare("SELECT 1 FROM shipsite_orders WHERE user_sub=? AND status IN ('refunded','past_due') LIMIT 1")
+  return !!(await db.prepare("SELECT 1 FROM shipsite_orders WHERE user_sub=? AND tier!='project' AND status IN ('refunded','past_due') LIMIT 1")
     .bind(sub).first());
 }
 
 export async function firstPurchase(db, sub) {
-  return !(await db.prepare("SELECT 1 FROM shipsite_orders WHERE user_sub=? AND order_id IS NOT NULL LIMIT 1").bind(sub).first());
+  return !(await db.prepare("SELECT 1 FROM shipsite_orders WHERE user_sub=? AND tier!='project' AND order_id IS NOT NULL LIMIT 1").bind(sub).first());
 }
 
 function redirect(url) {
@@ -59,6 +73,7 @@ export async function startCheckout(request, env, session, plan, html) {
   if (!session) return new Response(null, {status:303,headers:{Location:"/api/auth/google/start?next="+encodeURIComponent(back)}});
   const id = crypto.randomUUID();
   const productId = products[plan.id];
+  const single = plan.id === "project";
   const db = env.DB;
   if (await needsPortal(db,session.sub))
     return html({title:"Manage your subscription",body:"Check the existing renewal before starting another subscription.",back:"/api/pay/portal"},409);
@@ -75,12 +90,12 @@ export async function startCheckout(request, env, session, plan, html) {
   try {
     const client = new WaffoPancake(credentials);
     const { data, errors } = await client.graphql.query({
-      query: `query($id:String!){subscriptionProducts(storeId:$id){id status billingPeriod prices{currency priceInfo{amount}}}
+      query: single ? "query($id:String!){onetimeProducts(storeId:$id){id status prices{currency priceInfo{amount}}}}" : `query($id:String!){subscriptionProducts(storeId:$id){id status billingPeriod prices{currency priceInfo{amount}}}
         ${intro ? "coupons(storeId:$id){id status redeemable amountOff{currency amount} discountType duration productIds}" : ""}}`,
       variables: { id: storeId },
     });
-    const product = data?.subscriptionProducts?.find(p => p.id === productId);
-    if (errors?.length || product?.status !== "active" || product.billingPeriod !== plan.billing_period+"ly" ||
+    const product = (single ? data?.onetimeProducts : data?.subscriptionProducts)?.find(p => p.id === productId);
+    if (errors?.length || product?.status !== "active" || (!single && product.billingPeriod !== plan.billing_period+"ly") ||
         Number(product.prices.find(p=>p.currency==="USD")?.priceInfo.amount) !== plan.price_usd)
       throw new Error("Catalog mismatch");
     if (intro) {
@@ -94,7 +109,7 @@ export async function startCheckout(request, env, session, plan, html) {
     const result = await client.checkout.authenticated.create({
       productId, currency: "USD", buyerIdentity: session.sub, buyerEmail: session.email, lockBuyerEmail: true,
       orderMerchantExternalId: id, metadata: { tier: plan.id },
-      ...(intro ? { couponId: coupon } : { allowPromotionCodes: false }), withTrial: false, expiresInSeconds: 600,
+      ...(intro ? { couponId: coupon } : { allowPromotionCodes: false }), ...(single ? {} : {withTrial: false}), expiresInSeconds: 600,
       successUrl: url.origin + back + "?payment=return",
     }, { idempotencyKey: id });
     const response = redirect(result.checkoutUrl);
@@ -134,7 +149,7 @@ export async function webhook(request, env) {
   if (!event?.eventId || event.storeId !== storeId || event.mode !== credentials.environment)
     return new Response(null, {status:403});
   const ok = new Response("OK");
-  if (!event.eventType.startsWith("subscription.") && event.eventType !== "refund.succeeded") return ok;
+  if (!event.eventType.startsWith("subscription.") && event.eventType !== "order.completed" && event.eventType !== "refund.succeeded") return ok;
   const eventKey = event.eventType + ":" + event.eventId;
   const db = env.DB;
   if (await db.prepare("SELECT 1 FROM shipsite_webhook_events WHERE id=?").bind(eventKey).first()) return ok;
@@ -176,28 +191,32 @@ export async function refreshPayment(request, env, session) {
 async function reconcile(db, credentials, order, orderId, event) {
   try {
     const client = new WaffoPancake(credentials);
+    const single = order.tier === "project";
     const { data, errors } = await client.graphql.query({
-      query: `query($id:String!){subscriptionOrder(id:$id){
+      query: single ? `query($id:String!){onetimeOrder(id:$id){
+        id status storeId testMode merchantProvidedBuyerIdentity orderMerchantExternalId onetimeProduct{id}
+        payments{id status isFullyRefunded snapshotAmountDetails{currency subtotal total taxAmount}}
+      }}` : `query($id:String!){subscriptionOrder(id:$id){
         id status storeId testMode merchantProvidedBuyerIdentity orderMerchantExternalId currentPeriodEnd billingPeriod subscriptionProduct{id}
         payments{id status isFullyRefunded createdAt snapshotAmountDetails{currency subtotal total taxAmount}}
       }}`, variables: {id:orderId},
     });
-    const sub = data?.subscriptionOrder;
+    const sub = single ? data?.onetimeOrder : data?.subscriptionOrder;
     if (errors?.length || !sub) return new Response(null,{status:503});
     if (sub.storeId !== storeId || sub.testMode !== (credentials.environment === "test") ||
         sub.merchantProvidedBuyerIdentity !== order.user_sub) return new Response(null,{status:403});
-    const state = subscriptionState(order,sub,orderId);
+    const state = single ? projectState(order,sub,orderId) : subscriptionState(order,sub,orderId);
     if (!state) return new Response(null,{status:409});
     const stamp = new Date(event?.timestamp ?? Date.now()).toISOString();
     await db.batch([
       ...(event ? [db.prepare("INSERT OR IGNORE INTO shipsite_webhook_events (id,event_type,received_at) VALUES (?,?,?)")
         .bind(event.eventType + ":" + event.eventId,event.eventType,new Date().toISOString())] : []),
-      db.prepare("UPDATE shipsite_orders SET order_id=?,status=?,updated_at=? WHERE id=? AND (updated_at IS NULL OR updated_at<=?)")
+      db.prepare("UPDATE shipsite_orders SET order_id=?,status=?,updated_at=? WHERE id=? AND (updated_at IS NULL OR updated_at<=?) AND (tier!='project' OR status!='refunded')")
         .bind(orderId,state.status,stamp,order.id,stamp),
-      db.prepare("INSERT INTO shipsite_entitlements (id,user_sub,plan,status,current_period_end,updated_at) VALUES (?,?,?,?,?,?) " +
+      ...(single ? [] : [db.prepare("INSERT INTO shipsite_entitlements (id,user_sub,plan,status,current_period_end,updated_at) VALUES (?,?,?,?,?,?) " +
         "ON CONFLICT(id) DO UPDATE SET status=excluded.status,current_period_end=excluded.current_period_end,updated_at=excluded.updated_at " +
         "WHERE excluded.updated_at>=shipsite_entitlements.updated_at")
-        .bind(orderId,order.user_sub,order.tier,state.access ? "active" : "inactive",state.end,stamp),
+        .bind(orderId,order.user_sub,order.tier,state.access ? "active" : "inactive",state.end,stamp)]),
     ]);
     return new Response("OK");
   } catch { return new Response(null,{status:503}); }
@@ -213,16 +232,30 @@ export function subscriptionState(order, sub, orderId) {
   if (!["active","canceling"].includes(sub.status)) return {status:sub.status,access:false,end};
   if (!end || !last) return null;
   const expected = payments.length > 1 && order.offer === "intro" ? 19 : order.amount_usd;
+  if (!validAmount(order,last,expected)) return null;
+  const refunded = last.isFullyRefunded;
+  return {status:refunded && sub.status === "active" ? "refunded" : sub.status,access:!refunded && Date.parse(end)>Date.now(),end};
+}
+
+function projectState(order,remote,orderId) {
+  if (remote.id !== orderId || remote.orderMerchantExternalId !== order.id ||
+      remote.onetimeProduct?.id !== order.product_id || order.amount_usd !== 9) return null;
+  const payment = remote.payments.find(p=>p.status==="succeeded");
+  if (!payment || !validAmount(order,payment,9)) return null;
+  if (payment.isFullyRefunded) return {status:"refunded"};
+  return remote.status==="completed" ? {status:"paid"} : null;
+}
+
+function validAmount(order,last,expected) {
   const amount = last.snapshotAmountDetails;
   // Waffo reports the pre-discount subtotal (19) and the payable total (9).
-  if (amount?.currency !== "USD") return null;
+  if (amount?.currency !== "USD") return false;
   const cents = value => /^\d+(?:\.\d{1,2})?$/.test(String(value)) ? Math.round(Number(value)*100) : NaN;
   const total = cents(amount.total);
   const tax = cents(amount.taxAmount ?? 0);
-  if (!Number.isSafeInteger(tax) || !Number.isSafeInteger(total)) return null;
+  if (!Number.isSafeInteger(tax) || !Number.isSafeInteger(total)) return false;
   const listPrice = order.offer === "intro" ? 19 : order.amount_usd;
   if (total !== expected * 100 && !(tax > 0 && total - tax === expected * 100 &&
-      cents(amount.subtotal) === listPrice * 100)) return null;
-  const refunded = last.isFullyRefunded;
-  return {status:refunded && sub.status === "active" ? "refunded" : sub.status,access:!refunded && Date.parse(end)>Date.now(),end};
+      cents(amount.subtotal) === listPrice * 100)) return false;
+  return true;
 }

@@ -236,6 +236,8 @@ table.ledger tr.total-row td { border-top: 2px solid var(--ink2); font-weight: 7
 /* ---------- 云端需求书 / 付费卡 ---------- */
 .proposal-panel { border-top: 1px solid var(--line2); padding-top: 16px; display: grid; gap: 10px; }
 .proposal-panel h3 { margin: 0; font-size: 16px; }
+.proposal-doc-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-block: 12px; }
+.proposal-actions select { max-width: 100%; padding: 10px; border: 1px solid var(--line2); border-radius: 8px; }
 .proposal-actions { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
 .proposal-quiet-link { color: var(--blue2); font-size: 14px; text-decoration: underline; padding: 8px 0; display: inline-block; }
 .proposal-doc { background: var(--surface-alt2); border-radius: var(--radius2); padding: 16px; font-size: 14px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; max-height: 480px; overflow: auto; font-family: inherit; }

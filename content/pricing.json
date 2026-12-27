@@ -4,38 +4,51 @@
   "h1": "Start free. Get help where you need it.",
   "heroText": "Build at your own pace or talk to a specialist about your next step.",
   "ctas": [
-    { "label": "Build my site", "href": "/#build", "primary": true },
-    { "label": "Compare tool plans", "href": "#plans", "primary": false }
+    {
+      "label": "Build my site",
+      "href": "/#build",
+      "primary": true
+    },
+    {
+      "label": "Compare tool plans",
+      "href": "#plans",
+      "primary": false
+    }
   ],
   "sections": [
     {
       "id": "plans",
       "title": "Tool plans",
-      "body": "All three tiers include cost estimation, the AI search audit and requirements-document generation; paid tiers increase monthly quotas and Studio adds client grouping. Work out the build costs of both the hosted and self-hosted routes first, then decide whether to pay.",
+      "body": "Estimates and GEO checks are free. Sign in with Google for Chinese briefs. Only successful generations count. Download your documents again at no charge.",
       "items": [
         {
           "title": "Free",
-          "body": "US$0, start without signing up. For visitors trying it out: includes the full hosted-vs-self-hosted cost estimation, the AI search audit and requirements-document generation, with the quotas shown in the comparison table below."
+          "body": "US$0. Preview estimates without an account. Sign in for 3 basic Chinese briefs each month with TXT downloads and history."
         },
         {
-          "title": "Pro",
+          "title": "Project pack",
+          "checkout": "project",
+          "body": "US$9 per project, no renewal. One complete brief, scope sheet, three-vendor comparison and acceptance checklist. Includes TXT, CSV and print to PDF."
+        },
+        {
+          "title": "Pro monthly",
           "checkout": "pro",
-          "body": "New customers pay US$9 for the first month, then US$19/month. Recommended for sellers mid-decision who need batch estimates and want to verify every cost line's source."
+          "body": "New subscribers pay US$9 for the first month, then US$19/month. Generate 60 complete packs per month and reuse up to 100 saved estimates with notes."
         },
         {
-          "title": "Pro, billed yearly",
+          "title": "Pro yearly",
           "checkout": "pro-annual",
-          "body": "Works out to US$15.83 a month, US$190 paid once a year, saving US$38 against 12 months at the standard monthly price. Same features as monthly, for people committed long term."
+          "body": "US$190/year. 60 full packs each month and up to 100 saved estimates. Save $38 compared with 12 regular monthly payments."
         },
         {
-          "title": "Studio",
+          "title": "Studio monthly",
           "checkout": "studio",
-          "body": "US$49/month. For build teams managing several sites at once and issuing requirements documents per client."
+          "body": "US$49/month. 150 full packs per month, unlimited saved estimates, client labels and ZIP exports by client."
         },
         {
-          "title": "Studio, billed yearly",
+          "title": "Studio yearly",
           "checkout": "studio-annual",
-          "body": "Works out to US$40.83 a month, US$490 paid once a year. Same features as monthly."
+          "body": "US$490/year. All Studio features and 150 full packs each month. Save $98 compared with monthly billing."
         }
       ]
     },
@@ -44,48 +57,69 @@
       "title": "What differs between tiers",
       "body": "The line-by-line comparison is in the table below.",
       "table": {
-        "caption": "Free, Pro and Studio compared",
-        "columns": ["Item", "Free", "Pro", "Studio"],
+        "caption": "Briefs and deliverables",
+        "columns": [
+          "Feature",
+          "Free",
+          "One-time",
+          "Pro",
+          "Studio"
+        ],
         "rows": [
           {
             "cells": [
-              "Monthly document quota",
-              "1 per day without signing in; 30 per month with Google sign-in",
-              "60",
-              "150"
+              "Briefs",
+              "3/month",
+              "1",
+              "60/month",
+              "150/month"
             ],
             "status": "working",
-            "observedAt": "2026-12-11"
+            "observedAt": "2026-12-27"
           },
           {
             "cells": [
-              "Trial without signing in",
-              "Yes",
+              "Files",
+              "TXT",
+              "Full pack",
+              "Full pack",
+              "Full pack"
+            ],
+            "status": "working",
+            "observedAt": "2026-12-27"
+          },
+          {
+            "cells": [
+              "Saved estimates",
               "—",
-              "—"
-            ],
-            "status": "working",
-            "observedAt": "2026-12-11"
-          },
-          {
-            "cells": [
-              "Yearly billing",
               "—",
-              "Yes (US$190/year)",
-              "Yes (US$490/year)"
+              "100",
+              "Unlimited"
             ],
             "status": "working",
-            "observedAt": "2026-12-11"
+            "observedAt": "2026-12-27"
           },
           {
             "cells": [
-              "Best for",
-              "Trying it out first",
-              "Sellers mid-decision",
-              "Teams running multiple sites"
+              "Client groups and ZIP",
+              "—",
+              "—",
+              "—",
+              "Included"
             ],
             "status": "working",
-            "observedAt": "2026-12-11"
+            "observedAt": "2026-12-27"
+          },
+          {
+            "cells": [
+              "Renewal",
+              "None",
+              "None",
+              "Monthly or yearly",
+              "Monthly or yearly"
+            ],
+            "status": "working",
+            "observedAt": "2026-12-27"
           }
         ]
       }
@@ -93,7 +127,7 @@
     {
       "id": "billing",
       "title": "Payment and cancellation",
-      "body": "Subscriptions renew automatically each month or year through Waffo. Checkout shows applicable taxes and the total due. Refund terms are in the [refund and cancellation policy](/refund/); questions about a charge can go through the [contact page](/contact/). Secure payment by Waffo."
+      "body": "The project pack is a single purchase. Select it when generating to use it separately from your monthly quota. Pro and Studio renew monthly or yearly via Waffo. Cancel from Pricing to keep access through the paid period. Taxes and totals appear at checkout. [Refund policy](/refund/) · [Contact support](/contact/)"
     },
     {
       "id": "faq",
@@ -104,11 +138,11 @@
   "faq": [
     {
       "question": "What counts as one document?",
-      "answer": "Only successfully generated cloud requirements documents count. Cost estimates, GEO audits and failed requests do not use this quota. Each tier's monthly quota is governed by the comparison table above; when it runs out, sign in or upgrade to continue."
+      "answer": "Each successful generation uses one credit. Monthly allowances reset on the first day of each UTC month. Upgrades retain this month’s usage. Project packs are separate. Reopening documents costs no credits."
     },
     {
       "question": "How does the first-month offer work?",
-      "answer": "The first-month offer applies only to Pro billed monthly: new customers pay the offer price for the first month, then the regular monthly fee resumes on auto-renewal. Yearly plans are not part of the offer."
+      "answer": "The $9 project pack never renews. New Pro monthly subscribers pay $9 for the first month and automatically renew at $19/month. Studio and annual subscriptions have no introductory discount."
     },
     {
       "question": "How do I cancel my subscription?",

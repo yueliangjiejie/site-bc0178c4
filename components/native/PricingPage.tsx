@@ -1,7 +1,7 @@
 import type { NativeRouteProps } from "./registry";
 import { Blocks, Faq, Mdx, type SectionShape } from "@/components/site/prose";
 import { SiteHeader, SiteFooter } from "@/components/site/SiteChrome";
-import { OBSERVED_AT } from "@/lib/cost-model";
+
 import { formatMessage, uiStringsFor } from "@/lib/ui-strings";
 import { BillingStatus, PlanCheckout } from "./PlanCheckout";
 import ResultsProof from "./ResultsProof";
@@ -24,7 +24,7 @@ function splitPriceSentence(body: string): { lead: string; sentence: string } {
 }
 
 function PriceLine({ sentence, intro }: { sentence: string; intro: boolean }) {
-  const parts = sentence.split(/(US\$[\d.]+(?:\/(?:月|month))?)/).filter((p) => p !== "");
+  const parts = sentence.split(/(US\$\d+(?:\.\d+)?(?:\/(?:月|month))?)/).filter((p) => p !== "");
   const amountIdxs: number[] = [];
   parts.forEach((p, i) => {
     if (/^US\$/.test(p)) amountIdxs.push(i);
@@ -121,7 +121,7 @@ export default function PricingPage({ content, config }: NativeRouteProps) {
                       )}
                       {lead ? <p className="plan-body"><Mdx text={lead} /></p> : null}
                       {id ? (
-                        <PlanCheckout id={id} zh={config.language === "zh"} closed={id === "pro" ? t.planNoteComing : ""} />
+                        <PlanCheckout id={id} zh={config.language === "zh"} closed={id === "project" ? t.planNoteComing : ""} />
                       ) : (
                         <a className="btn btn-secondary plan-cta" href={config.language === "zh" ? "/zh/" : "/"}>{t.pricingFreeCta}</a>
                       )}
@@ -130,13 +130,13 @@ export default function PricingPage({ content, config }: NativeRouteProps) {
                 })}
               </ul>
               </BillingStatus>
-              <p className="plan-note">{formatMessage(t.pricingLastChecked, { date: OBSERVED_AT })}</p>
+              <p className="plan-note">{formatMessage(t.pricingLastChecked, { date: "2026-12-27" })}</p>
               {/* 报价旁的退款与取消说明（转化检查第 6 步「信任」）：措辞与
                   /refund/ 政策一致，完整条款链到政策页。 */}
               <p className="plan-trust">
                 {t.pricingRefundLead} <a href={config.language === "zh" ? "/zh/refund/" : "/refund/"}>{t.refundPolicyLink}</a>.
               </p>
-              <ResultsProof />
+              <ResultsProof language={config.language} />
             </section>
           ) : null}
           {rest.map((s) => (

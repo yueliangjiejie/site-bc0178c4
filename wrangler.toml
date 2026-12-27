@@ -45,6 +45,7 @@ binding = "CF_VERSION_METADATA"
 binding = "DOCUMENT_AI"
 
 [env.preview.vars]
+WAFFO_TEST_PROJECT = "PROD_2njwxol9YGANUdvVO4WxqP"
 WAFFO_TEST_PRO = "PROD_2dmWdLhylAR0wkqN7NnWZf"
 WAFFO_TEST_PRO_ANNUAL = "PROD_0ToTepCM8iFazRQNcOKvF4"
 WAFFO_TEST_STUDIO = "PROD_4m0AhVCbuU2wIOPO9gbB1Q"
@@ -86,9 +87,10 @@ binding = "CF_VERSION_METADATA"
 
 [env.production.vars]
 DOCUMENT_MODEL = "glm-4.7-flash"
-# Keep checkout off until Waffo approves production and all four sessions open.
+# Keep checkout off until Waffo approves production and all five sessions open.
 WAFFO_LIVE_ENABLED = "false"
 # WAFFO_LIVE_INTRO_COUPON is bound separately as an encrypted production secret.
+WAFFO_LIVE_PROJECT = "PROD_2njwxol9YGANUdvVO4WxqP"
 WAFFO_LIVE_PRO = "PROD_2dmWdLhylAR0wkqN7NnWZf"
 WAFFO_LIVE_PRO_ANNUAL = "PROD_0ToTepCM8iFazRQNcOKvF4"
 WAFFO_LIVE_STUDIO = "PROD_4m0AhVCbuU2wIOPO9gbB1Q"

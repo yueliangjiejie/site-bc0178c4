@@ -1,3 +1,4 @@
+import { projectPack } from "./project-pack.mjs";
 // The site's own /api surface, imported by worker.mjs.
 //
 // Everything here runs on the site's D1 database (binding DB). The Worker
@@ -12,7 +13,7 @@
 // production route below passes none, so GET always answers {enabled:false}
 // and POST always answers 503 ai_disabled — nothing in a request (header,
 // path, query or body) can turn it on.
-import { payStatus, firstPurchase, needsPortal, refreshPayment, startCheckout, portal, webhook } from "./waffo.mjs";
+import { checkDocumentText, payStatus, firstPurchase, needsPortal, refreshPayment, startCheckout, portal, webhook } from "./waffo.mjs";
 import { documentModel, zhipuReady, generateSections } from "./zhipu.mjs";
 import { handleBuilderAI } from "./builder-ai.mjs";
 
@@ -105,9 +106,12 @@ const PLANS = {
     name: "免费",
     price_usd: 0,
     billing_period: null,
-    // 合同 §4.1：登录免费档每月 30 份云端文档；免登录访客每天 1 份。
-    limits: { cloud_proposals_per_month: 30, anonymous_daily: 1, saved_plans: 0, card_fee_presets: 25 },
+    limits: { cloud_proposals_per_month: 3, anonymous_daily: 0, saved_plans: 0, card_fee_presets: 25 },
     checkout: "disabled",
+  },
+  project: {
+    id: "project", name: "单次项目包", price_usd: 9, billing_period: null,
+    limits: { projects: 1 }, checkout: "enabled",
   },
   pro: {
     id: "pro",
@@ -150,6 +154,7 @@ const PLANS = {
 // The pricing contract's own tier ids, so a checkout link written with either
 // spelling reaches the same tier.
 const PLAN_ALIASES = {
+  project: "project",
   pro: "pro",
   pro_monthly: "pro",
   "pro-monthly": "pro",
@@ -228,10 +233,15 @@ async function entitlementFor(env, session) {
     )
       .bind(session.sub, new Date().toISOString())
       .first();
+    if (!row && env.SHIPSITE_ENVIRONMENT === "production") {
+      const trial = await env.DB.prepare("SELECT expires_at FROM reviewer_access WHERE subject=? AND email=? AND expires_at>?")
+        .bind(session.sub,(session.email || "").toLowerCase(),new Date().toISOString()).first();
+      if (trial) return {plan:"studio",trial:true,current_period_end:trial.expires_at};
+    }
     if (!row) return null;
     if (String(row.status ?? "") !== "active") return null;
     const end = String(row.current_period_end ?? "");
-    if (!tierFor(row.plan) || !(Date.parse(end) > Date.now())) return null;
+    if (row.plan==="project" || !tierFor(row.plan) || !(Date.parse(end) > Date.now())) return null;
     return row;
   } catch {
     return null;
@@ -243,12 +253,21 @@ function availablePlans(env) {
   return Object.fromEntries(Object.values(PLANS).map(p => [p.id, enabled ? p : { ...p, checkout: "disabled" }]));
 }
 
+async function availablePacks(env,session) {
+  if (!session) return [];
+  const rows = await env.DB.prepare("SELECT id FROM shipsite_orders WHERE tier='project' AND user_sub=? AND status='paid' AND NOT EXISTS (SELECT 1 FROM delivery_packs WHERE order_ref=shipsite_orders.id) ORDER BY created_at")
+    .bind(session.sub).all();
+  return rows.results;
+}
+
 async function planPayload(request, env) {
   const session = await readSession(request, env);
   const entitlement = await entitlementFor(env, session);
   const planId = entitlement ? String(entitlement.plan) : "free";
   const tier = PLANS[PLAN_ALIASES[planId] ?? "free"] ?? PLANS.free;
   return {
+    packs: (await availablePacks(env,session)).length,
+    trialUntil: entitlement?.trial ? entitlement.current_period_end : null,
     paid: Boolean(entitlement),
     plan: entitlement ? tier.id : null,
     subscription: !!entitlement || !!session && await needsPortal(env.DB, session.sub),
@@ -654,6 +673,10 @@ async function authCallback(request, env) {
         { clearOAuth: true },
       );
     }
+    if (env.SHIPSITE_ENVIRONMENT === "production") {
+      await env.DB.prepare("UPDATE reviewer_access SET subject=?, expires_at=? WHERE email=? AND subject IS NULL AND activate_by>?")
+        .bind(sub,new Date(Date.now()+14*86400000).toISOString(),email.toLowerCase(),new Date().toISOString()).run();
+    }
     // Keep Google account identifiers and real email addresses out of sandbox orders.
     const alias = env.SHIPSITE_ENVIRONMENT === "preview" && env.DOCUMENT_AI
       ? "qa-" + (await sha256Hex("indiewebdev-preview:" + sub)).slice(0, 32) : null;
@@ -750,32 +773,12 @@ function splitBrief(text) {
 
 // ---------- 云端扩写需求书（/api/expand，plan/backend-contract.md） ----------
 //
-// 计量产品：免登录每天 1 份（anon cookie shipsite_anon），登录后免费档每月 30 份、
-// 专业版 60 份/月、工作室版 150 份/月。额度判定在密钥判定之前——合同验收是
-// 「免登录当天第 2 次」答 429，与密钥是否接通无关。密钥缺失答 503
-// openrouter_not_connected；缺少测算输入答 400 calc_required。生成失败就如实
-// 返回失败，绝不输出模板假文档（memory 2026-12-02）。
-const ANON_COOKIE = "shipsite_anon";
-
-function anonIdFrom(request) {
-  const value = parseCookies(request)[ANON_COOKIE];
-  return value && /^[\w-]{8,64}$/.test(value) ? value : null;
-}
-
-function anonCookieHeader(value) {
-  return `${ANON_COOKIE}=${value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=31536000`;
-}
-
 function monthPeriod(now = new Date()) {
   return `${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
 function dayPeriod(now = new Date()) {
   return monthPeriod(now) + "-" + String(now.getUTCDate()).padStart(2, "0");
-}
-
-function randomAnonId() {
-  return crypto.randomUUID().replace(/-/g, "").slice(0, 24);
 }
 
 async function usageCount(env, accountId, visitorId, period) {
@@ -849,39 +852,25 @@ async function expand(request, env) {
   }
   const session = await readSession(request, env);
   const tier = planForEntitlement(env, await entitlementFor(env, session));
+  if (!session) return json({ok:false,error:"sign_in_required"},401);
+  if (request.headers.get("Origin") !== new URL(request.url).origin || payload.consent !== true)
+    return json({ok:false,error:"consent_required"},403);
   const headers = {};
-  let visitorId = null;
-  let period;
-  let limit;
-  let used;
-  let periodKind;
-  let offer;
-  if (session) {
-    period = monthPeriod();
-    limit = tier.limits.cloud_proposals_per_month;
-    used = await usageCount(env, session.sub, "", period);
-    periodKind = "monthly";
-    offer =
-      tier.id === "studio" || tier.id === "studio-annual"
-        ? null
-        : tier.id === "pro" || tier.id === "pro-annual"
-          ? "studio"
-          : "pro";
-  } else {
-    visitorId = anonIdFrom(request) ?? randomAnonId();
-    headers["Set-Cookie"] = anonCookieHeader(visitorId);
-    period = `anon:${dayPeriod()}`;
-    limit = PLANS.free.limits.anonymous_daily;
-    used = await usageCount(env, "", visitorId, period);
-    periodKind = "daily_anonymous";
-    offer = "pro";
-  }
+  const single = payload.useProject === true;
+  const order = single && (await availablePacks(env,session))[0];
+  if (single && !order) return json({ok:false,error:"no_project_credit"},409);
+  const premium = single || tier.id !== "free";
+  const period = monthPeriod();
+  const periodKind = single ? "project" : "monthly";
+  const limit = single ? 1 : tier.limits.cloud_proposals_per_month;
+  const used = single ? 0 : await usageCount(env,session.sub,"",period);
+  const offer = tier.id.startsWith("studio") ? null : tier.id.startsWith("pro") ? "studio" : "pro";
   function exhausted() {
     return json(
       {
         ok: false,
         error: "quota_exceeded",
-        limit: `${limit}/${session ? "month" : "day"}`,
+        limit: `${limit}/${single ? "project" : "month"}`,
         used,
         period: periodKind,
         offer,
@@ -900,6 +889,18 @@ async function expand(request, env) {
   const base = String(env.LLM_BASE_URL || "https://openrouter.ai/api/v1").replace(/\/+$/, "");
   const model = glm ? documentModel : previewAI ? "@cf/meta/llama-3.3-70b-instruct-fp8-fast" : String(env.LLM_MODEL || "google/gemini-2.0-flash-001");
   let text = "";
+  let inputCheck;
+  const terms = (await env.DB.prepare("SELECT term FROM moderation_terms WHERE length(term)>?").bind(0).all()).results;
+  const blocked = value => {
+    const normalized = value.normalize("NFKC").toLowerCase().replace(/[\s\u200b-\u200f]/gu,"");
+    return terms.some(({term})=>normalized.includes(term.toLowerCase().replace(/\s/g,"")));
+  };
+  if (blocked(brief)) return json({ok:false,error:"content_blocked"},422);
+  function withheld(check) {
+    return check.action === "block"
+      ? json({ok:false,error:"content_blocked"},422,headers)
+      : json({ok:false,error:"safety_unavailable"},503,headers);
+  }
   try {
     if (previewAI || glm) {
       if (new TextEncoder().encode(brief).length > 10000) return json({ok:false,error:"brief_too_long"},413,headers);
@@ -922,6 +923,10 @@ async function expand(request, env) {
             (rows.length ? "测算明细将由系统原样附上，不必重写预算。" : "budget 仅使用原文预算和来源，缺失时标明待确认。")},
           {role:"user",content:brief + "\n仅输出 JSON 对象，字段为 " + keys.join(", ") + "，每个字段的值为非空字符串。"},
       ];
+      if (glm) {
+        inputCheck = await checkDocumentText(env,brief);
+        if (inputCheck.action !== "allow") return withheld(inputCheck);
+      }
       const result = glm ? await generateSections(env,messages) : await previewAI.run(model, {
         messages,
         response_format:{type:"json_schema",json_schema:{type:"object",required:keys,
@@ -969,36 +974,43 @@ async function expand(request, env) {
   }
   if (text.length < 200) return json({ ok: false, error: "model_failed" }, 502, headers);
   if (!hasDb(env)) return json({ ok: false, error: "storage_unavailable" }, 503, headers);
+  if (blocked(text)) return withheld({action:"block"});
+  const pack = premium ? projectPack(text) : null;
   const documentId = `doc_${crypto.randomUUID().replace(/-/g, "").slice(0, 20)}`;
   const at = new Date().toISOString();
   try {
-    // Both statements run in one D1 transaction. Concurrent successes cannot
+    // All statements run in one D1 transaction. Concurrent successes cannot
     // save an extra document or charge for a document that failed to save.
-    const sub = session?.sub ?? "";
-    const visitor = visitorId ?? "";
+    const sub = session.sub;
+    const gate = single
+      ? "EXISTS (SELECT 1 FROM shipsite_orders WHERE id=? AND user_sub=? AND tier='project' AND status='paid' AND NOT EXISTS (SELECT 1 FROM delivery_packs WHERE order_ref=?))"
+      : "COALESCE((SELECT used FROM usage_counters WHERE account_id=? AND visitor_id='' AND period=?),0) < ?";
     const [saved] = await env.DB.batch([
-      env.DB.prepare("INSERT INTO documents (id, account_id, visitor_id, text, created_at) " +
-        "SELECT ?,?,?,?,? WHERE COALESCE((SELECT used FROM usage_counters WHERE account_id=? AND visitor_id=? AND period=?),0) < ?")
-        .bind(documentId, session?.sub ?? null, visitorId, text, at, sub, visitor, period, limit),
-      env.DB.prepare("INSERT INTO usage_counters (visitor_id,account_id,period,used,updated_at) " +
-        "SELECT ?,?,?,1,? WHERE EXISTS (SELECT 1 FROM documents WHERE id=?) " +
+      env.DB.prepare("INSERT INTO documents (id,account_id,text,created_at) SELECT ?,?,?,? WHERE "+gate)
+        .bind(documentId,sub,text,at,...(single ? [order.id,sub,order.id] : [sub,period,limit])),
+      ...(!single ? [env.DB.prepare("INSERT INTO usage_counters (visitor_id,account_id,period,used,updated_at) " +
+        "SELECT '',?,?,1,? WHERE EXISTS (SELECT 1 FROM documents WHERE id=?) " +
         "ON CONFLICT (visitor_id,account_id,period) DO UPDATE SET used=used+1, updated_at=excluded.updated_at")
-        .bind(visitor,sub,period,at,documentId),
+        .bind(sub,period,at,documentId)] : []),
+      ...(premium ? [env.DB.prepare("INSERT INTO delivery_packs (document_id,order_ref) SELECT id,? FROM documents WHERE id=?")
+        .bind(single ? order.id : null,documentId)] : []),
+      ...(glm ? [env.DB.prepare("INSERT INTO document_checks (document_id,input_id,output_id) " +
+        "SELECT id,?,? FROM documents WHERE id=?").bind(inputCheck.id,"local-v1-allow",documentId)] : []),
     ]);
-    if (!saved.meta.changes) return exhausted();
+    if (!saved.meta.changes) return single ? json({ok:false,error:"no_project_credit"},409) : exhausted();
   } catch {
     return json({ ok: false, error: "storage_unavailable" }, 503, headers);
   }
   return json(
     {
       ok: true,
-      document_id: documentId,
+      document_id: documentId, pack,
       text,
       engine: glm ? "zhipu" : previewAI ? "workers-ai" : "openrouter",
       model,
       at,
       used: used + 1,
-      limit: `${limit}/${session ? "month" : "day"}`,
+      limit: `${limit}/${single ? "project" : "month"}`,
       period: periodKind,
     },
     200,
@@ -1016,22 +1028,14 @@ async function expandUsage(request, env) {
       ok: true,
       signed_in: true,
       tier: tier.id,
+      packs: (await availablePacks(env,session)).length,
       used: await usageCount(env, session.sub, "", period),
       limit: tier.limits.cloud_proposals_per_month,
       period: "monthly",
       anonymous_daily: PLANS.free.limits.anonymous_daily,
     });
   }
-  const visitorId = anonIdFrom(request);
-  return json({
-    ok: true,
-    signed_in: false,
-    tier: "free",
-    used: visitorId ? await usageCount(env, "", visitorId, `anon:${dayPeriod()}`) : 0,
-    limit: PLANS.free.limits.anonymous_daily,
-    period: "daily_anonymous",
-    anonymous_daily: PLANS.free.limits.anonymous_daily,
-  });
+  return json({ok:true,signed_in:false,tier:"free",used:0,limit:0,period:"sign_in_required",anonymous_daily:0});
 }
 
 async function documentHistory(request, env) {
@@ -1070,7 +1074,9 @@ async function expandDocument(request, env, id) {
   }
   if (!row) return json({ ok: false, error: "not_found" }, 404);
   if (String(row.account_id ?? "") !== session.sub) return json({ ok: false, error: "forbidden" }, 403);
-  return json({ ok: true, id: row.id, text: row.text, created_at: row.created_at });
+  const paid = await env.DB.prepare("SELECT 1 FROM delivery_packs p LEFT JOIN shipsite_orders o ON o.id=p.order_ref WHERE p.document_id=? AND (p.order_ref IS NULL OR o.status='paid')")
+    .bind(row.id).first();
+  return json({ ok: true, id: row.id, text: row.text, pack: paid ? projectPack(row.text) : null, created_at: row.created_at });
 }
 
 async function proposalsRoute(request, env, rest) {
@@ -1100,6 +1106,7 @@ async function savedPlansRoute(request, env, rest) {
   const session = await readSession(request, env);
   if (!session) return json({ ok: false, error: "sign_in_required" }, 401);
   if (!hasDb(env)) return json({ ok: false, error: "storage_unavailable" }, 503);
+  if (request.method !== "GET" && request.headers.get("Origin") !== new URL(request.url).origin) return json({ok:false,error:"forbidden"},403);
   if (request.method === "POST" && !rest) {
     let body = {};
     try {
@@ -1108,9 +1115,11 @@ async function savedPlansRoute(request, env, rest) {
       return json({ ok: false, error: "invalid_json" }, 400);
     }
     const id = crypto.randomUUID();
+    const payload = JSON.stringify(body?.payload ?? {});
+    if (payload.length > 20000) return json({ok:false,error:"plan_too_large"},413);
     const limit = planForEntitlement(env, await entitlementFor(env, session)).limits.saved_plans;
     const saved = await env.DB.prepare("INSERT INTO saved_plans (id, user_sub, name, payload, created_at) SELECT ?, ?, ?, ?, ? WHERE ? IS NULL OR (SELECT COUNT(*) FROM saved_plans WHERE user_sub=?) < ?")
-      .bind(id, session.sub, String(body?.name ?? "").slice(0, 120), JSON.stringify(body?.payload ?? {}).slice(0, 20000), new Date().toISOString(), limit, session.sub, limit)
+      .bind(id, session.sub, String(body?.name ?? "").slice(0, 120), payload, new Date().toISOString(), limit, session.sub, limit)
       .run();
     if (!saved.meta.changes) return json({ ok: false, error: "plan_limit" }, 403);
     return json({ ok: true, id });

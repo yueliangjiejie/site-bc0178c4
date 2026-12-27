@@ -13,12 +13,12 @@
     {
       "id": "processors",
       "title": "Data processors",
-      "body": "Google handles sign-in. Cloudflare hosts this site and its database. Zhipu AI processes estimates and notes to generate documents. The sandbox uses Cloudflare Workers AI. We exclude login credentials and payment details from model requests. Waffo handles checkout. We do not store full card numbers."
+      "body": "Google handles sign-in. Cloudflare hosts this site and its database. Zhipu AI processes estimates and notes to generate documents. The sandbox uses Cloudflare Workers AI. We exclude login credentials and payment details from model requests. Waffo handles checkout. We do not store full card numbers. After you opt in and request generation, Waffo Prompt Sift checks the submitted estimate and notes. We screen output on our site without sending it to Waffo. We store the input check ID and local result with the document for audit. We do not add account or payment details to safety requests."
     },
     {
       "id": "retention",
       "title": "Data retention",
-      "body": "Generated documents are stored on our server. Signed-in users can reopen them from the pricing page. Cancellation does not automatically delete documents or order records. Guests should download documents before leaving. Contact us to request access or deletion."
+      "body": "Generated documents are stored on our server. Signed-in users can reopen them from the pricing page. Cancellation does not automatically delete documents or order records. We store estimates and notes you save as templates and client labels you assign. Contact us to request access or deletion."
     },
     {
       "id": "rights-contact",

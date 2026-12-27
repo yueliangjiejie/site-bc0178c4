@@ -8,6 +8,7 @@ One line per entry: `- date · what — why: reason (from where)`.
 An owner decision that relays your words reads `- date · intent — owner's words: "…" — examples, not rules: … — why: …`: your words kept verbatim, the intent in one sentence, and what you named only as an example.
 
 ## Owner decisions
+- 2026-12-27 · 本站测算及预览免登录，生成需 Google 登录、明确同意、Waffo Prompt Sift 放行，本站审核输出。智谱仅免费 glm-4.7-flash。免费每月 3 份基础 TXT，无访客生成额度。9 美元单次项目包独立计次不续费。Pro 首月 9 以后 19/月或 190/年，每月 60 份，可复用 100 套方案。Studio 49/月或 490/年，每月 150 份，客户分组及 ZIP。保留订单验签、单次交付与生产密钥绑定。不得复原旧 30 份或每天赠送逻辑。收款需 Waffo 店铺批准并验证全部五款收银台。发布前核对 GitHub main、当前线上版本及询盘绑定，运行 node --test tests/*.test.mjs 和 npm run build -- --webpack。
 - 2026-12-27 · 从原仓库最新 main 开始，每次发布前核对生产 Worker 与 main，若有并行更新、基线不明或缺少绑定，停止发布并先合并。保留测算、建站、GEO、咨询转化统计和邮件。咨询先写 D1 或备用 R2，再通过生产 INQUIRY_MAIL 给加密 INQUIRY_OWNER 单发通知。不可向访客发信，不把地址写进源码。运行 node --test tests/consultation.test.mjs，禁用旧快照和失败任务重试。 — why: 须防止后续优化覆盖正式收件能力，表单成功不代表邮件已入箱。(from owner inquiry release)
 - 2026-12-18 · 未来生成及维护一律默认英文，中文仅经显式语言选择或 /zh/ 保留；保留工具、账号、采样、清单，不回退 — owner's words: "更新项目持久规则，未来生成及维护默认英文，保留工具、账号、采样、清单，不回退。" — why: 站长第二阶段授权中明确要求更新项目持久规则，防止未来改动回退默认中文 (from dijiang:turn_2f58e10a35e04410a696)
 - 2026-12-12 · GEO 工具并入本站：定位海外英文用户，为海外用户做网站的 GEO 服务，采用工作台形式（dashboard/工作台形态），不单独优化 MoonAI 仓库代码。 — owner's words: "定位做海外英文用户版，为海外用户做网站的 GEO 服务，采用工作台的形式。" — why: 业主在「优化 MoonAI 还是本站做」之间选了本站方向，并给出定位与产品形态；此决定决定后续 PRD 与建页方向。 (from dijiang:turn_4b485ec8aea6422f921e)

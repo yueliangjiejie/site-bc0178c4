@@ -2,7 +2,7 @@
   "title": "Terms of Use — Indie Web Dev",
   "description": "This site's tool outputs are estimates, not formal quotes; these terms cover correct use, ownership of generated content, the independence statement and limitation of liability.",
   "h1": "Terms of Use",
-  "dateModified": "2026-12-12",
+  "dateModified": "2026-12-27",
   "heroText": "By using this site's calculators and generation tools you agree to the following terms.",
   "ctas": [],
   "sections": [
@@ -15,6 +15,11 @@
       "id": "fair-use",
       "title": "Fair use",
       "body": "Use the tools normally; do not send automated bulk requests or try to work around usage limits. If you do, this site may suspend the account involved."
+    },
+    {
+      "id": "content-safety",
+      "title": "Content safety and reporting",
+      "body": "Use only material you have permission to use. Sexual content, child exploitation or abuse, graphic violence, hate speech, self-harm instructions, deepfakes, impersonation and copyright or trademark infringement are prohibited. With consent, Waffo Prompt Sift screens inputs and our site checks outputs before delivery. We withhold flagged content without using a credit. Violations may lead to content removal or account suspension. To report abuse or appeal a decision, [contact us](/contact/) with the time and a short description for human review."
     },
     {
       "id": "ownership",
