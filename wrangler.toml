@@ -87,8 +87,7 @@ binding = "CF_VERSION_METADATA"
 
 [env.production.vars]
 DOCUMENT_MODEL = "glm-4.7-flash"
-# Keep checkout off until Waffo approves production and all five sessions open.
-WAFFO_LIVE_ENABLED = "false"
+WAFFO_LIVE_ENABLED = "true"
 # WAFFO_LIVE_INTRO_COUPON is bound separately as an encrypted production secret.
 WAFFO_LIVE_PROJECT = "PROD_2njwxol9YGANUdvVO4WxqP"
 WAFFO_LIVE_PRO = "PROD_2dmWdLhylAR0wkqN7NnWZf"
