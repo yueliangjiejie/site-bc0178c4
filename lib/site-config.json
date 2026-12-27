@@ -287,7 +287,7 @@
       "designIrHash": "dbc9efbc99f12def2c41fd4276081a9c683f5e214852bc3de0dd92cf91f363e7",
       "requiredStates": [
         "plans_ready",
-        "checkout_enabled"
+        "checkout_unavailable_or_removed"
       ],
       "requiredActions": [
         "inspect_plan_limits",
@@ -1329,7 +1329,7 @@
     "requiresAuth": true,
     "requiresBilling": true
   },
-  "publicSalesAllowed": true,
+  "publicSalesAllowed": false,
   "runtimePrivacy": {
     "analytics": "aggregate",
     "requiresConsent": false
