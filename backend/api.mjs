@@ -264,7 +264,31 @@ async function planPayload(request, env) {
 }
 
 // ---------------------------------------------------------------- handlers
-async function handleContact(request, env) {
+async function notifyOwner(env, id, at, payload, email, message) {
+  const type = payload.service === "geo" ? "GEO" : payload.service === "launch" ? "Launch" : "Contact";
+  const field = value => String(value ?? "").replace(/[\r\n]+/g, " ").slice(0, 300);
+  try {
+    await env.INQUIRY_MAIL.send({
+      from: "hello@indiewebdev.com",
+      to: env.INQUIRY_OWNER,
+      subject: `[Indie Web Dev] ${type} inquiry · ${id}`,
+      text: [
+        `询盘编号 ${id}  ·  ${at}`,
+        "以下内容由访客填写，请核实后再联系。",
+        `邮箱  ${field(email)}`,
+        `市场  ${field(payload.market)}`,
+        `网站  ${field(payload.website)}`,
+        `来源  ${field(payload.page)}  ${field(payload.source)}`,
+        "", message,
+      ].join("\n"),
+    });
+    console.info("inquiry_mail_accepted", id);
+  } catch (err) {
+    console.error("inquiry_mail_failed", id, err?.code ?? "send_error");
+  }
+}
+
+async function handleContact(request, env, ctx) {
   if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
   let payload = {};
   try {
@@ -307,6 +331,12 @@ async function handleContact(request, env) {
     const stored = JSON.stringify({ ...detail, email, message });
     const id = consult ? "help_" + payload.submissionId : "msg_" + crypto.randomUUID().replace(/-/g, "").slice(0, 16);
     const at = new Date().toISOString();
+    function saved(isNew) {
+      if (isNew && env.SHIPSITE_ENVIRONMENT === "production" && env.INQUIRY_MAIL && env.INQUIRY_OWNER) {
+        ctx.waitUntil(notifyOwner(env, id, at, payload, email, message));
+      }
+      return json({ ok: true });
+    }
     if (hasDb(env)) {
       // D1 writes occasionally fail transiently (queue/lease hand-off), and a
       // bare catch used to swallow the real error into a 503 — a submitted
@@ -315,13 +345,13 @@ async function handleContact(request, env) {
       // receives the message.
       for (let attempt = 1; attempt <= 2; attempt++) {
         try {
-          await env.DB.prepare(
+          const result = await env.DB.prepare(
             "INSERT INTO shipsite_contact_messages (id, path, payload, created_at) VALUES (?, ?, ?, ?)" +
             (consult ? " ON CONFLICT(id) DO NOTHING" : ""),
           )
             .bind(id, String(payload.page ?? "").slice(0, 300), stored, at)
             .run();
-          return json({ ok: true });
+          return saved((result.meta?.changes ?? result.changes) > 0);
         } catch (err) {
           console.error(
             `contact_insert_failed attempt=${attempt} id=${id}`,
@@ -330,18 +360,13 @@ async function handleContact(request, env) {
           if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 250));
         }
       }
-      if (env.MESSAGES) {
-        await env.MESSAGES.put(`contact/${at.slice(0, 10)}/${id}.json`, stored, {
-          httpMetadata: { contentType: "application/json" },
-        });
-        return json({ ok: true });
-      }
-      return json({ ok: false, error: "storage_unavailable" }, 503);
+      if (!env.MESSAGES) return json({ ok: false, error: "storage_unavailable" }, 503);
     }
-    await env.MESSAGES.put(`contact/${at.slice(0, 10)}/${id}.json`, stored, {
+    const written = await env.MESSAGES.put(`contact/${at.slice(0, 10)}/${id}.json`, stored, {
       httpMetadata: { contentType: "application/json" },
+      onlyIf: { etagDoesNotMatch: "*" },
     });
-    return json({ ok: true });
+    return saved(written !== null);
   } catch (err) {
     console.error("contact_store_failed", err instanceof Error ? `${err.name}: ${err.message}` : String(err));
     return json({ ok: false, error: "storage_unavailable" }, 503);
@@ -1576,10 +1601,10 @@ async function geoSearch(request, env) {
   }
 }
 
-export async function handleApi(request, env) {
+export async function handleApi(request, env, ctx) {
   const url = new URL(request.url);
   const path = url.pathname.replace(/\/+$/, "") || "/api";
-  if (path === "/api/site/contact" || path === "/api/contact" || path === "/api/_site/contact") return handleContact(request, env);
+  if (path === "/api/site/contact" || path === "/api/contact" || path === "/api/_site/contact") return handleContact(request, env, ctx);
   if (path === "/api/_site/events") return handleEvents(request, env);
   if (path === "/api/_site/results-week") return handleResultsWeek(request, env);
   if (path === "/api/geo-fetch") // env reaches geoFetch so a same-origin audit can read the deployed pages

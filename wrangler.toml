@@ -107,3 +107,9 @@ database_id = "37d994e9-630f-48f4-a0a4-d136d603e705"
 [[env.production.r2_buckets]]
 binding = "MESSAGES"
 bucket_name = "site-bc0178c4-prod"
+
+# INQUIRY_OWNER is the site's verified routing destination, stored as a
+# production secret. Keep both bindings when adopting an external release.
+[[env.production.send_email]]
+name = "INQUIRY_MAIL"
+allowed_sender_addresses = ["hello@indiewebdev.com"]

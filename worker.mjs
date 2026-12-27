@@ -190,7 +190,7 @@ export default {
       // An unpromoted production version shares the live DB. Do not expose it via preview URLs.
       if (env.SHIPSITE_ENVIRONMENT === "production" && apiUrl.hostname.endsWith(".workers.dev") &&
           !["/api/pay/status", "/api/auth/config"].includes(apiUrl.pathname)) return new Response(null,{status:404});
-      return handleApi(request, env);
+      return handleApi(request, env, ctx);
     }
     // Custom routes (/api above) answered first; what is left here is the
     // static public page path. A configured canonical host (and only it)
