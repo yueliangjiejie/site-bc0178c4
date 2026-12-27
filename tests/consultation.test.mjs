@@ -64,3 +64,63 @@ test('weekly action counts omit probes and keep stored inquiries separate', asyn
   assert.equal(db.prepare(events).get().actions,1);
   assert.equal(db.prepare(leads).get().stored,1);
 });
+
+function inbox() {
+  const sent = [], pending = [];
+  const env = { ...database(), SHIPSITE_ENVIRONMENT:'production', INQUIRY_OWNER:'owner@example.com',
+    INQUIRY_MAIL:{ async send(mail) { sent.push(mail); } } };
+  const submit = form => handleApi(new Request('https://indiewebdev.com/api/contact',
+    {method:'POST',body:JSON.stringify(form)}), env, {waitUntil(task){pending.push(task)}});
+  return {env, sent, pending, submit};
+}
+test('notify only the owner once per saved launch or GEO request, even on retry',async()=>{
+  const {sent,pending,submit}=inbox();
+  for (const service of ['launch','geo']) {
+    const form={...sample, service, submissionId:crypto.randomUUID(), website:'https://example.com',
+      to:'visitor@example.com',subject:'untrusted',extra:'omit this'};
+    for(let n=0;n<2;n++) assert.equal((await submit(form)).status,200);
+  }
+  await Promise.all(pending);
+  assert.equal(sent.length,2);
+  assert.match(sent[0].subject,/Launch/);
+  assert.match(sent[1].subject,/GEO/);
+  for(const mail of sent) {
+    assert.equal(mail.to,'owner@example.com');
+    assert.equal(mail.from,'hello@indiewebdev.com');
+    assert.ok(mail.text.includes(sample.email) && mail.text.includes(sample.message));
+    assert.doesNotMatch(JSON.stringify(mail),/untrusted|omit this|visitor@example/);
+  }
+});
+test('no notification on invalid input, storage failure, or preview',async()=>{
+  const {env,sent,pending,submit}=inbox();
+  assert.equal((await submit({...sample,email:'invalid'})).status,400);
+  env.SHIPSITE_ENVIRONMENT='preview';
+  assert.equal((await submit(sample)).status,200);
+  env.SHIPSITE_ENVIRONMENT='production';
+  delete env.DB;
+  assert.equal((await submit(sample)).status,503);
+  await Promise.all(pending);
+  assert.equal(sent.length,0);
+});
+test('mail failure cannot lose or reject a saved contact',async()=>{
+  const {env,pending,submit}=inbox();
+  env.INQUIRY_MAIL.send=async()=>{throw new Error('simulated delivery failure')};
+  assert.equal((await submit({email:sample.email,message:'Please contact me'})).status,200);
+  assert.equal(pending.length,1);
+  await Promise.all(pending);
+  assert.equal(env.db.prepare('SELECT COUNT(*) n FROM shipsite_contact_messages').get().n,1);
+});
+test('notify once on successful bucket fallback, skip duplicate conditional writes',async()=>{
+  const {env,pending,sent,submit}=inbox();
+  delete env.DB;
+  let stored=false;
+  env.MESSAGES={put:async (key,value,options)=>{
+    assert.equal(options.onlyIf.etagDoesNotMatch,'*');
+    if(stored) return null;
+    stored=true;
+    return {key};
+  }};
+  for(let n=0;n<2;n++) assert.equal((await submit(sample)).status,200);
+  await Promise.all(pending);
+  assert.equal(sent.length,1);
+});
