@@ -88,6 +88,7 @@ function loadTags(tags: AnalyticsTags) {
 export default function Analytics() {
   const enabled = process.env.NEXT_PUBLIC_BUILD_ENV === "production";
   useEffect(() => {
+    if (/^\/studio(?:\/|$)/.test(location.pathname)) return;
     if (!enabled) return;
     loadTags(((siteConfig as { analyticsTags?: AnalyticsTags }).analyticsTags ?? {}));
   }, [enabled]);

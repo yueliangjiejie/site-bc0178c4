@@ -951,7 +951,7 @@ export default function BuilderPage({ route, content, config }: NativeRouteProps
                   </button>
                 </div>
                 {lang === "en" && <HelpButton source="builder_export" label="Help me launch" launch />}
-                {process.env.NEXT_PUBLIC_STUDIO_REVIEW==="1" && <button type="button" className="btn btn-secondary" onClick={()=>openStudio(spec)}>{lang==="zh"?"进入模板与发布预览":"Design & publish a test site ↗"}</button>}
+                {<button type="button" className="btn btn-secondary" onClick={()=>openStudio(spec)}>{lang==="zh"?"进入模板与发布":"Design & publish a site ↗"}</button>}
                 <button type="button" className="btn btn-primary" onClick={downloadHtml}>
                   {t.bldDownload}
                 </button>

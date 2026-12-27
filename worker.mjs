@@ -188,14 +188,15 @@ export default {
     const secureUrl = httpsRedirectFor(request.url);
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const apiUrl = new URL(request.url);
-    if (env.SHIPSITE_ENVIRONMENT === "preview" && env.STUDIO_REVIEW === "1") {
-      if (apiUrl.pathname === "/api/studio" || apiUrl.pathname.startsWith("/s/")) {
-        return studio(request,env,renderHosted);
-      }
-      // The isolated review version must never start a checkout, send mail or consume model quota.
+    if (apiUrl.pathname === "/api/studio" || apiUrl.pathname.startsWith("/s/")) {
+      try {return await studio(request,env,renderHosted,ctx)}
+      catch {return Response.json({error:"Studio is temporarily unavailable. Please retry."},{status:503,headers:{"Cache-Control":"no-store"}})}
+    }
+    if (env.SHIPSITE_ENVIRONMENT === "preview" && env.STUDIO_QA_HOST) {
       if (apiUrl.pathname === "/api/_site/events") return Response.json({ok:true});
-      if (apiUrl.pathname.startsWith("/api/") && !["/api/builder-ai","/api/geo-fetch"].includes(apiUrl.pathname)) {
-        return Response.json({ok:false,enabled:false,sampling_ready:false,sign_in_ready:false,error:"review_only"},{status:403});
+      if (apiUrl.pathname.startsWith("/api/") && !apiUrl.pathname.startsWith("/api/auth/") &&
+          !["/api/builder-ai","/api/geo-fetch"].includes(apiUrl.pathname)) {
+        return Response.json({ok:false,enabled:false,error:"preview_only"},{status:403});
       }
     }
     if (apiUrl.pathname === "/api" || apiUrl.pathname.startsWith("/api/")) {

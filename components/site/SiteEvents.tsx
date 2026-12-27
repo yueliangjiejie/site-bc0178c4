@@ -7,6 +7,7 @@ import { installFunnel, trackPageView, reportLeave } from "@/lib/site-events";
 // 记 page_view，并在离开页面时补发 leave。
 export default function SiteEvents() {
   useEffect(() => {
+    if (/^\/studio(?:\/|$)/.test(location.pathname)) return;
     installFunnel();
     trackPageView();
     const hidden = () => {

@@ -197,7 +197,7 @@ export default function Journey({embedded=false,transfer}:{embedded?:boolean;tra
     <header className="iwHead"><div>
       <button className="wordmark" onClick={()=>show('home')}><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden><circle cx="20" cy="20" r="19" fill="#125643"/><circle cx="25" cy="12" r="4.2" fill="#ffd38b"/><path d="M5 25 15 12l10 13M17 29l9-10 8 9" stroke="#fffbee" strokeWidth="3" fill="none"/></svg>Indie Web Dev</button>
       <nav>{(['tool','build','geo'] as Tab[]).map((t,i)=><button key={t} onClick={()=>show('home',t)}>{['Cost calculator','Website builder','GEO audit'][i]}</button>)}</nav>
-      {process.env.NEXT_PUBLIC_STUDIO_REVIEW==="1"&&<a className="priceLink" href="/studio/">Templates</a>}
+      {<a className="priceLink" href="/studio/">Templates</a>}
       <a className="priceLink" href="/pricing/">Pricing</a>
       <button className="outline" onClick={()=>draft?show('edit'):document.getElementById('examples')?.scrollIntoView()}>{draft?<><Icon name="folder"/> My draft</>:<>View examples <span>↗</span></>}</button>
     </div></header>
@@ -232,7 +232,7 @@ export default function Journey({embedded=false,transfer}:{embedded?:boolean;tra
           <HelpButton source={tab==='geo'?'home_geo':tab==='tool'?'home_cost':'home_builder'} launch={tab!=='geo'} label={tab==='geo'?'Request a site review':'Get expert help'} />
         </div>
       </div>
-      {process.env.NEXT_PUBLIC_STUDIO_REVIEW==="1"&&<a className="studioLink" href="/studio/">Browse templates & publish a free test site ↗</a>}
+      {<a className="studioLink" href="/studio/">Browse templates & publish a free site ↗</a>}
       <span className="local"><Icon name="lock"/> Local tools · No sign-up or AI credits needed</span>
     </section>{gallery}</>:null}
     {!home&&draft&&report&&<section className="studio">
@@ -251,7 +251,7 @@ export default function Journey({embedded=false,transfer}:{embedded?:boolean;tra
           <label>Business description<textarea value={draft.description} onChange={e=>change({description:e.target.value})}/></label>
           <label>Product or service<input value={draft.services[0].name} onChange={e=>change({services:[{...draft.services[0],name:e.target.value},...draft.services.slice(1)]})}/></label>
           <label>Offer details<textarea value={draft.services[0].body} onChange={e=>change({services:[{...draft.services[0],body:e.target.value},...draft.services.slice(1)]})}/></label>
-          {process.env.NEXT_PUBLIC_STUDIO_REVIEW==="1"&&<button className="light" onClick={()=>openStudio(draft)}>Design & publish ↗</button>}
+          {<button className="light" onClick={()=>openStudio(draft)}>Design & publish ↗</button>}
           <button className="go" onClick={audit}>Audit this draft <Icon name="arrow"/></button>
         </>:stage==='audit'?<>
           <h2>Improve visibility</h2>
@@ -277,7 +277,7 @@ export default function Journey({embedded=false,transfer}:{embedded?:boolean;tra
           <label>Business email or HTTPS link<input placeholder="Your email or booking link" value={contact} onChange={e=>{setContact(e.target.value);change({booking:channel(e.target.value)})}}/></label>
           <div className="notice">{linked?'Contact link added. Test it after export to verify delivery.':contact?'Use a valid, non-example address or HTTPS URL.':'No contact link yet. Your draft can still be exported.'}</div>
           <small>Emails open the visitor’s mail app. Booking links open the destination. We do not collect or send inquiries for you.</small>
-          {process.env.NEXT_PUBLIC_STUDIO_REVIEW==="1"&&<button className="light" onClick={()=>openStudio(draft)}>Publish with a test inbox ↗</button>}
+          {<button className="light" onClick={()=>openStudio(draft)}>Publish with an inbox ↗</button>}
           <h3>Before you launch</h3>
           <p>{draft.structured?'✓ Business schema included':'○ Review your business details in GEO'}<br/>{draft.faqs?.length?'✓ FAQ included':'○ FAQ not included'}<br/>{linked?'✓ Contact button included':'○ Contact button missing'}<br/>○ Publish on your own host and test the link</p>
           <button className="go" onClick={()=>{download('index.html',html);setNote('HTML prepared. Check your browser downloads for index.html.')}}>Export website ↓</button>

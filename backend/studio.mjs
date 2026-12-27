@@ -1,4 +1,4 @@
-// Review-only sites. Keep demo submissions completely separate from operator inquiries.
+import { readSession, sha256Hex } from "./api.mjs";
 const headers = { "Cache-Control":"no-store", "X-Robots-Tag":"noindex, nofollow", "X-Content-Type-Options":"nosniff", "Referrer-Policy":"same-origin" };
 const json = (data, status=200, extra={}) => Response.json(data,{status,headers:{...headers,...extra}});
 const error = (message,status=400) => json({error:message},status);
@@ -21,112 +21,148 @@ function clean(data) {
   };
 }
 
-export async function studio(request,env,render) {
-  if (env.SHIPSITE_ENVIRONMENT!=="preview" || env.STUDIO_REVIEW!=="1" || !env.MESSAGES) return error("Not available",404);
+
+const days90=90*86400000;
+const emailPattern=/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/;
+const missing=()=>error("Site not found.",404);
+const stale=()=>error("This version has changed. Refresh My sites and review it again.",409);
+const changed=result=>result.meta.changes>0;
+
+// The recipient is taken only from the site's verified Google account.
+// Keep visitor details and user-generated content out of the mail.
+async function notify(env,site,token,origin){
+  let result="failed";
+  try {
+    await env.INQUIRY_MAIL.send({
+      from:"hello@indiewebdev.com",to:site.notify_email,
+      subject:"[Indie Web Dev] New site inquiry · "+token.slice(0,12),
+      text:"A visitor sent a message through your website. Sign in to read it in your private inbox.\n\n"+origin+"/studio/#inbox="+site.id+"\n\nReference: "+token.slice(0,12)
+    });
+    result="sent";
+  } catch { /* The inbox remains the durable record. */ }
+  await env.DB.prepare("UPDATE studio_inquiries SET delivery=? WHERE site_id=? AND id=?")
+    .bind(result,site.id,token).run();
+}
+
+export async function studio(request,env,render,ctx){
   const url=new URL(request.url);
-  const {pathname}=url;
+  const {pathname,origin}=url;
+  const preview=env.SHIPSITE_ENVIRONMENT==="preview";
+  if(!env.DB||url.protocol!=="https:"||(preview
+    ? !env.STUDIO_QA_HOST || url.hostname!==env.STUDIO_QA_HOST
+    : env.SHIPSITE_ENVIRONMENT!=="production" || url.hostname!=="indiewebdev.com"))return missing();
   const post=request.method==="POST";
-  if (!post && request.method!=="GET") return error("Unsupported method",405);
-  if (post && request.headers.get("Origin")!==url.origin) return error("Open the preview first.",403);
-  if (post && Number(request.headers.get("Content-Length")||0)>32768) return error("Please shorten your text.",413);
-  const store=env.MESSAGES;
-  const prefix="studio-review/v1/";
-  const read=async key=>(await store.get(prefix+key))?.json();
-  const write=(key,data,opts)=>store.put(prefix+key,JSON.stringify(data),opts);
-  const list=async (path,limit)=>(await store.list({prefix:prefix+path,limit})).objects;
-  const records=async (path,limit)=>Promise.all((await list(path,limit)).map(async o=>(await store.get(o.key))?.json()));
-  const siteKey=id=>"sites/"+id;
-  const notFound=()=>error("This site is unavailable.",404);
-  const now=Date.now();
+  if(!post&&request.method!=="GET")return error("Unsupported method",405);
+  if(post&&request.headers.get("Origin")!==origin)return error("Return to this site before submitting.",403);
+  const length=Number(request.headers.get("Content-Length"));
+  if(post&&(!length||length>32768))return error("Please check your submission size.",413);
+  const now=Date.now(),cutoff=now-days90;
+  const sql=(query,...args)=>env.DB.prepare(query).bind(...args);
+  const rows=async(...args)=>(await sql(...args).all()).results;
+  const id=pathname.split("/")[2];
   const publicPage=(body,status=200)=>new Response(body,{status,headers:{...headers,"Content-Type":"text/html; charset=utf-8",
     "Content-Security-Policy":"default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"}});
   const reply=(title,text,status)=>publicPage(`<!DOCTYPE html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title}</title><main style="max-width:32rem;margin:15vh auto;padding:32px;font:18px/1.5 system-ui;color:#173e36"><h1>${title}</h1><p>${text}</p><a href="${pathname}">Back to the site</a></main></html>`,status);
-  const id=pathname.split("/")[2];
-  if (pathname.startsWith("/s/")) {
-    if (!uuid.test(id)||pathname!=="/s/"+id) return notFound();
-    const site=await read(siteKey(id));
-    if (!site?.live) return notFound();
-    if (!post) return publicPage(render(site.spec,id,site.plan==="plus" && site.until>now,site.shared,crypto.randomUUID()));
-    if (!request.headers.get("Content-Type")?.startsWith("application/x-www-form-urlencoded")) return error("Unsupported form",415);
+  if(pathname.startsWith("/s/")){
+    if(!uuid.test(id)||pathname!=="/s/"+id)return missing();
+    const site=await sql("SELECT * FROM studio_sites WHERE id=? AND live=1",id).first();
+    if(!site)return missing();
+    if(!post)return publicPage(render(JSON.parse(site.spec),id,site.until_ms>now,site.review==="approved",crypto.randomUUID(),preview));
+    if(!request.headers.get("Content-Type")?.startsWith("application/x-www-form-urlencoded"))return error("Unsupported form",415);
     const form=await request.formData();
-    const email=cut(form.get("email"),200),name=cut(form.get("name"),80),message=cut(form.get("message"),1800);
-    const token=cut(form.get("submission"));
-    if (!uuid.test(token)||form.get("company_url")||!name||!message||!/^[^\s@]+@example\.(com|org|net)$/i.test(email)) {
-      return reply("Check your details","For this demo, enter a name, an example.com email and a message.",400);
+    const token=cut(form.get("submission")), email=cut(form.get("email"),200), name=cut(form.get("name"),80), message=cut(form.get("message"),1800);
+    if(!uuid.test(token)||form.get("company_url")||form.get("consent")!=="yes"||!emailPattern.test(email)||!name||!message||
+      (preview&&!/@example\.(com|net|org)$/i.test(email)))return reply("Check your details","Enter a name, valid email and message, then confirm permission to share them."+ (preview?" Use an example.com email for testing.":""),400);
+    const source=await sha256Hex(Math.floor(now/86400000)+"|"+(request.headers.get("CF-Connecting-IP")||"local"));
+    const saved=await sql(`INSERT OR IGNORE INTO studio_inquiries(site_id,id,name,email,message,created,source_hash)
+      SELECT ?,?,?,?,?,?,? WHERE EXISTS(SELECT 1 FROM studio_sites WHERE id=? AND live=1 AND revision=?)
+      AND (SELECT COUNT(*) FROM studio_inquiries WHERE source_hash=? AND created>?)<5
+      AND (SELECT COUNT(*) FROM studio_inquiries WHERE site_id=? AND created>?)<40`,
+      id,token,name,email,message,now,source,id,site.revision,source,now-600000,id,now-3600000).run();
+    if(changed(saved)){
+      ctx.waitUntil(notify(env,site,token,origin));
+      ctx.waitUntil(sql("DELETE FROM studio_inquiries WHERE created<?",cutoff).run());
+    }else if(!await sql("SELECT 1 FROM studio_inquiries WHERE site_id=? AND id=?",id,token).first()){
+      return reply("Message not saved","Please refresh the page and try again later.",429);
     }
-    const inbox="inbox/"+id+"/";
-    if ((await list(inbox,50)).length>=50) return reply("Demo inbox full","This preview has reached its test limit.",429);
-    await write(inbox+token,{name,email,message,at:now},{onlyIf:{etagDoesNotMatch:"*"}});
-    return reply("Message received","Saved to this demo site’s inbox. No email was sent.",200);
+    return reply("Message received","Your inquiry was saved in this website owner’s inbox.",200);
   }
-  const owner=request.headers.get("Cookie")?.match(/(?:^|;\s*)iwd_review=([^;]+)/)?.[1];
-  const valid=owner && uuid.test(owner) && await read("owners/"+owner);
-  const data=post && request.headers.get("Content-Type")?.startsWith("application/json") ? await request.json().catch(()=>null) : null;
-  if(post && !data) return error("Invalid request");
-  if (pathname==="/api/studio" && data?.op==="open" && !valid) {
-    const token=crypto.randomUUID();
-    await write("owners/"+token,{created:now});
-    return json({ok:true},200,{"Set-Cookie":"iwd_review="+token+"; Path=/; HttpOnly; SameSite=Lax; Max-Age=604800"+(url.protocol==="https:"?"; Secure":"")});
+  const session=await readSession(request,env);
+  const email=session?.email?.trim().toLowerCase();
+  const owner=session?.sub&&emailPattern.test(email||"")&&!session.sub.startsWith("qa-")?session.sub:null;
+  const reviewer=!!owner&&(preview ? await sha256Hex(email)===env.STUDIO_QA_REVIEWER : email===env.INQUIRY_OWNER?.trim().toLowerCase());
+  const allowed=!!owner&&(!preview||reviewer);
+  if(!post){
+    const templates=await rows("SELECT id,spec FROM studio_sites WHERE live=1 AND review='approved' ORDER BY updated DESC LIMIT ?",100);
+    const community=templates.map(s=>({id:s.id,spec:JSON.parse(s.spec)}));
+    if(!allowed)return json({community,sites:[],signedIn:false,blocked:!!owner});
+    await sql("DELETE FROM studio_inquiries WHERE created<?",cutoff).run();
+    const mine=await rows(`SELECT id,spec,revision,live,review,renew,until_ms,
+      (SELECT COUNT(*) FROM studio_inquiries WHERE site_id=s.id AND created>=?) AS count
+      FROM studio_sites s WHERE owner=? ORDER BY updated DESC`,cutoff,owner);
+    const sites=mine.map(s=>({id:s.id,spec:JSON.parse(s.spec),revision:s.revision,live:!!s.live,shared:s.review==="approved",
+      review:s.review,plan:s.until_ms>now?"plus":"free",until:s.until_ms,renew:!!s.renew&&s.until_ms>now,count:s.count}));
+    const review=reviewer?await rows("SELECT id,spec,revision,review FROM studio_sites WHERE live=1 AND review IN ('pending','approved') ORDER BY review DESC, updated ASC LIMIT ?",100):[];
+    return json({signedIn:true,email,sites,community,reviewer,review:review.map(s=>({...s,spec:JSON.parse(s.spec)}))});
   }
-  if (!valid) return error("Reopen the studio to start a private preview.",401);
-  if (data?.op==="open") return json({ok:true});
-  const owned=async()=> (await records("mine/"+owner+"/",10)).filter(Boolean);
-  if (!post) {
-    const mine=await owned();
-    const sites=await Promise.all(mine.map(async key=>{
-      const site=await read(siteKey(key));
-      if (!site || site.owner!==owner) return;
-      const {owner:_,...visible}=site;
-      if(visible.until<=now) {visible.plan="free";visible.renew=false;}
-      return {...visible,count:(await list("inbox/"+key+"/",50)).length};
-    }));
-    const catalog=await records("shared/",48);
-    const community=await Promise.all(catalog.filter(Boolean).map(async key=>{
-      const s=await read(siteKey(key));
-      if (s?.live && s.shared) return {id:key,spec:s.spec};
-    }));
-    return json({sites:sites.filter(Boolean),community:community.filter(Boolean)});
+  if(!allowed)return error("Sign in with Google to manage your sites.",401);
+  const data=request.headers.get("Content-Type")?.startsWith("application/json")?await request.json().catch(()=>null):null;
+  if(!data)return error("Invalid request");
+  const key=data.id??crypto.randomUUID();
+  if(typeof key!=="string"||!uuid.test(key))return missing();
+  const {op}=data;
+  if(op==="approve"||op==="reject"){
+    if(!reviewer)return error("Reviewer access required.",403);
+    if(typeof data.revision!=="string"||!uuid.test(data.revision))return stale();
+    const result=await sql(`UPDATE studio_sites SET review=?,reviewed_at=? WHERE id=? AND revision=? AND live=1
+      AND (review='pending' OR (review='approved' AND ?='reject'))`,op==="approve"?"approved":"rejected",now,key,data.revision,op).run();
+    return changed(result)?json({ok:true}):stale();
   }
-  const existing=data.id;
-  if(existing!==undefined&&(typeof existing!=="string"||!uuid.test(existing))) return notFound();
-  const key=existing||crypto.randomUUID();
-  let site=existing?await read(siteKey(key)):null;
-  if(existing&&site?.owner!==owner) return notFound();
-  if (!site && data.op!=="publish") return notFound();
-  if (site && site.until<=now) {site.plan="free";site.renew=false;}
-  if (data.op==="inbox") {
-    const leads=await records("inbox/"+key+"/",50);
-    return json({leads:leads.filter(Boolean).sort((a,b)=>b.at-a.at)});
+  const site=data.id?await sql("SELECT * FROM studio_sites WHERE id=? AND owner=?",key,owner).first():null;
+  if(!site&&(data.id||op!=="publish"))return missing();
+  if(op==="inbox"){
+    const leads=await rows("SELECT id,name,email,message,created AS at,delivery FROM studio_inquiries WHERE site_id=? AND created>=? ORDER BY created DESC",key,cutoff);
+    return json({leads});
   }
-  if (data.op==="publish") {
+  if(op==="deleteLead"){
+    if(data.confirm!==true||typeof data.lead!=="string"||!uuid.test(data.lead))return error("Confirm removal.");
+    await sql("DELETE FROM studio_inquiries WHERE site_id=? AND id=?",key,data.lead).run();
+    return json({ok:true});
+  }
+  if(op==="publish"){
     const spec=clean(data.spec);
-    if(!spec||data.confirm!==true) return error("Review the public text before publishing.");
-    if(!site) {
-      if((await owned()).length>=8) return error("This preview holds up to eight sites.");
-      if((await list("sites/",48)).length>=48) return error("The isolated review is full.",429);
-      site={owner,id:key,plan:"free",renew:false,until:0};
+    if(!spec||data.confirm!==true)return error("Review public content before publishing.");
+    const revision=crypto.randomUUID(),review=data.share===true?"pending":"private";
+    if(site){
+      if(data.revision!==site.revision)return stale();
+      const result=await sql(`UPDATE studio_sites SET spec=?,revision=?,notify_email=?,live=1,review=?,reviewed_at=NULL,updated=?
+        WHERE id=? AND owner=? AND revision=?`,JSON.stringify(spec),revision,email,review,now,key,owner,data.revision).run();
+      if(!changed(result))return stale();
+    }else{
+      const result=await sql(`INSERT INTO studio_sites(id,owner,notify_email,spec,revision,live,review,updated)
+        SELECT ?,?,?,?,?,1,?,? WHERE (SELECT COUNT(*) FROM studio_sites WHERE owner=?)<8`,
+        key,owner,email,JSON.stringify(spec),revision,review,now,owner).run();
+      if(!changed(result))return error("This workspace holds up to eight sites.");
     }
-    site.spec=spec;
-    site.live=true;
-    site.shared=data.share===true;
-  } else if (data.op==="unpublish") {
-    site.live=false;
-    site.shared=false;
-    site.renew=false;
-  } else if (data.op==="subscribe" && data.confirm===true && site.live && !site.renew) {
-    site.plan="plus";
-    site.until=site.until>now?site.until:now+30*86400000;
-    site.renew=true;
-  } else if(data.op==="cancel" && site.renew) {
-    site.renew=false;
-  } else if(data.op==="cycle" && site.plan==="plus") {
-    if(site.renew) site.until=Math.max(site.until,now)+30*86400000;
-    else {site.plan="free";site.until=0}
-  } else return error("Check the selected site and plan.");
-  site.updated=now;
-  await write(siteKey(key),site);
-  if(!existing) await write("mine/"+owner+"/"+key,key);
-  if(site.shared) await write("shared/"+key,key);
-  else if(existing) await store.delete(prefix+"shared/"+key);
-  return json({id:key});
+    return json({id:key,revision});
+  }
+  if(op==="unpublish"){
+    await sql("UPDATE studio_sites SET live=0,review='private',renew=0,revision=?,updated=? WHERE owner=? AND id=?",crypto.randomUUID(),now,owner,key).run();
+    return json({ok:true});
+  }
+  if(op==="removeSite"&&data.confirm===true&&!site.live){
+    const removed=await sql("DELETE FROM studio_sites WHERE id=? AND owner=? AND live=0",key,owner).run();
+    return changed(removed)?json({ok:true}):stale();
+  }
+  // Simulation only. No order, entitlement or payment provider is touched.
+  const period=30*86400000;
+  let until=site.until_ms, renew=!!site.renew&&until>now;
+  if(op==="subscribe"&&data.confirm===true&&site.live&&!renew){
+    renew=true;if(until<=now)until=now+period;
+  }else if(op==="cancel"&&renew)renew=false;
+  else if(op==="cycle"&&until>now)until=renew?until+period:0;
+  else return error("Check the selected site and plan.");
+  const saved=await sql("UPDATE studio_sites SET until_ms=?,renew=? WHERE owner=? AND id=? AND live=1 AND until_ms=? AND renew=?",
+    until,Number(renew),owner,key,site.until_ms,site.renew).run();
+  return changed(saved)?json({id:key}):stale();
 }

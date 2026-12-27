@@ -250,7 +250,7 @@ footer{border-top:1px solid rgba(0,0,0,.08);padding:28px 24px;text-align:center;
 `;
 
 /** 生成完整独立站点 HTML —— 预览（iframe srcDoc）与导出（下载）共用。 */
-export function renderSite(spec: SiteSpec, lang: RenderLang = "en", studio?:{theme:number; id?:string; token?:string; plus?:boolean; shared?:boolean}): string {
+export function renderSite(spec: SiteSpec, lang: RenderLang = "en", studio?:{theme:number; id?:string; token?:string; plus?:boolean; shared?:boolean;qa?:boolean}): string {
   const c = CHROME[lang];
   const m = normalizeModules(spec);
   const hosted = studio?.id && studio.token;
@@ -366,12 +366,13 @@ ${m.services ? `<section class="block" id="services">
 ${m.inquiry ? `<section class="block inquiry" id="inquiry">
   <h2>${esc(c.inquiryHeading)}</h2>
   <form ${hosted?`method="post" action="/s/${esc(studio!.id!)}"`:'onsubmit="return false"'}>
-    ${hosted?`<input type="hidden" name="submission" value="${esc(hosted)}"><input hidden name="company_url" tabindex="-1" autocomplete="off"><p>Test site · Use fictional details and an example.com email. The site owner can read your test in their demo inbox.</p>`:""}
+    ${hosted?`<input type="hidden" name="submission" value="${esc(hosted)}"><input hidden name="company_url" tabindex="-1" autocomplete="off"><p>${studio?.qa?"Preview · Use fictional details and an example.com address. ":""}Your message goes to the owner of this site. Do not include sensitive information.</p>`:""}
     <div class="frow"><label for="iq-name">${esc(c.inquiryName)}</label><input id="iq-name" name="name" ${hosted?'required maxlength="80"':""} type="text" autocomplete="name"></div>
     <div class="frow"><label for="iq-email">${esc(c.inquiryEmail)}</label><input id="iq-email" name="email" ${hosted?'required maxlength="200" placeholder="name@example.com"':""} type="email" autocomplete="email"></div>
     <div class="frow"><label for="iq-msg">${esc(c.inquiryMessage)}</label><textarea id="iq-msg" name="message" ${hosted?'required maxlength="1800"':""} rows="4"></textarea></div>
+    ${hosted?`<label><input style="width:auto" type="checkbox" required name="consent" value="yes"> I agree to share my name, email and message with this site owner for a response.</label>`:""}
     <button type="submit" ${hosted?"":'disabled aria-disabled="true"'}>${esc(c.inquiryButton)}</button>
-    <p class="form-note">${hosted?"No email is sent in this preview.":studio?"The hosted form activates when you publish a test site.":esc(c.inquiryNote)}</p>
+    <p class="form-note">${hosted?"The owner receives a notification without your details. Messages are available for 90 days.":studio?"Publish through Indie Web Dev to activate this form.":esc(c.inquiryNote)}</p>
   </form>
 </section>` : ""}
 ${m.contact ? `<section class="block" id="contact">
@@ -408,6 +409,6 @@ ${studio?"":`<script>
 </html>`;
 }
 
-export function renderHosted(spec:StudioSpec,id:string,plus:boolean,shared:boolean,token:string){
-  return renderSite(spec,"en",{theme:spec.theme,id,plus,shared,token});
+export function renderHosted(spec:StudioSpec,id:string,plus:boolean,shared:boolean,token:string,qa=false){
+  return renderSite(spec,"en",{theme:spec.theme,id,plus,shared,token,qa});
 }
