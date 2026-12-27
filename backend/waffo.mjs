@@ -1,3 +1,4 @@
+import { zhipuReady } from "./zhipu.mjs";
 import { WaffoPancake, verifyWebhook } from "@waffo/pancake-ts";
 
 const plans = ["pro", "pro-annual", "studio", "studio-annual"];
@@ -15,7 +16,7 @@ function settings(env) {
   const catalog = configured && coupon && new Set(Object.values(products)).size === plans.length &&
     plans.every(id => /^PROD_[a-zA-Z0-9]+$/.test(products[id]));
   const enabled = !!(catalog && env.DB && (test || (env.SHIPSITE_ENVIRONMENT === "production" &&
-    env.WAFFO_LIVE_ENABLED === "true" && env.LLM_API_KEY?.trim())));
+    env.WAFFO_LIVE_ENABLED === "true" && env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET && zhipuReady(env))));
   return { test, products, coupon, enabled, configured, credentials: { merchantId, privateKey, environment } };
 }
 
@@ -23,7 +24,7 @@ export function payStatus(env) {
   const { test, products, configured, enabled } = settings(env);
   return {
     keysBound: configured, mode: test ? "test" : "live", provider: env.PAYMENT_PROVIDER ?? null,
-    project: env.SHIPSITE_PROJECT_ID ?? null, enabled, documentsReady: !!(test && env.DOCUMENT_AI || env.LLM_API_KEY?.trim()),
+    project: env.SHIPSITE_PROJECT_ID ?? null, enabled, documentsReady: test ? !!(env.DOCUMENT_AI || env.LLM_API_KEY?.trim()) : zhipuReady(env),
     products: enabled ? plans.map(plan => ({ plan, productId: products[plan] })) : [],
   };
 }
@@ -178,7 +179,7 @@ async function reconcile(db, credentials, order, orderId, event) {
     const { data, errors } = await client.graphql.query({
       query: `query($id:String!){subscriptionOrder(id:$id){
         id status storeId testMode merchantProvidedBuyerIdentity orderMerchantExternalId currentPeriodEnd billingPeriod subscriptionProduct{id}
-        payments{id status isFullyRefunded createdAt snapshotAmountDetails{currency total}}
+        payments{id status isFullyRefunded createdAt snapshotAmountDetails{currency subtotal total taxAmount}}
       }}`, variables: {id:orderId},
     });
     const sub = data?.subscriptionOrder;
@@ -214,7 +215,14 @@ export function subscriptionState(order, sub, orderId) {
   const expected = payments.length > 1 && order.offer === "intro" ? 19 : order.amount_usd;
   const amount = last.snapshotAmountDetails;
   // Waffo reports the pre-discount subtotal (19) and the payable total (9).
-  if (amount?.currency !== "USD" || Number(amount.total) !== expected) return null;
+  if (amount?.currency !== "USD") return null;
+  const cents = value => /^\d+(?:\.\d{1,2})?$/.test(String(value)) ? Math.round(Number(value)*100) : NaN;
+  const total = cents(amount.total);
+  const tax = cents(amount.taxAmount ?? 0);
+  if (!Number.isSafeInteger(tax) || !Number.isSafeInteger(total)) return null;
+  const listPrice = order.offer === "intro" ? 19 : order.amount_usd;
+  if (total !== expected * 100 && !(tax > 0 && total - tax === expected * 100 &&
+      cents(amount.subtotal) === listPrice * 100)) return null;
   const refunded = last.isFullyRefunded;
   return {status:refunded && sub.status === "active" ? "refunded" : sub.status,access:!refunded && Date.parse(end)>Date.now(),end};
 }

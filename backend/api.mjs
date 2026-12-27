@@ -13,6 +13,7 @@
 // and POST always answers 503 ai_disabled — nothing in a request (header,
 // path, query or body) can turn it on.
 import { payStatus, firstPurchase, needsPortal, refreshPayment, startCheckout, portal, webhook } from "./waffo.mjs";
+import { documentModel, zhipuReady, generateSections } from "./zhipu.mjs";
 import { handleBuilderAI } from "./builder-ai.mjs";
 
 const JSON_HEADERS = { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" };
@@ -850,36 +851,43 @@ async function expand(request, env) {
   if (used >= limit) return exhausted();
   // Isolate preview inference from both production and the GEO sampling budget.
   const previewAI = env.SHIPSITE_ENVIRONMENT === "preview" && env.DOCUMENT_AI;
+  const glm = zhipuReady(env);
+  if (env.SHIPSITE_ENVIRONMENT === "production" && !glm) return json({ok:false,error:"api_key_missing"},503,headers);
   const key = String(env.LLM_API_KEY || "").trim();
-  if (!previewAI && !key) return json({ ok: false, error: "openrouter_not_connected" }, 503, headers);
+  if (!previewAI && !glm && !key) return json({ ok: false, error: "openrouter_not_connected" }, 503, headers);
   const base = String(env.LLM_BASE_URL || "https://openrouter.ai/api/v1").replace(/\/+$/, "");
-  const model = previewAI ? "@cf/meta/llama-3.3-70b-instruct-fp8-fast" : String(env.LLM_MODEL || "google/gemini-2.0-flash-001");
+  const model = glm ? documentModel : previewAI ? "@cf/meta/llama-3.3-70b-instruct-fp8-fast" : String(env.LLM_MODEL || "google/gemini-2.0-flash-001");
   let text = "";
   try {
-    if (previewAI) {
+    if (previewAI || glm) {
       if (new TextEncoder().encode(brief).length > 10000) return json({ok:false,error:"brief_too_long"},413,headers);
-      // Cap attempts across all preview users, including failures. This is separate from document usage.
-      const attempt = await env.DB.prepare(
-        "INSERT INTO usage_counters (visitor_id,account_id,period,used,updated_at) VALUES ('','',?,1,?) " +
-        "ON CONFLICT(visitor_id,account_id,period) DO UPDATE SET used=used+1,updated_at=excluded.updated_at WHERE used<6"
-      ).bind("preview-ai:" + dayPeriod(),new Date().toISOString()).run();
-      if (!attempt.meta.changes) return json({ok:false,error:"preview_ai_limit"},503,headers);
+      if (previewAI) {
+        // Cap attempts across all preview users, including failures. This is separate from document usage.
+        const attempt = await env.DB.prepare(
+          "INSERT INTO usage_counters (visitor_id,account_id,period,used,updated_at) VALUES ('','',?,1,?) " +
+          "ON CONFLICT(visitor_id,account_id,period) DO UPDATE SET used=used+1,updated_at=excluded.updated_at WHERE used<6"
+        ).bind("preview-ai:" + dayPeriod(),new Date().toISOString()).run();
+        if (!attempt.meta.changes) return json({ok:false,error:"preview_ai_limit"},503,headers);
+      }
       const rows = Array.isArray(payload.calc?.lines) ? payload.calc.lines.map(v=>String(v).trim()).filter(Boolean).slice(0,80) : [];
       // Use structured fields, never infer section boundaries from model punctuation.
       const sections = {scope:"站点范围",features:"功能清单",technical:"技术要求",budget:"预算区间与来源",launch:"上线步骤"};
       const keys = Object.keys(sections).filter(k=>k!=="budget" || !rows.length);
-      const result = await previewAI.run(model, {
-        messages: [
+      const messages = [
           {role:"system",content:"你是跨境电商独立站的需求分析师。输出简体中文建站需求书，用 JSON 字符串字段返回各节正文，合计约600字。" +
             "scope 写站点范围、目标市场和订单规模，features 逐条写功能和可操作的验收标准，technical 写移动端、库存和支付的技术要求，launch 写上线步骤。" +
             "逐条覆盖用户补充要求，不要编造业务、价格或来源。各节内用换行分条，不要重复标题。" +
             (rows.length ? "测算明细将由系统原样附上，不必重写预算。" : "budget 仅使用原文预算和来源，缺失时标明待确认。")},
-          {role:"user",content:brief},
-        ],
+          {role:"user",content:brief + "\n仅输出 JSON 对象，字段为 " + keys.join(", ") + "，每个字段的值为非空字符串。"},
+      ];
+      const result = glm ? await generateSections(env,messages) : await previewAI.run(model, {
+        messages,
         response_format:{type:"json_schema",json_schema:{type:"object",required:keys,
           properties:Object.fromEntries(keys.map(k=>[k,{type:"string",description:sections[k]}]))}},
         temperature:0.2, max_tokens:2000,
       });
+      if (result.error === 429) return json({ok:false,error:"model_busy"},503,headers);
+      if (result.error) return json({ok:false,error:"model_failed",status:result.error},502,headers);
       const parts = typeof result.response === "string" ? JSON.parse(result.response) : result.response;
       for (const key of keys) {
         if (typeof parts?.[key] === "string") parts[key] = parts[key].trim().replace(/^[:：]\s*/, "");
@@ -944,7 +952,7 @@ async function expand(request, env) {
       ok: true,
       document_id: documentId,
       text,
-      engine: previewAI ? "workers-ai" : "openrouter",
+      engine: glm ? "zhipu" : previewAI ? "workers-ai" : "openrouter",
       model,
       at,
       used: used + 1,
@@ -1069,7 +1077,7 @@ async function savedPlansRoute(request, env, rest) {
     await env.DB.prepare("DELETE FROM saved_plans WHERE id = ? AND user_sub = ?").bind(rest, session.sub).run();
     return json({ ok: true });
   }
-  const rows = await env.DB.prepare("SELECT id, name, payload, created_at FROM saved_plans WHERE user_sub = ? ORDER BY created_at DESC LIMIT 100")
+  const rows = await env.DB.prepare("SELECT id, name, payload, created_at FROM saved_plans WHERE user_sub = ? ORDER BY created_at DESC")
     .bind(session.sub)
     .all();
   return json({ ok: true, plans: rows?.results ?? [] });

@@ -240,6 +240,7 @@ test("Free, Pro and Studio enforce their saved plan caps",async()=>{
   assert.equal((await save()).status,403);
   env.db.exec("UPDATE shipsite_entitlements SET plan='studio'");
   assert.equal((await save()).status,200);
+  assert.equal((await (await api("saved-plans",env,account)).json()).plans.length,101);
   env.db.exec("UPDATE shipsite_entitlements SET current_period_end='2020-01-01'");
   assert.equal((await save()).status,403);
 });
@@ -305,4 +306,80 @@ test("Google callback requires matching state and a verified account, then resto
   assert.ok(plan.signedIn && !plan.paid);
   assert.match(plan.user.email,/^qa-[a-f0-9]{32}@example.com$/);
   assert.equal(plan.limits.cloud_proposals_per_month,30);
+});
+
+test("production uses only the dedicated free GLM endpoint and charges once for a complete document",async t=>{
+  const env={...fixture(),SHIPSITE_ENVIRONMENT:"production",DOCUMENT_MODEL:"glm-4.7-flash",ZHIPU_API_KEY:"fixture",OPENROUTER_API_KEY:"never-use"};
+  const row="平台 US$348 https://www.shopify.com/pricing 2026-12-19";
+  const body=JSON.stringify({calc:{biz:"零售",lines:[row]},extra:"门店自提"});
+  const generate=()=>api("expand",env,{...account,method:"POST",body});
+  let calls=0;
+  t.mock.method(globalThis,"fetch",async(url,options)=>{
+    calls++;
+    assert.equal(url,"https://open.bigmodel.cn/api/paas/v4/chat/completions");
+    assert.equal(options.redirect,"manual");
+    assert.equal(options.headers.authorization,"Bearer fixture");
+    const input=JSON.parse(options.body);
+    assert.equal(input.model,"glm-4.7-flash");
+    assert.equal(input.thinking.type,"disabled");
+    assert.equal(input.response_format.type,"json_object");
+    assert.ok(!options.body.includes("qa@example.com"));
+    const content=JSON.stringify({scope:"北美".repeat(105),features:"自提",technical:"手机端",launch:"上线测试"});
+    return Response.json({choices:[{finish_reason:calls===1?"length":"stop",message:{content}}]});
+  });
+  assert.equal((await generate()).status,502);
+  assert.equal((await (await api("expand/usage",env,account)).json()).used,0);
+  const result=await (await generate()).json();
+  assert.equal(result.engine,"zhipu");
+  assert.equal(result.used,1);
+  assert.ok(result.text.includes(row)&&result.text.includes("门店自提"));
+  env.DOCUMENT_MODEL="other";
+  assert.equal((await generate()).status,503);
+  env.DOCUMENT_MODEL="glm-4.7-flash";
+  delete env.ZHIPU_API_KEY;
+  assert.equal((await generate()).status,503);
+  assert.equal(calls,2);
+});
+
+test("live catalog stays closed without explicit approval, model, Google and live coupon",async()=>{
+  const env={...fixture(),SHIPSITE_ENVIRONMENT:"production",WAFFO_STORE_ID:store,PAYMENT_PROVIDER:"waffo",
+    PAYMENT_MERCHANT_ID:"fixture",PAYMENT_PRIVATE_KEY:"fixture",ZHIPU_API_KEY:"fixture",DOCUMENT_MODEL:"glm-4.7-flash",
+    GOOGLE_CLIENT_ID:"fixture",GOOGLE_CLIENT_SECRET:"fixture",WAFFO_LIVE_INTRO_COUPON:"CPN_"+"7".repeat(22)};
+  for(const [k,v] of Object.entries(sandbox))if(k.startsWith("WAFFO_TEST_")&&!k.endsWith("COUPON"))env[k.replace("_TEST_","_LIVE_")]=v;
+  const state=async()=> (await api("pay/status",env)).json();
+  assert.equal((await state()).enabled,false);
+  assert.equal((await api("pay/checkout?plan=pro",env,{...account,method:"POST"})).status,503);
+  env.WAFFO_LIVE_ENABLED="true";
+  assert.equal((await state()).products.length,4);
+  for(const k of ["ZHIPU_API_KEY","GOOGLE_CLIENT_SECRET","WAFFO_LIVE_INTRO_COUPON","WAFFO_LIVE_STUDIO"]){
+    const v=env[k];delete env[k];assert.equal((await state()).enabled,false);env[k]=v;
+  }
+});
+
+test("Waffo separately added tax must reconcile exactly with the plan and discount",async()=>{
+  const {subscriptionState}=await import("../backend/waffo.mjs");
+  const order={id:"a",product_id:"p",tier:"pro",offer:"intro",amount_usd:9};
+  const amount={currency:"USD",subtotal:"19.00",total:"9.90",taxAmount:"0.90"};
+  const sub={id:"b",orderMerchantExternalId:"a",subscriptionProduct:{id:"p"},status:"active",billingPeriod:"monthly",currentPeriodEnd:"2099-01-01",
+    payments:[{status:"succeeded",snapshotAmountDetails:amount}]};
+  assert.equal(subscriptionState(order,sub,"b")?.access,true);
+  amount.total="9.89";
+  assert.equal(subscriptionState(order,sub,"b"),null);
+  amount.taxAmount="-0.11";
+  assert.equal(subscriptionState(order,sub,"b"),null);
+});
+
+test("temporary free GLM throttling retries once without switching model or charging quota",async t=>{
+  const env={...fixture(),SHIPSITE_ENVIRONMENT:"production",DOCUMENT_MODEL:"glm-4.7-flash",ZHIPU_API_KEY:"fixture"};
+  let calls=0;
+  t.mock.method(globalThis,"fetch",async(url,options)=>{
+    assert.equal(JSON.parse(options.body).model,"glm-4.7-flash");
+    calls++;
+    return new Response(null,{status:429,headers:{"retry-after":"1"}});
+  });
+  const result=await api("expand",env,{...account,method:"POST",body:JSON.stringify({calc:{biz:"零售"}})});
+  assert.equal(calls,2);
+  assert.equal(result.status,503);
+  assert.equal((await result.json()).error,"model_busy");
+  assert.equal((await (await api("expand/usage",env,account)).json()).used,0);
 });

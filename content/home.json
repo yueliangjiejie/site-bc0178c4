@@ -189,7 +189,7 @@
     },
     {
       "question": "Is my data stored or used for anything else?",
-      "answer": "The calculation runs in your browser and your inputs are not stored on this site; cloud documents only process the content of the current request. Signing in takes only an email, for quota records. The full explanation is in the [privacy policy](/privacy/), and you can [contact us](/contact/) with questions."
+      "answer": "Costs are calculated in your browser. Generating a document sends your estimate and notes to a cloud model. We store the document and usage count. The full explanation is in the [privacy policy](/privacy/), and you can [contact us](/contact/) with questions."
     }
   ],
   "schema": {
@@ -255,7 +255,7 @@
             "name": "Is my data stored or used for anything else?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The calculation runs in your browser and your inputs are not stored on this site; cloud documents only process the content of the current request."
+              "text": "Costs are calculated in your browser. Generating a document sends your estimate and notes to a cloud model. We store the document and usage count."
             }
           }
         ]

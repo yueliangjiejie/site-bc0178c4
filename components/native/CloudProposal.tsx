@@ -81,8 +81,8 @@ export default function CloudProposal({
         setPhase("not-connected");
         return;
       }
-      if (data?.error === "preview_ai_limit") {
-        setHint(t.proposalPreviewLimit);
+      if (data?.error === "preview_ai_limit" || data?.error === "model_busy") {
+        setHint(data.error === "model_busy" ? t.proposalBusy : t.proposalPreviewLimit);
         setPhase("empty");
         return;
       }

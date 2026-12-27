@@ -19,7 +19,7 @@
     {
       "id": "plans",
       "title": "Plans",
-      "body": "All three tiers include cost estimation, the AI search audit and requirements-document generation; they differ only in monthly quota and billing. Work out the build costs of both the hosted and self-hosted routes first, then decide whether to pay.",
+      "body": "All three tiers include cost estimation, the AI search audit and requirements-document generation; paid tiers increase monthly quotas and Studio adds client grouping. Work out the build costs of both the hosted and self-hosted routes first, then decide whether to pay.",
       "items": [
         {
           "title": "Free",
@@ -33,7 +33,7 @@
         {
           "title": "Pro, billed yearly",
           "checkout": "pro-annual",
-          "body": "Works out to US$15.83 a month, US$190 paid once a year, 17% less than monthly. Same features as monthly, for people committed long term."
+          "body": "Works out to US$15.83 a month, US$190 paid once a year, saving US$38 against 12 months at the standard monthly price. Same features as monthly, for people committed long term."
         },
         {
           "title": "Studio",
@@ -101,7 +101,7 @@
     {
       "id": "billing",
       "title": "Payment and cancellation",
-      "body": "Billed monthly or yearly through Waffo, at the prices in the comparison table above. Refund terms are in the [refund and cancellation policy](/refund/); questions about a charge can go through the [contact page](/contact/). Secure payment by Waffo."
+      "body": "Subscriptions renew automatically each month or year through Waffo. Checkout shows applicable taxes and the total due. Refund terms are in the [refund and cancellation policy](/refund/); questions about a charge can go through the [contact page](/contact/). Secure payment by Waffo."
     },
     {
       "id": "faq",
@@ -120,7 +120,7 @@
     },
     {
       "question": "How do I cancel my subscription?",
-      "answer": "Cancel in your account settings, anytime. Your features stay active to the end of the current billing period; after that no further charge is made and there is no early-termination fee."
+      "answer": "Choose Manage subscription on the pricing page to cancel anytime. Your features stay active to the end of the current billing period; after that no further charge is made and there is no early-termination fee."
     },
     {
       "question": "Can I get a refund?",

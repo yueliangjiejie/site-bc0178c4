@@ -187,6 +187,9 @@ export default {
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const apiUrl = new URL(request.url);
     if (apiUrl.pathname === "/api" || apiUrl.pathname.startsWith("/api/")) {
+      // An unpromoted production version shares the live DB. Do not expose it via preview URLs.
+      if (env.SHIPSITE_ENVIRONMENT === "production" && apiUrl.hostname.endsWith(".workers.dev") &&
+          !["/api/pay/status", "/api/auth/config"].includes(apiUrl.pathname)) return new Response(null,{status:404});
       return handleApi(request, env);
     }
     // Custom routes (/api above) answered first; what is left here is the

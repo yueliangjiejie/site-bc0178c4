@@ -8,17 +8,17 @@
     {
       "id": "data-categories",
       "title": "我们收集哪些数据",
-      "body": "本站处理以下类别的数据：What a visitor gives the tool (files, text, settings)（来源：the visitor；用途：to do the job the visitor asked for；保留：only for the request; not kept after it unless the visitor saves it；处理方：the visitor's own browser, or Gemini Flash 档（站长自有密钥） for the paid tools that run on a server；法律依据：contract）；Account email（来源：the visitor, at sign-in；用途：sign-in, purchases and the receipts and notices that go with them；保留：while the account is open, then deleted on request；处理方：the site's sign-in provider；法律依据：contract）；Payment details（来源：the visitor, at checkout；用途：to take payment；保留：held by the payment provider, never by this site；处理方：the hosted payment provider；法律依据：contract）。超出所述范围的个人数据不会被收集。 为了解哪些页面对访客有用，正式站会以汇总方式统计页面浏览和点击次数。统计不使用 Cookie、不使用访客或会话标识、不读取或写入你设备上的任何存储，各次记录互不关联，也无法关联到你本人；浏览器发送“请勿跟踪”或“全球隐私控制”信号时不会被统计。"
+      "body": "测算在浏览器完成。点击生成需求书后，本站会处理测算数据和补充要求，保存生成的文档及用量。登录时会处理 Google 账号标识和邮箱。购买时会记录订单、套餐及订阅状态。 为了解哪些页面对访客有用，正式站会以汇总方式统计页面浏览和点击次数。统计不使用 Cookie、不使用访客或会话标识、不读取或写入你设备上的任何存储，各次记录互不关联，也无法关联到你本人；浏览器发送“请勿跟踪”或“全球隐私控制”信号时不会被统计。"
     },
     {
       "id": "processors",
       "title": "数据处理方",
-      "body": "处理这些数据的一方：the visitor's own browser, or Gemini Flash 档（站长自有密钥） for the paid tools that run on a server：What a visitor gives the tool (files, text, settings)；the site's sign-in provider：Account email；the hosted payment provider：Payment details。除此之外，数据不会提供给其他任何一方。"
+      "body": "Google 提供登录服务。Cloudflare 托管本站和数据库。需求书由智谱 AI 处理测算数据和补充要求，测试版使用 Cloudflare Workers AI。本站不会将登录凭据或支付信息作为模型输入。付款由 Waffo 托管，本站不保存完整银行卡号。"
     },
     {
       "id": "retention",
       "title": "数据保留",
-      "body": "各类数据的保留期限：What a visitor gives the tool (files, text, settings)：only for the request; not kept after it unless the visitor saves it；Account email：while the account is open, then deleted on request；Payment details：held by the payment provider, never by this site。期限届满后数据会被删除。"
+      "body": "生成的需求书保存在服务器上，登录用户可从套餐页打开历史文档。取消订阅不会自动删除文档或订单记录。访客应在离开前下载文档。如需查询或删除数据，请通过联系页提出申请。"
     },
     {
       "id": "rights-contact",
@@ -33,7 +33,7 @@
     {
       "id": "your-files",
       "title": "你的文件",
-      "body": "通过云端处理的文件会上传到本站运营者自己的存储中。上传时开关默认打开：打开时，文件最多保留 7 天，仅用于测试和改进本工具的质量，不会提供给任何其他方，到期后自动删除并核实已删除；关闭时，文件在处理完成后立即删除。在你设备上运行的处理不会上传任何文件。本站只匿名记录每次处理的概况（如时长、格式、是否成功），不记录文件内容或文件名。"
+      "body": "请勿在补充要求中填写客户隐私、支付信息、口令或密钥。下载的需求书会包含你的补充要求和测算明细。"
     }
   ],
   "schema": {
