@@ -74,6 +74,8 @@ export async function startCheckout(request, env, session, plan, html) {
   const id = crypto.randomUUID();
   const productId = products[plan.id];
   const single = plan.id === "project";
+  if (!single && new URLSearchParams(await request.text()).get("renew") !== plan.id)
+    return fail(400,"Confirm renewal","Review the renewal amount and billing period before continuing.");
   const db = env.DB;
   if (await needsPortal(db,session.sub))
     return html({title:"Manage your subscription",body:"Check the existing renewal before starting another subscription.",back:"/api/pay/portal"},409);
@@ -108,7 +110,7 @@ export async function startCheckout(request, env, session, plan, html) {
     }
     const result = await client.checkout.authenticated.create({
       productId, currency: "USD", buyerIdentity: session.sub, buyerEmail: session.email, lockBuyerEmail: true,
-      orderMerchantExternalId: id, metadata: { tier: plan.id },
+      orderMerchantExternalId: id, metadata: { tier: plan.id, ...(single ? {} : { renewalConsent: plan.id }) },
       ...(intro ? { couponId: coupon } : { allowPromotionCodes: false }), ...(single ? {} : {withTrial: false}), expiresInSeconds: 600,
       successUrl: url.origin + back + "?payment=return",
     }, { idempotencyKey: id });

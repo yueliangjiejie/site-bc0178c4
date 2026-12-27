@@ -105,7 +105,9 @@ for(const [index,tier] of ["pro","pro-annual","studio","studio-annual"].entries(
   test(tier+" signed checkout, duplicate, renewal, canceling and refund",async t=>{
     const env={...fixture(),...sandbox};
     const mock=mockWaffo(t,env);
-    const checkout=()=>api("pay/checkout?plan="+tier,env,{...account,method:"POST"});
+    const checkout=()=>api("pay/checkout?plan="+tier,env,{...account,method:"POST",body:"renew="+tier});
+    assert.equal((await api("pay/checkout?plan="+tier,env,{...account,method:"POST"})).status,400);
+    assert.equal((await api("pay/checkout?plan="+tier,env,{...account,method:"POST",body:"renew=other"})).status,400);
     const plan=async()=> (await api("pay/plan",env,account)).json();
     assert.equal((await checkout()).status,303);
     assert.equal((await checkout()).status,409);
@@ -182,7 +184,7 @@ test("no access across accounts and no checkout on origin mismatch or product pr
   assert.equal((await api("pay/checkout?plan=pro",env,{method:"POST"})).status,403);
   const price=catalog[0].prices[0].priceInfo;
   price.amount=190;
-  try {assert.equal((await api("pay/checkout?plan=pro",env,{...account,method:"POST"})).status,502);}
+  try {assert.equal((await api("pay/checkout?plan=pro",env,{...account,method:"POST",body:"renew=pro"})).status,502);}
   finally {price.amount=19;}
   assert.equal(mock.request,undefined);
   env.db.exec("INSERT INTO documents VALUES('other','another',NULL,'private','2026-01-01')");
@@ -219,7 +221,7 @@ test("return-page recovery requires a matched successful Waffo payment and subsc
   const mock=mockWaffo(t,env);
   const refresh=()=>api("pay/refresh",env,{...account,method:"POST",body:JSON.stringify({paid:true,plan:"studio"})});
   assert.equal((await refresh()).status,204);
-  await api("pay/checkout?plan=pro",env,{...account,method:"POST"});
+  await api("pay/checkout?plan=pro",env,{...account,method:"POST",body:"renew=pro"});
   assert.equal((await refresh()).status,202);
   const ref=mock.request.orderMerchantExternalId;
   mock.matches=[{orderId:"order",status:"succeeded",orderMerchantExternalId:ref}];
@@ -356,7 +358,7 @@ test("live catalog stays closed without explicit approval, model, Google and liv
   for(const [k,v] of Object.entries(sandbox))if(k.startsWith("WAFFO_TEST_")&&!k.endsWith("COUPON"))env[k.replace("_TEST_","_LIVE_")]=v;
   const state=async()=> (await api("pay/status",env)).json();
   assert.equal((await state()).enabled,false);
-  assert.equal((await api("pay/checkout?plan=pro",env,{...account,method:"POST"})).status,503);
+  assert.equal((await api("pay/checkout?plan=pro",env,{...account,method:"POST",body:"renew=pro"})).status,503);
   env.WAFFO_LIVE_ENABLED="true";
   assert.equal((await state()).products.length,5);
   for(const k of ["ZHIPU_API_KEY","GOOGLE_CLIENT_SECRET","WAFFO_LIVE_INTRO_COUPON","WAFFO_LIVE_STUDIO"]){

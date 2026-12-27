@@ -12,6 +12,11 @@
       "body": "This site provides website cost estimates, an AI search visibility audit and proposal document generation. Every output is an estimate for reference, not a formal quote: the domain, hosting and theme cost constants in the calculator each carry a source URL and retrieval date, and actual spending follows each provider's current pricing."
     },
     {
+      "id": "billing",
+      "title": "Prices, renewal and refunds",
+      "body": "Free accounts get 3 basic Chinese briefs per month. The US$9 project pack covers one complete project and never renews. Pro includes 60 briefs each month. New Pro monthly subscriptions cost US$9 for the first month, then US$19 per month. Pro yearly costs US$190. Studio includes 150 briefs each month at US$49 per month or US$490 per year. Annual subscriptions are billed yearly with monthly quota resets. Taxes and totals appear at checkout. Confirmed subscriptions renew automatically. Cancel on the [pricing page](/pricing/#plans) to stop future charges and keep access through the current term. Request a full refund within 14 days if no paid credits from that charge have been used, or a proportional refund if a service fault prevents use. See the [refund policy](/refund/) or [contact us](/contact/)."
+    },
+    {
       "id": "fair-use",
       "title": "Fair use",
       "body": "Use the tools normally; do not send automated bulk requests or try to work around usage limits. If you do, this site may suspend the account involved."

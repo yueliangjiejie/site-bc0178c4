@@ -68,6 +68,11 @@ export function PlanCheckout({ id, zh, closed }: { id: string; zh: boolean; clos
   }
   const amount = account.introEligible && plan.intro_price_usd || plan.price_usd;
   return <form method="post" action={"/api/pay/checkout?plan=" + id + "&lang=" + (zh ? "zh" : "en")}>
+    {id!=="project" && <label style={{display:"block",marginBottom:12}}>
+      <input required type="checkbox" name="renew" value={id}/> {zh
+        ? "我同意按每"+(id.endsWith("-annual")?"年":"月")+" US$"+plan.price_usd+" 自动续费，可随时取消。"
+        : "I agree to automatic renewal at US$"+plan.price_usd+" per "+(id.endsWith("-annual")?"year":"month")+". Cancel anytime."}
+    </label>}
     <button type="submit" className="btn btn-primary plan-cta">
       {account.mode === "test" ? (zh ? "模拟付款" : "Test checkout") : id==="project"?(zh?"单次购买":"Buy once"):(zh ? "订阅" : "Subscribe")} US${amount}
     </button>
