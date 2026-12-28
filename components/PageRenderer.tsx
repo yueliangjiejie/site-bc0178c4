@@ -1,3 +1,4 @@
+import { BrandIcons } from "@/components/BrandIcons";
 import type { Route, SiteConfig, SiteLocale } from "../lib/site-config";
 import { absoluteSiteUrl, hreflangAlternates, isPreviewDeployment, localeNav, localeNavGroups, localeNavMore, projectNav, normalizeRoutePath, ogLocaleFor } from "../lib/site-config";
 import type { PageContent } from "../lib/content";
@@ -411,9 +412,7 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
         <link rel="canonical" href={canonical} />
         {alternates.map((alt) => <link key={alt.hrefLang} rel="alternate" hrefLang={alt.hrefLang} href={alt.href} />)}
         <meta name="robots" content={preview ? "noindex, nofollow" : route.index ? "index, follow" : "noindex, follow"} />
-        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <link rel="manifest" href="/site.webmanifest" />
+        <BrandIcons />
         <meta name="theme-color" content={v?.colors?.background ?? "#0f141a"} />
         {fontLinks.some((href) => href.startsWith("https://fonts.googleapis.com")) ? <link rel="preconnect" href="https://fonts.googleapis.com" /> : null}
         {fontLinks.some((href) => href.startsWith("https://fonts.googleapis.com")) ? <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" /> : null}
