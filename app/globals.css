@@ -117,6 +117,7 @@ tbody td { border-bottom: 1px solid var(--line); }
 ul, ol { margin: 0 0 16px; padding-left: 22px; }
 li { margin-bottom: 8px; }
 img, svg, video { max-width: 100%; height: auto; }
+.ss-brand-mark > img { width: 28px; height: 28px; }
 
 /* 控件族：按钮、输入、下拉一个样式来源 */
 .btn {
