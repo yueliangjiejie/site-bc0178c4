@@ -1425,7 +1425,7 @@
     "/fonts/fonts.css"
   ],
   "ogImage": "/images/hero-desk-quotes.png",
-  "brandLogo": "/brand/logo.svg",
+  "brandLogo": "/brand/logo.svg?v=20261228a",
   "footerGroups": [
     {
       "title": "Tools",

@@ -289,7 +289,7 @@ export default function HomePage({ content, config }: NativeRouteProps) {
     <>
       <a className="skip-link" href="#main">{t.skipLink}</a>
       <main id="main">
-        <Journey embedded transfer={transfer} />
+        <Journey embedded transfer={transfer} brandLogo={config.brandLogo} />
         <div className="container sections">
           <section id="full-cost" className="page-section home-calc">
             <h2>{c.calcHeading ?? "Cost calculator"}</h2>

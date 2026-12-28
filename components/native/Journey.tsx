@@ -48,7 +48,7 @@ type Stage='home'|'edit'|'audit'|'leads'
 type Project={plan?:Plan;brief:string;draft?:SiteSpec;baseline?:number;stage:Stage}
 const blank:Project={brief:'',stage:'home'}
 
-export default function Journey({embedded=false,transfer}:{embedded?:boolean;transfer?:Plan}){
+export default function Journey({embedded=false,transfer,brandLogo}:{embedded?:boolean;transfer?:Plan;brandLogo?:string|null}){
   const [project,setProject]=useState<Project>(blank)
   const {plan,brief,draft,baseline,stage}=project
   const [inputs,setInputs]=useState(initialPlan)
@@ -194,7 +194,7 @@ export default function Journey({embedded=false,transfer}:{embedded?:boolean;tra
       <span className="info">{ex.kind}<span>↗</span></span></button>)}</div></section>
   return <div className="iw">
     <header className="iwHead"><div>
-      <button className="wordmark" onClick={()=>show('home')}><svg width="37" height="37" viewBox="0 0 40 40" aria-hidden><circle cx="20" cy="20" r="19" fill="#125643"/><circle cx="25" cy="12" r="4.2" fill="#ffd38b"/><path d="M5 25 15 12l10 13M17 29l9-10 8 9" stroke="#fffbee" strokeWidth="3" fill="none"/></svg>Indie Web Dev</button>
+      <button className="wordmark" onClick={()=>show('home')}>{brandLogo&&<img src={brandLogo} width="37" height="37" alt=""/>}Indie Web Dev</button>
       <nav>{(['tool','build','geo'] as Tab[]).map((t,i)=><button key={t} onClick={()=>show('home',t)}>{['Cost calculator','Website builder','GEO audit'][i]}</button>)}</nav>
       <a className="priceLink" href="/pricing/">Pricing</a>
       <button className="outline" onClick={()=>draft?show('edit'):document.getElementById('examples')?.scrollIntoView()}>{draft?<><Icon name="folder"/> My draft</>:<>View examples <span>↗</span></>}</button>
