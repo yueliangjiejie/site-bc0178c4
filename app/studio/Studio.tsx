@@ -196,7 +196,7 @@ export default function Studio(){
   const matches:Entry[]=(view==="Templates"?samples:community).filter(({spec:s})=>
     (filter==="All"||filter===collection[s.theme][1])&&[s.brand,collection[s.theme][1],s.tagline,...s.services.map(v=>v.name)].join(" ").toLowerCase().includes(search.toLowerCase().trim()));
   return <div className="market">
-    <header className="bar"><a href="/" className="logo"><svg width="32" height="32" viewBox="0 0 40 40" aria-hidden><circle cx="20" cy="20" r="19" fill="#125643"/><circle cx="25" cy="12" r="4.2" fill="#ffd38b"/><path d="M5 25 15 12l10 13M17 29l9-10 8 9" stroke="#fffbee" strokeWidth="3" fill="none"/></svg>Indie Web Dev</a>
+    <header className="bar"><a href="/" className="logo"><img src="/brand/logo.svg?v=20261228a" width="32" height="32" alt=""/>Indie Web Dev</a>
       <nav>{(["Templates","Community","My sites"] as const).map(v=><button key={v} aria-current={v===view?"page":undefined} onClick={()=>{show(v);if(ready)void run(syncOnly)}}>{v}{v==="My sites"&&sites.length>0?" ("+sites.length+")":""}</button>)}</nav>
       <div className="actions">{testing&&<span className="badge">Preview</span>}{draft?<button className="primary" onClick={()=>edit(draft,!!sites.find(s=>s.id===draft.id)?.shared)}>My draft ↗</button>:<a className="primary" href="/#build">Website builder ↗</a>}</div>
     </header>
