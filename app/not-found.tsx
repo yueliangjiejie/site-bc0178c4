@@ -85,6 +85,7 @@ export default function NotFound() {
             (Beat Maker, 2026-11-18). The page's look is the site's; its
             geometry is the layout kit's (app/frame.css). */}
         {recipeStyles ? (recipeStylesHref ? <link rel="stylesheet" href={recipeStylesHref} /> : <style data-shipsite-sheet="recipe" dangerouslySetInnerHTML={{ __html: recipeStyles }} />) : null}
+        <link rel="stylesheet" href="/brand/fold.css" />
       </head>
       <body>
         {/* The 404 wears the site's chrome: the kit's header and footer with the site's brand, nav and footer
