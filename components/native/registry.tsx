@@ -32,6 +32,7 @@ export const nativeRoutes: Record<string, ComponentType<NativeRouteProps>> = {
   "/builder/": BuilderPage,
   "/contact/": ContactPage,
   "/cookies/": CookiesPage,
+  "/guides/turn-an-event-flyer-into-a-landing-page/": ArticlePage,
   "/cost-guide/": ArticlePage,
   "/updates/": ArticlePage,
   "/geo-workbench/": GeoWorkbenchPage,
