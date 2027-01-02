@@ -565,6 +565,17 @@
       "navLabel": "About",
       "lastModified": "2026-12-17",
       "canonical": "/about/"
+    },
+    {
+      "path": "/guides/turn-an-event-flyer-into-a-landing-page/",
+      "contentKey": "guides-turn-an-event-flyer-into-a-landing-page",
+      "role": "guide",
+      "title": "How to Turn an Event Flyer into a Landing Page — Indie Web Dev",
+      "description": "Turn the details on an event flyer — time, place, capacity and booking steps — into a landing page: a one-sentence brief, a phone first-screen check and a four-step button and export check in Indie Builder.",
+      "index": true,
+      "navLabel": "Flyer to Landing Page",
+      "lastModified": "2026-12-27",
+      "canonical": "/guides/turn-an-event-flyer-into-a-landing-page/"
     }
   ],
   "nav": [

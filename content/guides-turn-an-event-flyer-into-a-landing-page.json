@@ -1,0 +1,95 @@
+{
+  "title": "How to Turn an Event Flyer into a Landing Page — Indie Web Dev",
+  "description": "Turn the details on an event flyer — time, place, capacity and booking steps — into a landing page: a one-sentence brief, a phone first-screen check and a four-step button and export check in Indie Builder.",
+  "dateModified": "2026-12-27",
+  "h1": "How to Turn an Event Flyer into a Landing Page",
+  "heroText": "A flyer can get someone interested in your workshop. When they tap the link on their phone, they need three answers quickly. Can I make it? Where do I go? How do I get a seat? Here’s how to turn the details on a flyer into a page you can check before sharing. You’ll type a short description into [Indie Builder](https://indiewebdev.com/builder/). Keep the flyer beside you to check the result.",
+  "ctas": [
+    {
+      "label": "Try this brief in the builder",
+      "href": "https://indiewebdev.com/builder/",
+      "primary": true
+    }
+  ],
+  "sections": [
+    {
+      "id": "flyer-details",
+      "title": "Pull out the details a visitor needs",
+      "body": "Imagine a garden studio has printed this fictional flyer.",
+      "items": [
+        {
+          "title": "Small-Space Garden Workshop — the fictional flyer",
+          "body": "April 17, 2027 · 10 a.m. to noon, Portland local time. Cedar Yard Studio, Portland, Oregon · 12 seats. Bring a photo of your balcony. Request a seat in advance."
+        },
+        {
+          "title": "What the flyer gives you",
+          "body": "The event name, time, venue, capacity and next step."
+        },
+        {
+          "title": "What it leaves out",
+          "body": "The street address, price and booking destination. Flag those gaps for the organizer. A missing price does not mean the workshop is free."
+        }
+      ]
+    },
+    {
+      "id": "one-sentence-brief",
+      "title": "Turn the flyer into one sentence",
+      "body": "In the website builder, paste the brief below into the “Describe your brand and needs in one sentence” field, then select “Generate draft”.",
+      "items": [
+        {
+          "title": "One-sentence brief for the garden workshop",
+          "body": "Create a landing page for the Small-Space Garden Workshop at Cedar Yard Studio in Portland, Oregon, on April 17, 2027, from 10 a.m. to noon local time, with 12 seats, a reminder to bring a balcony photo and a “Request a seat” button, leaving unconfirmed details blank. [Try this brief in the builder](https://indiewebdev.com/builder/)."
+        }
+      ]
+    },
+    {
+      "id": "phone-first-screen",
+      "title": "Check the first screen on a phone",
+      "body": "Open “Preview”. Before you scroll, look for the event name, date, city and next step. If the draft starts with a general description of the studio, move the workshop details up in “Edit”. Here’s a short opening you can use.",
+      "items": [
+        {
+          "title": "Plan your balcony garden in two hours",
+          "body": "April 17, 10 a.m. to noon · Cedar Yard Studio, Portland, OR. Bring a photo of your balcony. The workshop has 12 seats. “Request a seat”."
+        },
+        {
+          "title": "Compare every detail with the flyer",
+          "body": "Twelve seats is the capacity, so avoid saying “12 seats left” unless you have a current count."
+        }
+      ]
+    },
+    {
+      "id": "test-before-you-share",
+      "title": "Test the action before you share",
+      "body": "Walk through four checks before the page leaves your hands.",
+      "steps": [
+        {
+          "title": "Confirm the price and address with the organizer",
+          "body": "Add the details or explain how attendees will receive them."
+        },
+        {
+          "title": "Connect the button to the organizer’s approved booking destination",
+          "body": "Open it on a phone and check that it leads to the right event."
+        },
+        {
+          "title": "Confirm what happens after a request",
+          "body": "If a person must approve it, tell visitors when to expect a reply. A button in a preview does not reserve a seat."
+        },
+        {
+          "title": "Use “Export” to keep a copy",
+          "body": "Open the exported page and check the date and button again. Exporting the file does not publish it."
+        }
+      ]
+    },
+    {
+      "id": "keep-printed-flyers-working",
+      "title": "Keep printed flyers working",
+      "body": "Once the page is live, open the public link on a second device before printing a QR code. If the event changes, update the page at that same address so printed flyers still work."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "How to Turn an Event Flyer into a Landing Page",
+    "description": "Turn the details on an event flyer — time, place, capacity and booking steps — into a landing page: a one-sentence brief, a phone first-screen check and a four-step button and export check in Indie Builder."
+  }
+}
